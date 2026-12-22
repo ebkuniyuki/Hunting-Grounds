@@ -190,15 +190,15 @@ var SideBySide = class {
     this.lamp = w.headlamp; w.scene.add(this.group); this.place(0);
   }
   place(dt) {
-    let t = this.w.terrain, p = this.pos, s = Math.sin(this.yaw), c = Math.cos(this.yaw), h = (f, r) => t.heightAt(p.x + s * f + c * r, p.z + c * f - s * r);
+    let t = this.w.terrain, p = this.pos, s = Math.sin(this.yaw), c = Math.cos(this.yaw), h = (f, r) => this.w.groundAt(p.x + s * f + c * r, p.z + c * f - s * r, p.y);
     let hf = h(1, 0), hb = h(-1, 0), hr = h(0, 0.7), hl = h(0, -0.7), y = Math.max((hf + hb) / 2, (hr + hl) / 2);
     let k = dt ? 1 - Math.exp(-10 * dt) : 1, g = this.group;
-    p.y = Z(p.y, y, k); this.px = Z(this.px || 0, -Math.atan2(hf - hb, 2), k); this.pz = Z(this.pz || 0, Math.atan2(hr - hl, 1.4), k);
+    p.y = Z(p.y, y, dt ? 1 - Math.exp(-24 * dt) : 1); this.px = Z(this.px || 0, -Math.atan2(hf - hb, 2), k); this.pz = Z(this.pz || 0, Math.atan2(hr - hl, 1.4), k);
     g.position.copy(p); g.rotation.set(this.px, this.yaw, this.pz);
     for (let w of this.wheels) { w.m.rotation.x = this.spin; w.front && (w.h.rotation.y = -this.steer); }
   }
   drive(dt, input, steady) {
-    let t = this.w.terrain, p = this.pos, gas = steady ? 0 : input.my, turn = steady ? 0 : input.mx, surf = t.surface(p.x, p.z), wet = t.waterDepth(p.x, p.z);
+    let t = this.w.terrain, p = this.pos, gas = steady ? 0 : input.my, turn = steady ? 0 : input.mx, deck = this.w.bridges.length && this.w.onBridge(p.x, p.z, p.y), surf = deck ? `dirt` : t.surface(p.x, p.z), wet = this.w.wetAt(p.x, p.z, p.y);
     let top = (surf === `dirt` ? 14.5 : surf === `leaves` ? 8 : 10.5) * (1 - X(wet * 0.7, 0, 0.7));
     if (gas > 0.08) this.v += (this.v < 0 ? 9 : 5.2 * (1 - this.v / top)) * gas * dt;
     else if (gas < -0.25) this.v += (this.v > 0.2 ? -10 : -3.5 * (1 + this.v / 3.6)) * -gas * dt;
@@ -208,8 +208,8 @@ var SideBySide = class {
     let grade = Math.sin(-(this.px || 0)); Math.abs(this.v) > 0.4 && (this.v -= grade * 2.4 * dt);
     this.yaw -= (this.v * Math.tan(this.steer)) / 1.95 * dt; this.spin += (this.v * dt) / 0.37;
     let ox = p.x, oz = p.z; p.x += Math.sin(this.yaw) * this.v * dt; p.z += Math.cos(this.yaw) * this.v * dt;
-    if (t.waterDepth(p.x, p.z) > 0.95) { p.x = ox; p.z = oz; this.v = 0; this.deep = 1; }
-    let ax = p.x, az = p.z; this.w.veg.collide(p, 0.85); this.w.props.collide(p, 1);
+    if (this.w.wetAt(p.x, p.z, p.y) > 0.95) { p.x = ox; p.z = oz; this.v = 0; this.deep = 1; }
+    let ax = p.x, az = p.z; this.w.veg.collide(p, 0.85); this.w.props.collide(p, 1); this.w.walls(p, ox, oz, 0.85, !0);
     let push = Math.hypot(p.x - ax, p.z - az); if (push > 0.015) { this.bump = Math.abs(this.v); this.v *= Math.max(0, 1 - push * 6); }
     let e = t.bound + 2; p.x = X(p.x, -e, e); p.z = X(p.z, -e, e); this.place(dt);
   }
@@ -218,7 +218,7 @@ var SideBySide = class {
 o2.prototype.board = function (car) { this.ride = car; this.stance = `stand`; this.setModeRaw?.(); this.mode = `walk`; this.cam.dist = Math.max(this.cam.dist, 8.5); this.lookT = 9; car.body.material.heat.value = 0.42; };
 o2.prototype.unboard = function () {
   let c = this.ride; this.ride = null; c.v = 0; let s = Math.sin(c.yaw), k = Math.cos(c.yaw);
-  this.pos.set(c.pos.x + k * 1.5, 0, c.pos.z - s * 1.5); this.pos.y = this.w.terrain.heightAt(this.pos.x, this.pos.z); this.speed = 0; this.w.headlamp.intensity = 0; this.w.audio?.motor(`utv`, 0);
+  let deck = this.w.onBridge(c.pos.x, c.pos.z, c.pos.y); deck ? this.pos.set(c.pos.x - s * 2.4, c.pos.y, c.pos.z - k * 2.4) : this.pos.set(c.pos.x + k * 1.5, c.pos.y, c.pos.z - s * 1.5); this.pos.y = this.w.groundAt(this.pos.x, this.pos.z, this.pos.y); this.speed = 0; this.w.headlamp.intensity = 0; this.w.audio?.motor(`utv`, 0);
 };
 o2.prototype.driveUpdate = function (e, t) {
   let n = this.in, r = this.cam, c = this.ride, s = 0.0036 * this.set.sens * (n.touch ? 1.15 : 0.85);

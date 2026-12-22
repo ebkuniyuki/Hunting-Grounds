@@ -4,6 +4,7 @@ The original source was not saved, only the compiled page. `src/game.js` is that
 
 - `src/colorado.js`: Colorado map, elk, mule deer, bear, trees and missions
 - `src/gear.js`: scopes, thermal view, side-by-side, drone
+- `src/ranch.js`: the ranch you own: land, building, bridges, fences, blinds, exotics, breeding
 - `src/extra.css`: styles for the above
 - `src/vendor.js`: three.js
 

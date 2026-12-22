@@ -3,7 +3,7 @@ import subprocess,hashlib,re,os,tempfile
 r=lambda p:open(p,encoding='utf8').read()
 T=tempfile.mkdtemp()
 game=r('src/game.js')
-full=r('src/vendor.js')+game.replace('/*ADDONS*/',r('src/colorado.js')+r('src/gear.js'))
+full=r('src/vendor.js')+game.replace('/*ADDONS*/',r('src/colorado.js')+r('src/gear.js')+r('src/ranch.js'))
 open(T+'/full.js','w').write(full)
 subprocess.run(['npx','esbuild',T+'/full.js','--minify','--charset=utf8','--target=safari15','--outfile='+T+'/min.js','--log-level=error'],check=True)
 js=r(T+'/min.js').replace('</script','<\\/script')

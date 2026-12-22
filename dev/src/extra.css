@@ -21,3 +21,15 @@
 .tag .btn{position:sticky;bottom:0}
 @media (max-height:480px) and (orientation:landscape){.load{max-height:58%}.load .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}.load .seg button{flex:none}}
 .load{grid-auto-rows:max-content}.load .seg{min-height:46px}
+.lead{max-width:66ch;margin:0 0 14px}.body .lead{margin-top:10px}
+.land{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}.land canvas{width:110px;height:110px;border:2px solid var(--ink);border-radius:3px}
+.rtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-bottom:16px;align-items:start}.rtop h3{margin-top:0}
+.ani .bars{grid-template-columns:auto 1fr}.body .cols h3{margin-top:14px}.goods .seg{flex-wrap:wrap}
+.pl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px)}.pv{position:relative;min-height:0;overflow:hidden}.pv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.pz{position:absolute;right:10px;top:10px;display:grid;gap:6px}.pz button{width:44px;height:44px;border-radius:3px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);font-size:24px;font-weight:700;color:var(--ink)}
+.pa{display:flex;flex-direction:column;gap:10px;touch-action:pan-y}.pa>*{flex:none;margin:0}.pa .seg{flex-wrap:wrap}.pa .btn:disabled{opacity:.45}
+.ptools{display:grid}.ptools button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;text-align:left;border-bottom:1px solid #1f2a2433;color:var(--ink);font-size:16px}.ptools span{color:var(--ink2);font-size:14px;white-space:nowrap}
+.plan-s #pcash{font:inherit}
+@media (max-width:760px) and (orientation:portrait){.pl{grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,.95fr)}.rtop{grid-template-columns:none}}
+.pa{padding:14px 16px;overflow:auto;border-left:2px solid var(--ink);font-size:15px}
+@media (max-width:760px) and (orientation:portrait){.pa{border-left:0;border-top:2px solid var(--ink)}}

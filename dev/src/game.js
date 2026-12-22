@@ -91,7 +91,7 @@ function u0(e, t, n) {
   return r;
 }
 var d0 = class {
-    constructor(e) {
+    constructor(e, plan) {
       ((this.region = e),
         (this.size = e.size),
         (this.half = e.size / 2),
@@ -105,7 +105,7 @@ var d0 = class {
       ((this.n = Math.round(this.size / c0) + 1), (this.h = new Float32Array(this.n * this.n)));
       for (let e = 0; e < this.n; e++)
         for (let t = 0; t < this.n; t++) this.h[e * this.n + t] = this.compute(t * c0 - this.half, e * c0 - this.half);
-      ((this.group = new ci()), this.buildTextures(), this.buildMesh(), this.buildWater());
+      plan || ((this.group = new ci()), this.buildTextures(), this.buildMesh(), this.buildWater());
     }
     creekZ(e) {
       let t = this.region.creek,
@@ -181,10 +181,12 @@ var d0 = class {
     woods(e, t) {
       let n = a0(e * 0.013 + 7, t * 0.013 + 3, this.seed + 21, 3),
         r = 1 - Q(10, 46, this.creekDist(e, t));
-      return X(Q(0.5, 0.64, n) + r * 0.75 * Q(0.35, 0.6, a0(e * 0.03, t * 0.03, 88, 2)));
+      let R = this.region;
+      return X(Q(0.5, 0.64, n + (R.woodBias || 0)) + r * 0.75 * Q(0.35, 0.6, a0(e * 0.03, t * 0.03, 88, 2))) * (R.clears ? this.keep(e, t) : 1);
     }
     brush(e, t) {
-      return Q(0.44, 0.66, a0(e * 0.02 + 90, t * 0.02 + 60, this.seed + 33, 3));
+      let R = this.region;
+      return Q(0.44, 0.66, a0(e * 0.02 + 90, t * 0.02 + 60, this.seed + 33, 3) + (R.brushBias || 0)) * (R.clears ? this.keep(e, t) : 1);
     }
     surface(e, t) {
       return this.waterDepth(e, t) > 0.04
@@ -233,6 +235,14 @@ var d0 = class {
           let y = 1 - Q(4, 13, this.creekDist(o, s));
           for (let e of this.ponds) y = Math.max(y, 1 - Q(e.r * 0.95, e.r * 1.45, Math.hypot(o - e.x, s - e.z)));
           ((p = i(p, e.mud, y * 0.72)), y > 0.8 ? (m *= 0.25) : y > 0.1 && (m = Math.min(1, m + 0.25)));
+          for (let e of this.region.plots || []) {
+            let t = Q(e.r + 0.8, e.r - 1.2, Math.hypot(o - e.x, s - e.z));
+            t > 0 && ((p = i(p, Math.sin(o * 2.4 + s * 0.5) > 0.2 ? [74, 112, 44] : [92, 128, 54], t * 0.92)), (m = Z(m, 0.92, t)));
+          }
+          for (let t of this.region.bare || []) {
+            let n = u0([[t.x1, t.z1], [t.x2, t.z2]], o, s);
+            n < t.w / 2 + 1.6 && ((p = i(p, e.dirt, Q(t.w / 2 + 1.6, t.w / 2 + 0.4, n) * 0.8)), (m *= Q(t.w / 2 + 0.2, t.w / 2 + 1.5, n)));
+          }
           for (let t of this.region.landmarks) {
             let n = Math.hypot(o - t.x, s - t.z),
               r = t.type === `camp` ? 13 : t.type === `feeder` ? 8 : 4.5,
@@ -956,12 +966,12 @@ var C0 = {
         i = e.region.landmarks,
         a = { camp: 15, feeder: 15, blind: 6, windmill: 6, ruin: 8, cairn: 6 },
         o = (t, n, r) => {
-          if (e.roadDist(t, n) < 3.4 + r || e.waterDepth(t, n) > 0) return !1;
+          if (e.roadDist(t, n) < 3.4 + r || e.waterDepth(t, n) > 0 || (e.region.clears && e.keep(t, n) < 0.6)) return !1;
           for (let i of e.ponds) if (Math.hypot(t - i.x, n - i.z) < i.r * 1.25 + r) return !1;
-          for (let e of i) if (Math.hypot(t - e.x, n - e.z) < a[e.type] + r) return !1;
+          for (let e of i) if (Math.hypot(t - e.x, n - e.z) < (a[e.type] ?? 5) + r) return !1;
           return !0;
         },
-        s = i
+        s = (e.region.noLanes ? [] : i)
           .filter((e) => e.type === `blind`)
           .map((e) => [
             e,
@@ -979,6 +989,7 @@ var C0 = {
           });
       for (let i = -n; i < n; i += r)
         for (let a = -n; a < n; a += r) {
+          e.region.cellSeed && (t = new n0((Math.round(i * 7.3) * 73856093) ^ (Math.round(a * 7.3) * 19349663) ^ e.seed));
           let n = a + t.range(0, r),
             s = i + t.range(0, r),
             l = e.woods(n, s),
@@ -1023,7 +1034,7 @@ var C0 = {
         for (let r of [-1, 1])
           if (t.chance(0.3)) {
             let i = e.creekZ(n) + r * t.range(7, 11);
-            this.add(`rock`, n, i, t.range(0.3, 0.8), t);
+            Math.abs(i) < e.half && (!e.region.clears || e.keep(n, i) > 0.6) && this.add(`rock`, n, i, t.range(0.3, 0.8), t);
           }
     }
     near(e, t, n, r) {
@@ -1674,8 +1685,9 @@ varying vec3 vGC;`,
       let n = new n0(8),
         r = e.region.landmarks;
       for (let i of r) {
-        let a = fv[i.type](n);
-        if ((a.group.position.set(i.x, e.heightAt(i.x, i.z), i.z), i.type === `blind`)) {
+        let a = fv[i.type](n, i, e);
+        i.face !== void 0 && ((a.faceYaw = i.face), (a.group.rotation.y = i.face + (a.floor ? Math.PI : 0)));
+        if ((a.group.position.set(i.x, e.heightAt(i.x, i.z), i.z), i.type === `blind` && i.face === void 0)) {
           let e = i.look ? { x: i.look[0], z: i.look[1] } : r
             .filter((e) => e.type === `feeder`)
             .sort((e, t) => Math.hypot(e.x - i.x, e.z - i.z) - Math.hypot(t.x - i.x, t.z - i.z))[0];
@@ -1722,6 +1734,13 @@ varying vec3 vGC;`,
               l = a + t - Math.abs(s),
               u = o + t - Math.abs(c);
             l > 0 && u > 0 && (l < u ? (e.x += Math.sign(s) * l) : (e.z += Math.sign(c) * u));
+          }
+        else if (n.posts)
+          for (let [r, i, a] of n.posts) {
+            let o = e.x - n.x - r,
+              s = e.z - n.z - i,
+              c = Math.hypot(o, s);
+            c < a + t && c > 0.001 && ((e.x = n.x + r + (o / c) * (a + t)), (e.z = n.z + i + (s / c) * (a + t)));
           }
         else {
           let r = n.radius + t,
@@ -2121,7 +2140,10 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         (this._v = new U()),
         (this.sky.haze = e.haze || 1),
         (this.headlamp = new of(0xfff0d0, 0, 30, 1.5)),
-        this.scene.add(this.headlamp));
+        this.scene.add(this.headlamp),
+        (this.bridges = []),
+        (this.fences = []),
+        e.ranch && this.dressRanch());
     }
     voice(e, t, n = 1) {
       ((e.pos.distanceTo(this.camera.position) < 280 || t === `gobble` || t === `bugle`) &&
@@ -3039,6 +3061,7 @@ var oy = [`lever3030`, `binos6`, `grunt`],
     weapon: `lever3030`,
     scopes: {},
     cans: {},
+    ranch: null,
     region: `texas`,
     missions: {},
     journal: [],
@@ -3052,7 +3075,8 @@ function py(e) {
   let t = fy(),
     n = { ...t, ...e, stats: { ...t.stats, ...e.stats } };
   for (let e of oy) n.owned.includes(e) || n.owned.push(e);
-  return (Tv[n.region] || (n.region = `texas`),
+  return ((n.ranch && typeof n.ranch == `object` && PLOTS[n.ranch.plot] && Array.isArray(n.ranch.items) && Array.isArray(n.ranch.animals)) || (n.ranch = null),
+    Tv[n.region] || (n.region === `ranch` && n.ranch) || (n.region = `texas`),
     (n.scopes && typeof n.scopes == `object` && !Array.isArray(n.scopes)) || (n.scopes = {}),
     (n.cans && typeof n.cans == `object` && !Array.isArray(n.cans)) || (n.cans = {}),
     Array.isArray(n.journal) || (n.journal = []), (n.v = cy), n);
@@ -3562,7 +3586,9 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
       let f = n.sprint && !this.aiming && d > 0.5 && this.winded < 1;
       (f && this.stance !== `stand` && !this.blind && (this.stance = `stand`),
         (this.winded = X(this.winded + (f ? e / 14 : -e / 9))));
-      let p = i.waterDepth(this.pos.x, this.pos.z),
+      let ox = this.pos.x,
+        oz = this.pos.z,
+        p = this.w.wetAt(this.pos.x, this.pos.z, this.pos.y),
         m = d * (f ? 5.6 : a.v * (this.aiming ? 0.5 : 1)) * (1 - X(p * 0.55, 0, 0.6));
       if (((this.speed = o0(this.speed, m, 9, e)), (this.sprinting = f), d > 0.05)) {
         let t = Math.sin(r.yaw),
@@ -3577,13 +3603,13 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
           (this.moved += this.speed * e));
       } else this.aiming && (this.yaw += s0(this.yaw, r.yaw) * Math.min(1, e * 12));
       if (!this.blind) {
-        (this.w.veg.collide(this.pos, 0.28), this.w.props.collide(this.pos, 0.3));
+        (this.w.veg.collide(this.pos, 0.28), this.w.props.collide(this.pos, 0.3), this.w.walls(this.pos, ox, oz, 0.3));
         let e = i.bound + 4;
         ((this.pos.x = X(this.pos.x, -e, e)),
           (this.pos.z = X(this.pos.z, -e, e)),
-          (this.pos.y = i.heightAt(this.pos.x, this.pos.z) - Math.min(0.5, p * 0.4)));
+          (this.pos.y = this.w.groundAt(this.pos.x, this.pos.z, this.pos.y) - Math.min(0.5, p * 0.4)));
       }
-      let h = (this.surface = i.surface(this.pos.x, this.pos.z)),
+      let h = (this.surface = this.w.bridges.length && this.w.onBridge(this.pos.x, this.pos.z, this.pos.y) ? `dirt` : i.surface(this.pos.x, this.pos.z)),
         g = { grass: 1, leaves: 1.4, dirt: 0.8, water: 1.6 }[h];
       ((this.noise = this.speed < 0.15 ? 0 : (f ? 62 : a.noise * (this.speed / a.v)) * g * this.mod.quiet),
         (this.coverT = (this.coverT || 0) - e),
@@ -4336,6 +4362,8 @@ function g2(e, t, n, r, big = 1) {
           [0.03, 0, 0],
           ...(st === `elk`
             ? [[0.06, 0.05, -0.05], [0.1 + u * 0.4, l * 0.2, -l * 0.14], [u * 0.85, l * 0.4 * f, -l * 0.32], [u * 1.02, l * 0.58 * f, -l * 0.46], [u * (0.96 - t.curl * 0.6), l * 0.74 * f, -l * 0.58], [u * (0.8 - t.curl), l * 0.88 * f, -l * 0.7]]
+            : st === `axis`
+              ? [[0.05, 0.05, -0.04], [0.07 + u * 0.4, l * 0.24, -l * 0.2], [u * 0.92, l * 0.5 * f, -l * 0.27], [u * 1.06, l * 0.7 * f, -l * 0.2], [u * (1 - t.curl * 0.5), l * 0.92 * f, -l * 0.05]]
             : st === `muley`
               ? [[0.045, 0.06, -0.03], [0.07 + u * 0.45, l * 0.3 * f + 0.03, -l * 0.17], [u * 0.95, l * 0.5 * f + 0.03, -l * 0.1], [u * 1.08, l * 0.62 * f + 0.03, l * 0.06], [u * (1 - t.curl), l * 0.7 * f + 0.03, l * 0.2], [u * (0.85 - t.curl), l * 0.77 * f + 0.03, l * 0.3]]
               : [
@@ -4376,14 +4404,14 @@ function g2(e, t, n, r, big = 1) {
     };
     e.tube(h, { radial: 7, sub: 1, color: o, bones: [r], ref: [0, 0.4, 1] });
     let _ = c.tines.length,
-      v = st === `elk` ? [0.05, 0.14, 0.34, 0.55, 0.72, 0.86] : st === `muley` ? [0.12, 0.4, 0.6, 0.76, 0.88] : [0.13, 0.4, 0.57, 0.72, 0.85];
+      v = st === `axis` ? [0.08, 0.66] : st === `elk` ? [0.05, 0.14, 0.34, 0.55, 0.72, 0.86] : st === `muley` ? [0.12, 0.4, 0.6, 0.76, 0.88] : [0.13, 0.4, 0.57, 0.72, 0.85];
     if (st === `muley` && _ > 2) g(0.43, c.tines[1] * 0.72, 0.5 * s, 0.75, d * 0.5);
     for (let e = 0; e < _; e++)
       g(
-        _ < 3 ? [0.4, 0.68][e] : v[e],
+        st !== `axis` && _ < 3 ? [0.4, 0.68][e] : v[e],
         c.tines[e],
         e === 0 ? -0.15 * s : -0.1 * s,
-        st === `elk` ? (e < 3 ? 1.5 - e * 0.25 : 0.45) : e === 0 ? 0.25 : -0.22,
+        st === `axis` ? (e ? -0.5 : 0.9) : st === `elk` ? (e < 3 ? 1.5 - e * 0.25 : 0.45) : e === 0 ? 0.25 : -0.22,
         d * Z(0.72, 0.4, e / 5),
       );
     for (let n of t.extras)
@@ -4544,7 +4572,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             { radial: 4, sub: 1, color: () => r.top.map((e) => e * 0.6), bones: [t > 0.7 ? 2 : +(t > 0.35)] },
           );
         }
-      if ((n.rack && g2(i, n.rack, [0, 1.325, 0.845], 3, t.big), n.tusk > 0.5))
+      if ((n.rack && g2(i, n.rack, [0, 1.325, 0.845], 3, t.big), n.horn > 1 && hornTubes(i, n, t.big || 1), n.tusk > 0.5))
         for (let e of [1, -1]) {
           let t = n.tusk * m2 * 1.3;
           i.tube(
@@ -4578,7 +4606,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         n < 0 ? e.position.set(...l[t]) : (e.position.set(l[t][0] - l[n][0], l[t][1] - l[n][1], l[t][2] - l[n][2]), f[n].add(e));
       }),
         t.bird && (f[5].rotation.order = f[6].rotation.order = `ZYX`));
-      let p = (this.mesh = new ws(i.build(), h2));
+      let p = (this.mesh = new ws(i.build(), coatMat(n)));
       (p.add(f[0]),
         p.updateMatrixWorld(!0),
         p.bind(new nc(f)),
@@ -4811,7 +4839,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       }
       let u = t.noise * (n.hearing / 70) * r.w.hear;
       (o < u && ((s += (1 - o / u) * 0.75), (c ||= `sound`)),
-        t.stance === `blind` && (s *= 0.3),
+        t.stance === `blind` && (s *= t.blind?.hide ?? 0.3),
         (s *= this.wary),
         (this.why = c || this.why));
       let d = this.state === `investigate` ? 0.5 : 1;
@@ -4920,7 +4948,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       if (((this.timer -= e), this.dead)) {
         ((this.speed = 0),
           (this.alt = Math.max(0, this.alt - e * 9)),
-          (this.pos.y = r.heightAt(this.pos.x, this.pos.z) + this.alt),
+          (this.pos.y = r.heightAt(this.pos.x, this.pos.z) + this.alt + swim(this, r)),
           Object.assign(a, { speed: 0, graze: 0, alert: 0, bed: 0, strut: 0, fly: 0, flag: 0, dead: !0 }),
           this.place(e, t));
         return;
@@ -5110,15 +5138,18 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       let h = r.waterDepth(this.pos.x, this.pos.z),
         g = this.alt > 0.5 ? 1 : 1 - X(h * 0.5, 0, 0.5),
         _ = r.bound;
+      let wasX = this.pos.x,
+        wasZ = this.pos.z;
       ((this.pos.x = X(this.pos.x + Math.sin(this.yaw) * this.speed * g * e, -_, _)),
         (this.pos.z = X(this.pos.z + Math.cos(this.yaw) * this.speed * g * e, -_, _)),
-        this.alt < 0.5 && n.veg.collide(this.pos, 0.25 * this.g.size));
+        this.alt < 0.5 && n.veg.collide(this.pos, 0.25 * this.g.size),
+        n.fences.length && this.alt < 0.5 && n.holdAnimal(this, wasX, wasZ));
       let v = +(this.flyT > 0);
       if (
         ((this.alt = v ? Math.min(7.5, this.alt + e * 4.2) : Math.max(0, this.alt - e * 3.6)),
         (this.pos.y =
-          r.heightAt(this.pos.x, this.pos.z) -
-          Math.min(h * 0.7, 0.35 * this.body.plan.height) * (this.alt > 0.5 ? 0 : 1) +
+          r.heightAt(this.pos.x, this.pos.z) +
+          swim(this, r) +
           this.alt),
         this.alt < 0.1)
       ) {
@@ -5225,8 +5256,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         ]));
       let l = null;
       if (c === `feed` && t.chance(n.feeder * 0.5)) {
-        let n = e.props.list
-          .filter((e) => e.type === `feeder`)
+        let n = [...e.props.list.filter((e) => e.type === `feeder`), ...(o.region.plots || [])]
           .sort((e, t) => Math.hypot(e.x - a[0], e.z - a[1]) - Math.hypot(t.x - a[0], t.z - a[1]))[+!t.chance(0.75)];
         n && (l = [n.x + t.range(-4, 4), n.z + t.range(-4, 4)]);
       }
@@ -5236,7 +5266,8 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             return [e.x + Math.sin(n) * e.r * 1.02, e.z + Math.cos(n) * e.r * 1.02];
           }),
           n = X(a[0] + t.range(-40, 40), -s, s);
-        (e.push([n, o.creekZ(n) + (a[1] > o.creekZ(n) ? 5.5 : -5.5)]),
+        (Math.abs(o.creekZ(n)) < s && e.push([n, o.creekZ(n) + (a[1] > o.creekZ(n) ? 5.5 : -5.5)]),
+          e.push(...w3trough(this.w)),
           e.sort((e, t) => Math.hypot(e[0] - a[0], e[1] - a[1]) - Math.hypot(t[0] - a[0], t[1] - a[1])),
           (l = e[0]));
       }
@@ -5554,14 +5585,15 @@ function l4(e, t, n = {}) {
     o = a?.force || {},
     s = i.chance(0.45) ? `m` : `f`,
     c = n.sex || a?.sex || s,
-    l = { whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13 }[e],
-    u = o.age || Math.round((1.5 + i.next() ** 1.7 * (l - 1.5)) * 2) / 2,
-    d = o.quality || X(i.normal(1, 0.13), 0.68, 1.42),
+    kid = n.age !== void 0 && n.age < 1,
+    l = { whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13 }[e] || 10,
+    u = n.age ?? (o.age || Math.round((1.5 + i.next() ** 1.7 * (l - 1.5)) * 2) / 2),
+    d = n.quality || o.quality || X(i.normal(1, 0.13), 0.68, 1.42),
     [f, p] = r.weight[c],
-    m = Z(0.74, 1, Q(0.5, 4, u * (e === `rabbit` ? 3 : 1))),
-    h = Math.max(f * 0.45, i.normal(f, p) * m * (o.quality ? 1.25 : 1)),
-    g = X(Math.cbrt(h / f) * (c === `f` && f2[r.plan].rut ? (e === `elk` ? 0.86 : 0.95) : 1), 0.72, 1.4),
-    _ = i.weighted(i4[e].map((e) => [e, e[2]])),
+    m = kid ? Z(0.14, 0.76, u) : Z(0.74, 1, Q(0.5, 4, u * (e === `rabbit` ? 3 : 1))),
+    h = Math.max(f * (kid ? 0.1 : 0.45), i.normal(f, p) * m * (o.quality ? 1.25 : 1) * (n.body || 1)),
+    g = X(Math.cbrt(h / f) * (c === `f` && f2[r.plan].rut ? (e === `elk` ? 0.86 : 0.95) : 1), kid ? 0.44 : 0.72, 1.4),
+    _ = (n.morph && i4[e].find((e) => e[0] === n.morph)) || i.weighted(i4[e].map((e) => [e, e[2]])),
     v = {
       species: e,
       seed: t,
@@ -5577,10 +5609,11 @@ function l4(e, t, n = {}) {
       build: X(i.normal(1, 0.06), 0.86, 1.16),
       legend: n.legend || null,
       name: a?.name || null,
+      ro: n.age !== void 0 ? { age: n.age, quality: n.quality, body: n.body, morph: n.morph } : void 0,
     };
   return (
-    e === `elk` || e === `muley` || e === `bear`
-      ? scoreHighCountry(v, i, u, d, o, f)
+    e === `elk` || e === `muley` || e === `bear` || SCORED[e]
+      ? (SCORED[e] || scoreHighCountry)(v, i, u, d, o, f)
       : e === `whitetail`
       ? c === `m`
         ? ((v.rack = c4(i, u, d, o)),
@@ -5674,14 +5707,15 @@ function l4(e, t, n = {}) {
                 v.score,
               )),
               (v.detail = c === `m` ? `Male` : `Female`)),
+    n.age !== void 0 && n.age < 0.7 && youngster(v),
     v.rare && (v.rating = Math.min(100, Math.max(v.rating + 18 * v.rare, 50 + v.rare * 14))),
     (v.rating = Math.round(v.rating)),
     (v.tier = s4(v.rating)),
     v
   );
 }
-var u4 = (e) => ({ species: e.species, seed: e.seed, sex: e.sex, legend: e.legend || void 0 }),
-  d4 = (e) => l4(e.species, e.seed, { sex: e.sex, legend: e.legend }),
+var u4 = (e) => ({ species: e.species, seed: e.seed, sex: e.sex, legend: e.legend || void 0, ro: e.ro }),
+  d4 = (e) => l4(e.species, e.seed, { sex: e.sex, legend: e.legend, ...e.ro }),
   f4 = { head: `Head`, neck: `Neck`, vital: `Heart and lungs`, gut: `Gut`, body: `Body`, leg: `Leg` },
   p4 = 1.09361;
 function m4(e, t, n) {
@@ -5957,7 +5991,7 @@ var s3 = 24 / 3600,
         (this.cine = null),
         (this.lvl0 = r4(this.save.xp)),
         (this.stat = { spooked: 0, shots: 0, money: 0, xp: 0, rep: 0 }),
-        (this.known = new Set(this.save.landmarks)),
+        (this.known = new Set([...this.save.landmarks, ...(e.world.region.ranch ? e.world.region.landmarks.map((e) => e.id) : [])])),
         (this.noteT = {}),
         (this.range = null),
         (this.spotT = 0),
@@ -6056,6 +6090,7 @@ var s3 = 24 / 3600,
           : Array.from({ length: r }, () => this.roll(e));
     }
     populate(e) {
+      e.ranch && ranchHerds(this);
       for (let t of e.species)
         for (let e = 0; e < gv[t].herds; e++) {
           let n = e === 0 && (t === `whitetail` || t === `muley` || this.m.goals.some((e) => e.species === t)),
@@ -6066,7 +6101,7 @@ var s3 = 24 / 3600,
         let e = E2[this.m.legend],
           [t, n] = this.spot(e.species, 230, 600);
         this.addHerd(e.species, t, n, [l4(e.species, e.seed, { legend: this.m.legend })]);
-      } else if (this.save.stats.hunts > 1 && this.r.chance(0.16)) {
+      } else if (this.save.stats.hunts > 1 && this.w.region.rares.length && this.r.chance(0.16)) {
         let t = this.r.pick(this.w.region.rares),
           n;
         for (let e = 0; e < 4e3 && ((n = this.roll(t, `m`)), !n.rare); e++);
@@ -6470,7 +6505,7 @@ var s3 = 24 / 3600,
         this.action = { text: `Drive`, f: () => (e.board(this.car), this.hud.fresh(), this.save.tipCar || ((this.save.tipCar = !0), this.hud.toast(this.game.input.touch ? `Left thumb is gas and steering. Pull back to brake. It is loud, so park well short.` : `W for gas, S to brake, A and D to steer. It is loud, so park well short.`))) };
         return;
       }
-      let r = t.props.list.find((e) => e.type === `blind` && Math.hypot(e.x - n.x, e.z - n.z) < 3.6);
+      let r = t.props.list.find((e) => e.floor && Math.hypot(e.x - n.x, e.z - n.z) < 3.6);
       if (r) {
         this.action = { text: `Climb into blind`, f: () => e.enterBlind(r) };
         return;
@@ -6512,7 +6547,7 @@ var s3 = 24 / 3600,
       e.harvested = !0;
       let t = e.info || { dist: 0, zone: `body`, weapon: this.p.weaponId, unaware: !1, shots: 1 },
         n = h4(this.save, e.g, t, this.w.region.name);
-      (this.haul.push(n.entry), (this.stat.money += n.money), (this.stat.xp += n.xp), (this.stat.rep += n.rep));
+      (ranchLose(this.save, e.g), this.haul.push(n.entry), (this.stat.money += n.money), (this.stat.xp += n.xp), (this.stat.rep += n.rep));
       let r = this.run.harvest(e.g, t);
       ((this.p.using = 1),
         this.game.persist(),
@@ -6544,6 +6579,7 @@ var s3 = 24 / 3600,
       this.car.remove();
       document.body.classList.remove(`air`, `drive`, `heat`);
       let e = this.w.animals.filter((e) => (e.wounded || e.dead) && !e.harvested && e.info).length;
+      for (let e of this.w.animals) e.g.rid && e.dead && ranchLose(this.save, e.g);
       ((this.save.stats.lost += e),
         (this.save.rep = Math.max(0, this.save.rep - e * 3)),
         (this.stat.rep -= e * 3),
@@ -7350,7 +7386,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         }));
     }
     show(e, t) {
-      (e !== `journal` && this.g.show && this.g.showcase(null), (this.name = e), (this.el.innerHTML = t));
+      (e !== `journal` && e !== `animal` && this.g.show && this.g.showcase(null), (this.name = e), (this.el.innerHTML = t));
     }
     close() {
       ((this.name = null), (this.el.innerHTML = ``));
@@ -7371,10 +7407,11 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       let i = (e, t) => `<button data-do="${e}">${t}</button>`;
       this.show(
         `menu`,
-        `<div class="menu"><div><h1>Hunting<br>Grounds</h1><nav><button class="go" data-do="board">Go hunting</button>${i(`shop:weapon`, `Outfitter`)}${i(`journal`, `Hunting journal`)}${i(`record`, `Career record`)}${i(`saves`, `Saved careers`)}${i(`settings`, `Settings`)}</nav></div><div class="who"><b>${e6(e.name)}</b><span>${t4(t)}, level ${t}</span><span class="bar" role="img" aria-label="${e.xp - n} of ${r - n} XP to the next level"><i style="width:${((e.xp - n) / (r - n)) * 100}%"></i></span><span>${t6(e.money)}</span><span>Reputation ${e.rep}</span></div></div>`,
+        `<div class="menu"><div><h1>Hunting<br>Grounds</h1><nav><button class="go" data-do="board">Go hunting</button>${i(`shop:weapon`, `Outfitter`)}${i(`journal`, `Hunting journal`)}${i(`record`, `Career record`)}${i(`ranch`, e.ranch ? `My ranch` : `Build your own ranch`)}${i(`saves`, `Saved careers`)}${i(`settings`, `Settings`)}</nav></div><div class="who"><b>${e6(e.name)}</b><span>${t4(t)}, level ${t}</span><span class="bar" role="img" aria-label="${e.xp - n} of ${r - n} XP to the next level"><i style="width:${((e.xp - n) / (r - n)) * 100}%"></i></span><span>${t6(e.money)}</span><span>Reputation ${e.rep}</span></div></div>`,
       );
     }
     do_board() {
+      if (this.g.save.region === `ranch`) return this.g.travel(this.g.save.home || `texas`);
       let e = this.g.save,
         t = r4(e.xp),
         n = this.g.world.region;
@@ -7578,7 +7615,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     }
     do_import() {
       let e = Sy(this.el.querySelector(`#code`).value);
-      if (e) ((this.g.save = e), this.g.persist(), Tv[e.region] !== this.g.world.region && this.g.rebuild(), this.do_saves(`ok`));
+      if (e) ((this.g.save = e), this.g.persist(), (e.region === `ranch` || Tv[e.region] !== this.g.world.region) && ((this.g.ranchKey = 0), this.g.rebuild()), this.do_saves(`ok`));
       else {
         let e = this.el.querySelector(`#smsg`);
         ((e.className = `bad`), (e.textContent = `That code did not work. Check that you copied all of it.`));
@@ -7634,7 +7671,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       e &&
         this.show(
           `pause`,
-          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><button class="btn" data-do="resume">Back to the hunt</button><button class="btn alt" data-do="map">Map</button><button class="btn alt" data-do="settings">Settings and controls</button><button class="btn alt" data-do="leave">Head back to the lodge</button></div></section>`,
+          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><button class="btn" data-do="resume">Back to the hunt</button><button class="btn alt" data-do="map">Map</button>${this.g.world.region.ranch ? `<button class="btn alt" data-do="plan">Plan and build</button>` : ``}<button class="btn alt" data-do="settings">Settings and controls</button><button class="btn alt" data-do="leave">Head back to the lodge</button></div></section>`,
         );
     }
     do_resume() {
@@ -7714,7 +7751,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .map(([e, t]) => `<div><b>${t}</b><span>${e}</span></div>`)
           .join(
             ``,
-          )}</div>${n > e.lvl0 ? `<p class="good"><b>You reached level ${n}, ${t4(n)}.</b>${r.length ? `<br>Now open: ${r.join(`, `)}` : ``}</p>` : ``}${e.run.failed ? `<p class="bad">${e.run.m.name} failed: ${e.run.failed.toLowerCase()}.</p>` : ``}${e.lost ? `<p class="bad">${e.lost} animal${e.lost > 1 ? `s` : ``} hit and not recovered. That cost you ${e.lost * 3} reputation.</p>` : ``}<div>${e.haul.length ? e.haul.map((e) => `<div class="ln"><span><b>${e6(e.name || gv[e.species].name)}</b><br><span class="muted">${e.text}</span></span><b>${e.rating}</b></div>`).join(``) : `<p class="muted">Nothing tagged this trip.</p>`}</div><div class="row"><button class="btn" data-do="board">Hunt again</button><button class="btn alt" data-do="shop:weapon">Outfitter</button><button class="btn alt" data-do="menu">Lodge</button></div></div></section>`,
+          )}</div>${n > e.lvl0 ? `<p class="good"><b>You reached level ${n}, ${t4(n)}.</b>${r.length ? `<br>Now open: ${r.join(`, `)}` : ``}</p>` : ``}${e.run.failed ? `<p class="bad">${e.run.m.name} failed: ${e.run.failed.toLowerCase()}.</p>` : ``}${e.lost ? `<p class="bad">${e.lost} animal${e.lost > 1 ? `s` : ``} hit and not recovered. That cost you ${e.lost * 3} reputation.</p>` : ``}<div>${e.haul.length ? e.haul.map((e) => `<div class="ln"><span><b>${e6(e.name || gv[e.species].name)}</b><br><span class="muted">${e.text}</span></span><b>${e.rating}</b></div>`).join(``) : `<p class="muted">Nothing tagged this trip.</p>`}</div>${this.ranchNews()}<div class="row">${this.g.world.region.ranch ? `<button class="btn" data-do="ranch:office">Ranch office</button>` : `<button class="btn" data-do="board">Hunt again</button>${t.ranch ? `<button class="btn alt" data-do="ranch:office">My ranch</button>` : ``}`}<button class="btn alt" data-do="shop:weapon">Outfitter</button><button class="btn alt" data-do="menu">Lodge</button></div></div></section>`,
       );
     }
   },
@@ -7789,7 +7826,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     }
     makeWorld() {
       ((this.q = Cv[this.quality]),
-        (this.world = new wv(Tv[this.save.region] || Tv.texas, this.q)),
+        (this.world = new wv(regionOf(this.save), this.q)),
         (this.world.audio = this.audio),
         (this.world.sky.onThunder = (e) => this.audio.thunder(e)),
         (this.player = new o2(this.world, this.input, this.settings)),
@@ -7810,7 +7847,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     }
     async travel(k) {
       let e = document.createElement(`div`);
-      ((e.className = `trip`), (e.innerHTML = `<b>${Tv[k].name}</b><span>${k === `texas` ? `Heading back to the ranch` : `Driving north`}</span>`), document.body.append(e));
+      ((e.className = `trip`), (e.innerHTML = `<b>${Tv[k].name}</b><span>${k === `texas` ? `Heading to the lease` : `Driving north`}</span>`), document.body.append(e));
       await new Promise((e) => setTimeout(e, 80));
       try {
         ((this.save.region = k), this.persist(), await this.rebuild(), this.ui.do_board());
@@ -7940,7 +7977,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     }
     useSlot(e, t) {
       (this.persist(), (this.slot = e), (this.save = (!t && hy(e)) || fy(),
-        Tv[this.save.region] !== this.world.region && this.rebuild()), this.persist());
+        (this.save.region === `ranch` || Tv[this.save.region] !== this.world.region) && ((this.ranchKey = 0), this.rebuild())), this.persist());
     }
     menuScene() {
       let e = this.world;
@@ -7950,7 +7987,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         (e.sky.hour = 7.15),
         (e.sky.windAngle = 1.2),
         e.sky.setWeather(`clear`, !0));
-      let P = e.terrain.ponds[0],
+      let P = e.terrain.ponds[0] || e.region.menuAt,
         co = !!e.region.peaks,
         sp = co ? `elk` : `whitetail`,
         t = new w2(e, sp, P.x + 4, P.z + 23);
@@ -8082,7 +8119,9 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         );
     }
     endHunt() {
-      let e = this.hunt.end();
+      let e = this.hunt.end(),
+        R = this.save.ranch;
+      R && (!this.world.region.ranch || e.haul.length) && (ranchTick(R), this.persist());
       ((this.hunt = null), this.input.enable(!1), this.hud.cinema(!1), this.menuScene(), this.ui.summary(e));
     }
     frame(e) {
@@ -8147,10 +8186,10 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           this.clearOffset();
           for (let n of t.animals) n.update(e, !1);
           let r = this.menuT * 0.05,
-            P = t.terrain.ponds[0],
+            P = t.terrain.ponds[0] || t.region.menuAt,
             k = P.r / 21;
           (n.position.set(P.x - 31 * k + Math.sin(r) * 4, 0, P.z + 1 + Math.cos(r * 0.8) * 5),
-            (n.position.y = Math.max(t.terrain.heightAt(n.position.x, n.position.z), t.terrain.ponds[0].level) + 1.75),
+            (n.position.y = Math.max(t.terrain.heightAt(n.position.x, n.position.z), P.level) + 1.75),
             (n.fov = innerHeight > innerWidth ? 52 : 40),
             n.updateProjectionMatrix(),
             n.lookAt(P.x + 32, n.position.y + 2.1, P.z + 13),
