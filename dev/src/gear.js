@@ -26,10 +26,30 @@ var NEWCALLS = {
 };
 ry.mag300 = { slot: `weapon`, name: `Timberline magnum`, cal: `.300 Win Mag`, kind: `rifle`, price: 2900, level: 7, v: 900, drag: 58e-5, zero: 183, moa: 0.75, power: 1.7, mag: 3, cycle: 1.6, zoom: [4, 12], noise: 430,
   look: `bolt`, desc: `Built for elk across a canyon. Loud, and it kicks.` };
-Object.assign(iy, SCOPES, GEAR, NEWCALLS);
+// quiet: share of the normal hearing distance that is left. kick: share of the recoil that is left.
+var CANS = {
+  can30: { slot: `muzzle`, name: `Timber silencer`, price: 650, level: 2, quiet: 0.58, kick: 0.75, len: 0.19, r: 0.0205, color: [0.1, 0.1, 0.1], fits: [`lever3030`, `bolt243`, `bolt308`, `mag300`],
+    desc: `Takes the edge off a rifle. Animals close by still hear it, but the next pasture may not.` },
+  can12: { slot: `muzzle`, name: `Shotgun silencer`, price: 900, level: 3, quiet: 0.65, kick: 0.8, len: 0.27, r: 0.027, color: [0.13, 0.13, 0.12], fits: [`pump20`],
+    desc: `Long and heavy, but easier on the shoulder and on a flock.` },
+  canti: { slot: `muzzle`, name: `Titanium silencer`, price: 1800, level: 5, quiet: 0.42, kick: 0.6, len: 0.235, r: 0.0215, color: [0.36, 0.33, 0.29], fits: [`bolt243`, `bolt308`, `mag300`],
+    desc: `The quietest one made for a bolt gun. Buys you a second shot at a herd that has not placed the sound.` },
+};
+Object.assign(iy, SCOPES, CANS, GEAR, NEWCALLS);
 for (let e of Object.keys(ay)) if (!(e in ry)) delete ay[e];
 Object.assign(ay, ry, iy);
-var scopedWeapon = (id, scopeId) => { let s = SCOPES[scopeId]; return s && s.fits.includes(id) ? { ...ry[id], zoom: s.zoom, sc: s, scId: scopeId } : ry[id]; };
+var scopedWeapon = (id, scopeId, canId) => {
+  let w = { ...ry[id] }, s = SCOPES[scopeId], c = CANS[canId];
+  s?.fits.includes(id) && Object.assign(w, { zoom: s.zoom, sc: s, scId: scopeId });
+  c?.fits.includes(id) && Object.assign(w, { noise: w.noise * c.quiet, can: c, canId });
+  return w;
+};
+var mountCan = (save, canId, weaponId) => {
+  for (let w in save.cans) save.cans[w] === canId && delete save.cans[w];
+  CANS[canId]?.fits.includes(weaponId) && (save.cans[weaponId] = canId);
+};
+var canMesh = (b, c, z) => b.tube([{ p: [0, 0.035, z - 0.03], rx: c.r * 0.8 }, { p: [0, 0.035, z], rx: c.r }, { p: [0, 0.035, z + c.len - 0.02], rx: c.r }, { p: [0, 0.035, z + c.len], rx: c.r * 0.82 }],
+  { radial: 12, sub: 1, color: ({ u }) => (u === 1 ? [0.03, 0.03, 0.03] : c.color) });
 var mountScope = (save, scopeId, weaponId) => {
   save.scopes ||= {};
   for (let w in save.scopes) if (save.scopes[w] === scopeId) delete save.scopes[w];

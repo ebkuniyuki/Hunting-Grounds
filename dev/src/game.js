@@ -2601,9 +2601,15 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         this.burst(n, { f: 150, f2: 70, dur: 0.06, v: 0.4, type: `lowpass` }),
         e === `leaves` && this.burst(n, { t: 0.04, f: 5200, f2: 3e3, dur: 0.05, v: 0.3 }));
     }
-    shot(e, t, n) {
+    shot(e, t, n, quiet) {
       if (!this.ok) return;
       let r = this.out(t, n, 500, 1);
+      if (quiet) {
+        (this.burst(r, { f: 1500, f2: 260, dur: 0.11, v: 0.75, q: 0.5, a: 0.001 }),
+          this.burst(r, { f: 150, f2: 60, dur: 0.14, v: 0.8, type: `lowpass`, a: 0.001 }),
+          this.burst(r, { t: 0.05, f: 2600, f2: 700, dur: 0.4, v: 0.13, a: 0.02 }));
+        return;
+      }
       if (e === `bow`) {
         (this.burst(r, { f: 900, f2: 200, dur: 0.07, v: 0.5 }),
           this.tone(r, { f: 210, f2: 120, dur: 0.16, v: 0.25, type: `triangle` }),
@@ -3032,6 +3038,7 @@ var oy = [`lever3030`, `binos6`, `grunt`],
     owned: [...oy],
     weapon: `lever3030`,
     scopes: {},
+    cans: {},
     region: `texas`,
     missions: {},
     journal: [],
@@ -3047,6 +3054,7 @@ function py(e) {
   for (let e of oy) n.owned.includes(e) || n.owned.push(e);
   return (Tv[n.region] || (n.region = `texas`),
     (n.scopes && typeof n.scopes == `object` && !Array.isArray(n.scopes)) || (n.scopes = {}),
+    (n.cans && typeof n.cans == `object` && !Array.isArray(n.cans)) || (n.cans = {}),
     Array.isArray(n.journal) || (n.journal = []), (n.v = cy), n);
 }
 var my = (e) => {
@@ -3088,7 +3096,7 @@ var Cy = $(2829616),
   wy = $(7292199),
   Ty = $(3488047),
   Ey = $(5922623);
-function e2(e, scId) {
+function e2(e, scId, can) {
   let t = ry[e],
     n = new p0(),
     r = (e, t, r, i, a = r) =>
@@ -3163,6 +3171,7 @@ function e2(e, scId) {
             { radial: 4, sub: 2, color: () => Cy },
           ));
     }
+    CANS[can] && canMesh(n, CANS[can], t.look === `lever` ? 0.62 : 0.78);
     let sc = SCOPES[scId];
     if (sc?.reticle === `dot`) {
       n.box([0, 0.052, 0.03], [0.03, 0.02, 0.09], Cy);
@@ -3344,8 +3353,8 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         (this.p = { crouch: 0, prone: 0, aim: 0, amp: 0, run: 0, sit: 0, use: 0 }),
         (this.t = 0));
     }
-    setWeapon(e, sc) {
-      (this.gun.clear(), e && this.gun.add(e2(e, sc)));
+    setWeapon(e, sc, can) {
+      (this.gun.clear(), e && this.gun.add(e2(e, sc, can)));
     }
     animate(e, { speed: t, stance: n, aim: r, sprint: i, use: a }) {
       let o = this.p,
@@ -3454,7 +3463,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         Object.keys(iy)
           .filter((n) => iy[n].slot === t && e.owned.includes(n))
           .pop();
-      ((this.weaponId = t), (this.weapon = scopedWeapon(t, sc || e.scopes?.[t])), (this.ammo = this.weapon.mag), (this.cool = 0), (this.shots = 0));
+      ((this.weaponId = t), (this.weapon = scopedWeapon(t, sc || e.scopes?.[t], e.cans?.[t])), (this.ammo = this.weapon.mag), (this.cool = 0), (this.shots = 0));
       let r = n(`clothes`),
         i = n(`boots`),
         a = n(`binos`);
@@ -3469,7 +3478,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
           (this.camo = !!r),
           (this.body = new r2({ camo: !!r })),
           this.w.scene.add(this.body.group)),
-        this.body.setWeapon(t, this.weapon.scId));
+        this.body.setWeapon(t, this.weapon.scId, this.weapon.canId));
     }
     spawn(e, t, n) {
       (this.reset(),
@@ -6200,10 +6209,10 @@ var s3 = 24 / 3600,
       for (let e of this.w.animals) e.calm = e.susp < 0.42 && ![`flee`, `wounded`].includes(e.state);
       (this.bullets.push(...a),
         a[0].bow && this.bullets.forEach((e) => this.arrow(e)),
-        (e.kick = t.kind === `bow` ? 0.004 : 0.028 / Math.sqrt(e.scopeZoom) + 0.006),
+        (e.kick = t.kind === `bow` ? 0.004 : (0.028 / Math.sqrt(e.scopeZoom) + 0.006) * (t.can?.kick || 1)),
         this.hud.flash(t.kind));
       let s = this.w.audio;
-      (s?.shot(t.kind), this.queue.push({ t: t.kind === `bow` ? 0.6 : 0.42, f: () => s?.action(t.kind) }));
+      (s?.shot(t.kind, void 0, void 0, !!t.can), this.queue.push({ t: t.kind === `bow` ? 0.6 : 0.42, f: () => s?.action(t.kind) }));
       let c = i === 1 ? a3(a[0], r, this.w) : null;
       if (
         c?.animal &&
@@ -7386,7 +7395,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``);
       (this.show(
         `board`,
-        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><div class="where" role="group" aria-label="Where to hunt">${Object.entries(Tv).map(([k, v]) => `<button data-do="travel:${k}" aria-pressed="${k === rid}" ${t < (v.level || 1) ? `disabled` : ``}>${k === `texas` ? `Texas` : `Colorado`}${t < (v.level || 1) ? `<small>Level ${v.level}</small>` : ``}</button>`).join(``)}</div><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
+        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><div class="where" role="group" aria-label="Where to hunt">${Object.entries(Tv).map(([k, v]) => `<button data-do="travel:${k}" aria-pressed="${k === rid}" ${t < (v.level || 1) ? `disabled` : ``}>${k === `texas` ? `Texas` : `Colorado`}${t < (v.level || 1) ? `<small>Level ${v.level}</small>` : ``}</button>`).join(``)}</div><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
       ),
         (this.el.querySelector(`.missions`).scrollTop = o),
         E3(this.el.querySelector(`canvas`), this.topo(), n, { known: e.landmarks }));
@@ -7395,6 +7404,15 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       let e = this.g.save, on = lent || (e.scopes[w] && e.owned.includes(e.scopes[w]) ? e.scopes[w] : ``), have = Object.keys(SCOPES).filter((k) => (e.owned.includes(k) && SCOPES[k].fits.includes(w)) || k === lent);
       if (!have.length) return ``;
       return `<div class="seg" role="group" aria-label="Scope">${lent ? `` : `<button data-do="mount::${w}" aria-pressed="${!on}">Factory sight</button>`}${(lent ? [lent] : have).map((k) => `<button ${lent ? `` : `data-do="mount:${k}:${w}"`} aria-pressed="${on === k}">${SCOPES[k].name}${lent ? ` (on loan)` : ``}</button>`).join(``)}</div>`;
+    }
+    canRow(w) {
+      let e = this.g.save, on = e.cans[w], have = Object.keys(CANS).filter((k) => e.owned.includes(k) && CANS[k].fits.includes(w));
+      return have.length ? `<div class="seg" role="group" aria-label="Silencer"><button data-do="can::${w}" aria-pressed="${!on}">No silencer</button>${have.map((k) => `<button data-do="can:${k}:${w}" aria-pressed="${on === k}">${CANS[k].name}</button>`).join(``)}</div>` : ``;
+    }
+    do_can(k, w) {
+      let e = this.g.save, top = this.el.querySelector(`.body`)?.scrollTop, side = this.el.querySelector(`.load`)?.scrollTop;
+      (k ? mountCan(e, k, w) : delete e.cans[w], this.g.persist());
+      this.name === `shop` ? (this.do_shop(), (this.el.querySelector(`.body`).scrollTop = top)) : (this.do_board(), (this.el.querySelector(`.load`).scrollTop = side));
     }
     do_mount(k, w) {
       let e = this.g.save, top = this.el.querySelector(`.body`)?.scrollTop;
@@ -7423,6 +7441,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         r = {
           weapon: [`Weapons`, [`weapon`]],
           scope: [`Scopes`, [`scope`]],
+          muzzle: [`Silencers`, [`muzzle`]],
           drone: [`Drone`, [`drone`]],
           optic: [`Optics`, [`binos`, `range`]],
           call: [`Calls`, [`call`]],
@@ -7435,7 +7454,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .map(([e, r]) => {
             let i = t.owned.includes(e),
               o = r.slot === `weapon`;
-            return `<article class="good-i">${o ? `<div class="pic"><img alt="" src="${this.g.weaponShot(e)}"></div>` : ``}<h3>${r.name}</h3>${o ? `<span class="muted">${r.cal}, ${r.mag} in the ${r.kind === `bow` ? `quiver` : `magazine`}</span><div class="bars">${a(`Power`, (r.power * (r.pellets ? 3 : 1)) / 1.35)}${a(`Reach`, r.kind === `rifle` ? r.zero / 190 : r.zero / 120)}${a(`Accuracy`, r.kind === `shotgun` ? 0.3 : 1.15 - r.moa / 6)}${a(`Quiet`, 1 - r.noise / 400)}</div>` : ``}${r.slot === `scope` ? `<span class="muted">${r.zoom[0]}-${r.zoom[1]}x. Fits: ${r.fits.map((k) => ry[k].name.toLowerCase()).join(`, `)}</span>` : ``}<p>${r.desc}</p>${r.slot === `scope` && i ? `<div class="seg" role="group" aria-label="Mount on">${r.fits.filter((k) => t.owned.includes(k)).map((k) => `<button data-do="mount:${t.scopes[k] === e ? `` : e}:${k}" aria-pressed="${t.scopes[k] === e}">${t.scopes[k] === e ? `On the ` : `Put on `}${ry[k].name.toLowerCase()}</button>`).join(``) || `<span class="muted">You do not own a gun it fits yet.</span>`}</div>` : ``}<div class="row"><span class="price">${r.price ? t6(r.price) : `Yours`}</span>${i ? (o ? (t.weapon === e ? `<span class="good"><b>Carrying</b></span>` : `<button class="btn alt sm" data-do="equip:${e}">Carry this</button>`) : `<span class="good"><b>Owned</b></span>`) : r.needs && !t.owned.includes(r.needs) ? `<span class="muted">Needs the ${iy[r.needs].name.toLowerCase()}</span>` : n < r.level ? `<span class="muted">Opens at level ${r.level}</span>` : t.money < r.price ? `<span class="muted">${t6(r.price - t.money)} short</span>` : `<button class="btn sm" data-do="buy:${e}">Buy</button>`}</div></article>`;
+            return `<article class="good-i">${o ? `<div class="pic"><img alt="" src="${this.g.weaponShot(e)}"></div>` : ``}<h3>${r.name}</h3>${o ? `<span class="muted">${r.cal}, ${r.mag} in the ${r.kind === `bow` ? `quiver` : `magazine`}</span><div class="bars">${a(`Power`, (r.power * (r.pellets ? 3 : 1)) / 1.35)}${a(`Reach`, r.kind === `rifle` ? r.zero / 190 : r.zero / 120)}${a(`Accuracy`, r.kind === `shotgun` ? 0.3 : 1.15 - r.moa / 6)}${a(`Quiet`, 1 - (r.noise * (CANS[t.cans[e]]?.quiet || 1)) / 400)}</div>` : ``}${r.slot === `scope` ? `<span class="muted">${r.zoom[0]}-${r.zoom[1]}x. Fits: ${r.fits.map((k) => ry[k].name.toLowerCase()).join(`, `)}</span>` : ``}${r.slot === `muzzle` ? `<span class="muted">Heard ${Math.round((1 - r.quiet) * 100)}% less far, ${Math.round((1 - r.kick) * 100)}% less kick. Fits: ${r.fits.map((k) => ry[k].name.toLowerCase()).join(`, `)}</span>` : ``}<p>${r.desc}</p>${r.slot === `muzzle` && i ? `<div class="seg" role="group" aria-label="Mount on">${r.fits.filter((k) => t.owned.includes(k)).map((k) => `<button data-do="can:${t.cans[k] === e ? `` : e}:${k}" aria-pressed="${t.cans[k] === e}">${t.cans[k] === e ? `On the ` : `Put on `}${ry[k].name.toLowerCase()}</button>`).join(``) || `<span class="muted">You do not own a gun it fits yet.</span>`}</div>` : ``}${r.slot === `scope` && i ? `<div class="seg" role="group" aria-label="Mount on">${r.fits.filter((k) => t.owned.includes(k)).map((k) => `<button data-do="mount:${t.scopes[k] === e ? `` : e}:${k}" aria-pressed="${t.scopes[k] === e}">${t.scopes[k] === e ? `On the ` : `Put on `}${ry[k].name.toLowerCase()}</button>`).join(``) || `<span class="muted">You do not own a gun it fits yet.</span>`}</div>` : ``}<div class="row"><span class="price">${r.price ? t6(r.price) : `Yours`}</span>${i ? (o ? (t.weapon === e ? `<span class="good"><b>Carrying</b></span>` : `<button class="btn alt sm" data-do="equip:${e}">Carry this</button>`) : `<span class="good"><b>Owned</b></span>`) : r.needs && !t.owned.includes(r.needs) ? `<span class="muted">Needs the ${iy[r.needs].name.toLowerCase()}</span>` : n < r.level ? `<span class="muted">Opens at level ${r.level}</span>` : t.money < r.price ? `<span class="muted">${t6(r.price - t.money)} short</span>` : `<button class="btn sm" data-do="buy:${e}">Buy</button>`}</div></article>`;
           })
           .join(``);
       this.show(
@@ -7448,7 +7467,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     do_buy(e) {
       let t = this.el.querySelector(`.body`).scrollTop,
         v = this.g.save;
-      (_4(v, e) && (SCOPES[e] && SCOPES[e].fits.includes(v.weapon) && !v.scopes[v.weapon] && mountScope(v, e, v.weapon), this.g.audio.ui(`buy`), this.g.persist()),
+      (_4(v, e) && (SCOPES[e] && SCOPES[e].fits.includes(v.weapon) && !v.scopes[v.weapon] && mountScope(v, e, v.weapon), CANS[e]?.fits.includes(v.weapon) && !v.cans[v.weapon] && mountCan(v, e, v.weapon), this.g.audio.ui(`buy`), this.g.persist()),
         this.do_shop(),
         (this.el.querySelector(`.body`).scrollTop = t));
     }
@@ -7986,10 +8005,11 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     }
     weaponShot(e) {
       let sid = this.save.scopes?.[e] || ``,
-        key = e + sid;
+        can = this.save.cans?.[e] || ``,
+        key = e + sid + can;
       if (((this.shots ||= {}), this.shots[key])) return this.shots[key];
       let t = new _i(),
-        n = e2(e, sid);
+        n = e2(e, sid, can);
       t.add(n, new vd(0xffffff, 0x99907c, 2.4));
       let r = new lf(0xffffff, 3);
       (r.position.set(2, 3, 1), t.add(r));
