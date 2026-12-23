@@ -238,66 +238,8 @@ o2.prototype.driveUpdate = function (e, t) {
 };
 
 // ----- Drone -----
-var ScoutDrone = class {
-  constructor(h) {
-    this.h = h; this.w = h.w; let p = h.p; this.yaw = p.cam.yaw; this.pitch = -0.32; this.fov = 58; this.v = new U(); this.t = 0; this.scanT = 0; this.found = 0;
-    this.pos = new U(p.pos.x + Math.sin(this.yaw) * 1.5, p.pos.y + 2, p.pos.z + Math.cos(this.yaw) * 1.5); this.lift = 1.4; this.thermal = !1;
-    this.canTherm = h.save.owned.includes(`dronetherm`); this.life = h.save.owned.includes(`dronebat`) ? 300 : 150;
-  }
-  get ground() { return this.w.terrain.heightAt(this.pos.x, this.pos.z); }
-  get far() { return Math.hypot(this.pos.x - this.h.p.pos.x, this.pos.z - this.h.p.pos.z); }
-  update(dt, n) {
-    let h = this.h, p = h.p, set = p.set, k = 0.0034 * set.sens * (n.touch ? 1.15 : 0.85) * (this.fov / 58); this.t += dt;
-    this.yaw -= n.look.x * k; this.pitch = X(this.pitch - n.look.y * k * (set.invert ? -1 : 1), -1.5, 0.4);
-    n.zoom && (this.fov = X(this.fov * (1 + n.zoom * 0.1), 14, 58));
-    let up = +(n.hold.has(`rise`) || n.keys.has(`Space`)) - +(n.hold.has(`sink`) || n.keys.has(`KeyC`)); this.lift > 0 && ((this.lift -= dt), (up = 1));
-    let s = Math.sin(this.yaw), c = Math.cos(this.yaw), sp = n.sprint ? 19 : 13, v = this.v, pos = this.pos;
-    v.x = o0(v.x, (s * n.my - c * n.mx) * sp, 2.4, dt); v.z = o0(v.z, (c * n.my + s * n.mx) * sp, 2.4, dt); v.y = o0(v.y, up * 8, 3.5, dt);
-    pos.x += v.x * dt; pos.z += v.z * dt; pos.y += v.y * dt;
-    let half = this.w.terrain.half - 12, d = this.far, max = 366; pos.x = X(pos.x, -half, half); pos.z = X(pos.z, -half, half);
-    if (d > max) { pos.x = p.pos.x + ((pos.x - p.pos.x) * max) / d; pos.z = p.pos.z + ((pos.z - p.pos.z) * max) / d; h.note(`dronefar`, `That is as far as the signal reaches.`, 8); }
-    let g = this.ground, floor = g + 2.2;
-    this.w.veg.near(pos.x, pos.z, 4, (e) => { e.tree && Math.hypot(e.x - pos.x, e.z - pos.z) < e.cover + 0.9 && (floor = Math.max(floor, e.y + e.h * 1.12 + 1)); });
-    pos.y < floor && ((pos.y = o0(pos.y, floor + 0.05, 7, dt)), (v.y = Math.max(v.y, 0))); pos.y = X(pos.y, g + 1.5, g + 90);
-    h.battery = Math.max(0, h.battery - dt / this.life);
-    p.speed = 0; p.noise = 0; p.sprinting = !1; p.body.group.visible = !0; p.body.animate(dt, { speed: 0, stance: p.stance, aim: !1, sprint: !1, use: !1 }); p.body.gun.visible = !1;
-    let cam = this.w.camera, b = Math.sin(this.t * 1.7) * 0.03; cam.position.set(pos.x, pos.y + b, pos.z);
-    let cp = Math.cos(this.pitch); cam.lookAt(pos.x + s * cp, pos.y + b + Math.sin(this.pitch), pos.z + c * cp); Math.abs(cam.fov - this.fov) > 0.01 && ((cam.fov = this.fov), cam.updateProjectionMatrix());
-    this.w.audio?.motor(`drone`, 0.2 + Math.hypot(v.x, v.z) * 0.006, 168 + Math.hypot(v.x, v.y, v.z) * 5);
-    (this.scanT -= dt) < 0 && ((this.scanT = 0.15), this.scan(s * cp, Math.sin(this.pitch), c * cp));
-    if (h.battery <= 0) { h.landDrone(); h.hud.toast(`Drone battery is flat. It flew itself back.`, `bad`); }
-    else if (h.battery < 0.15) h.note(`dronelow`, `Drone battery is low.`, 30, `bad`);
-  }
-  scan(dx, dy, dz) {
-    let h = this.h, reach = this.thermal ? 260 : 150, cone = Math.cos(Math.max(0.09, (this.fov * Math.PI) / 360 * 0.8)), pos = this.pos;
-    for (let a of this.w.animals) {
-      if (a.dead || a.gone) continue;
-      let x = a.pos.x - pos.x, y = a.midY - pos.y, z = a.pos.z - pos.z, d = Math.hypot(x, y, z);
-      if (d < 42) { a.susp += 0.3 * (1 - d / 46) * a.wary; if (a.susp > 1 && a.state !== `flee` && a.state !== `wounded`) { a.flee(pos.x, pos.z, `drone`); continue; } }
-      if (d > reach * (58 / this.fov) ** 0.5 || (x * dx + y * dy + z * dz) / d < cone) continue;
-      let hid = this.w.veg.near(a.pos.x, a.pos.z, 4, (e) => e.tree && Math.hypot(e.x - a.pos.x, e.z - a.pos.z) < e.cover * 0.9);
-      if (d < 220 && this.w.veg.sightBlock(pos.x, pos.y, pos.z, a.pos.x, a.midY, a.pos.z) >= 1 && !this.thermal) continue;
-      a.dspot = (a.dspot || 0) + (this.thermal ? 0.24 : 0.17) * (hid ? 0.4 : 1);
-      if (a.dspot > 0.5) {
-        if (!a.known) { this.found++; a.g.rating >= 78 && !a.gasped && ((a.gasped = !0), h.hud.toast(a.g.name ? `That is him. ${a.g.name}.` : `That is an exceptional animal. Marked.`, `good`), this.w.audio?.ui(`good`)); }
-        a.known = !0; a.tagged = Math.max(a.tagged, 150);
-      }
-    }
-  }
-};
+// The drone itself is in drone.js
 Object.assign(u3.prototype, {
-  toggleDrone() {
-    if (this.fly) return this.landDrone();
-    let p = this.p; if (this.cine || this.ended || !this.save.owned.includes(`drone`)) return;
-    if (p.ride || p.blind) return this.hud.toast(p.ride ? `Get out before you launch.` : `Climb down before you launch.`);
-    if (this.battery < 0.12) return this.hud.toast(`Drone is charging, ${Math.round(this.battery * 100)}%.`);
-    p.setMode(`walk`); p.mode = `walk`; p.aimT = 0; this.waiting = !1; this.fly = new ScoutDrone(this); this.hud.fresh();
-    this.game.input.reset();
-    this.save.tipDrone || ((this.save.tipDrone = !0), this.hud.toast(this.game.input.touch ? `Left thumb flies, right thumb looks. Hold an animal near the center to mark it.` : `W A S D to fly, Space up, C down, V thermal, G to bring it home.`));
-  },
-  landDrone() { let f = this.fly; if (!f) return; this.fly = null; this.w.audio?.motor(`drone`, 0); this.game.input.reset(); this.hud.fresh(); f.found && this.hud.toast(`${f.found} animal${f.found > 1 ? `s` : ``} marked on your map.`, `good`); },
-  droneView() { let f = this.fly; if (!f) return; if (!f.canTherm) return this.hud.toast(`The Outfitter sells a thermal camera for the drone.`);
-    f.thermal ? THERMAL.mode < 2 ? THERMAL.next() : ((f.thermal = !1), (THERMAL.mode = 0)) : ((f.thermal = !0), (THERMAL.mode = 0)); },
   zoomStep() {
     let p = this.p, [lo, hi] = p.mode === `aim` ? p.weapon.zoom : [3, p.binos.zoom], k = p.mode === `aim` ? `scopeZoom` : `binoZoom`, steps = [lo, Math.sqrt(lo * hi), hi], next = steps.find((e) => e > p[k] * 1.04);
     p[k] = next || lo;

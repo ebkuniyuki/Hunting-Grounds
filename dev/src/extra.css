@@ -41,3 +41,10 @@
 .safari{--ink:#33261a;--ink2:#6d5a43;--paper:#f0e6cb;--paper2:#e3d5b1;--line:#33261a33;--orange:#c2551a;--orange2:#e58a3a;--water:#4b7f86;--brown:#9a6234;--good:#5a7430;--night:#1e1610}
 .shame{color:#ffab8f;font-weight:700}.med{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;box-shadow:inset 0 0 0 1.5px #0004}.ph{width:100%;border:6px solid #fff;box-shadow:0 2px 10px #0004;display:block}
 .safari #banner{top:calc(38% + var(--st))}.safari #banner.bad span,.safari #banner.good span{color:#fff}
+
+/* Drone: gauges, animal card, six buttons, night camera */
+#air .lv{display:inline-block;width:46px;height:8px;border:1.5px solid #fffc;border-radius:3px;vertical-align:middle;padding:1px}#air .lv u{display:block;height:100%;background:#b9e695;border-radius:1px}#air .lv.lo u{background:#ff9a80}
+#air .idc{position:absolute;right:calc(16px + var(--sr));top:calc(70px + var(--st));width:176px;text-align:right;font-size:14px;font-weight:600;line-height:1.4}#air .idc b{font-size:17px}#air .idc em{display:block;font-style:normal;color:#b9e695}#air .idc .mkd{color:#7fd0ff;font-size:14px}
+.air.touch .fpad{width:188px;height:122px}.fpad .ib{width:56px;height:56px}.fpad .f1{bottom:66px}.fpad .f3{right:66px;bottom:0}.fpad .f4{right:66px;bottom:66px}.fpad .f5{right:132px;bottom:0;background:#1f6f9a}.fpad .f6{right:132px;bottom:66px}
+.mk.quarry{color:#7fd0ff}.mk.quarry.lost{opacity:.85}.mk.known{color:#b9e695}
+body.nv #view{filter:brightness(var(--nv,1.5)) contrast(1.05) saturate(.25) sepia(.35) hue-rotate(55deg)}

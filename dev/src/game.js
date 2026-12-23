@@ -2332,6 +2332,8 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
     KeyT: `wait`,
     KeyV: `therm`,
     KeyG: `drone`,
+    KeyF: `mark`,
+    KeyX: `photo`,
     KeyZ: `zoom`,
     Escape: `pause`,
     KeyP: `pause`,
@@ -3132,6 +3134,7 @@ var oy = [`lever3030`, `binos6`, `grunt`],
     ranch: null,
     africa: { paid: !1 },
     region: `texas`,
+    regulars: [],
     missions: {},
     journal: [],
     landmarks: [],
@@ -3149,7 +3152,9 @@ function py(e) {
     (Tv[n.region] && tripPaid(n, n.region)) || (n.region === `ranch` && n.ranch) || (n.region = `texas`),
     (n.scopes && typeof n.scopes == `object` && !Array.isArray(n.scopes)) || (n.scopes = {}),
     (n.cans && typeof n.cans == `object` && !Array.isArray(n.cans)) || (n.cans = {}),
-    Array.isArray(n.journal) || (n.journal = []), (n.v = cy), n);
+    Array.isArray(n.journal) || (n.journal = []),
+    (n.regulars = (Array.isArray(n.regulars) ? n.regulars : []).filter((r) => r && gv[r.species] && Tv[r.region] && typeof r.seed == `number` && r.name)),
+    (n.v = cy), n);
 }
 var my = (e) => {
     try {
@@ -6833,7 +6838,7 @@ var f3 = (e, t = ``) =>
       <div class="optic" hidden><span id="rng"></span><span id="zm"></span><div class="br"><b></b></div></div><div id="stick" hidden><i></i></div><div id="calls" hidden></div><button id="prompt" hidden></button>
       <div class="pad">${n(`aim`, `main`, `Aim or fire`)}${n(`binos`, `a1`, `Binoculars`)}${n(`call`, `a2`, `Animal call`)}${n(`stance`, `a3`, `Change stance`)}${n(`zoom`, `a4`, `Change zoom`)}${n(`reload`, `a5`, `Reload`)}${n(`therm`, `a6`, `Change heat colors`)}</div>
       <div id="steady" hidden><i></i><span>Left thumb here<br>steadies the gun</span></div>
-      <div id="air"><i class="cx"></i><div class="rd"></div></div><div class="fpad">${n(`up`, `f1`, `Up`)}${n(`down`, `f2`, `Down`)}${n(`therm`, `f3`, `Thermal camera`)}${n(`home`, `f4`, `Bring the drone home`)}</div>
+      <div id="air"><i class="cx"></i><div class="rd"></div><div class="idc"></div></div><div class="fpad">${n(`up`, `f1`, `Up`)}${n(`down`, `f2`, `Down`)}${n(`therm`, `f3`, `Thermal camera`)}${n(`home`, `f4`, `Bring the drone home`)}${n(`mark`, `f5`, `Mark this animal`)}${n(`photo`, `f6`, `Take a picture`)}</div>
       <div id="toasts" aria-live="polite"></div><div id="tip" hidden><span></span><button data-act="skiptips">Skip tips</button></div><div id="banner" hidden></div><div id="hitmark" hidden><svg viewBox="0 0 42 42"><path d="M4 4l11 11M38 4 27 15M4 38l11-11M38 38 27 27" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div><div id="hitmsg" hidden></div><div id="flash"></div><div class="bars2" style="top:0" hidden></div><div class="bars2" style="bottom:0" hidden></div>`),
         (this.q = (e) => t.querySelector(e)),
         (this.cx = this.q(`#compass`)),
@@ -6979,8 +6984,7 @@ var f3 = (e, t = ``) =>
       ((this.q(`#steady`).hidden = !(a && n.mode === `aim` && !this.g.input.stick)),
         (this.q(`.corner .dr`).hidden = !this.g.save.owned.includes(`drone`) || o || !!n.ride || !!fly),
         fly &&
-          (this.q(`#air .rd`).innerHTML =
-            `<b>${Math.round(t.battery * 100)}%</b> battery<br><b>${Math.round((fly.pos.y - fly.ground) * 3.281)}</b> ft up, <b>${Math.round(fly.far * p4)}</b> yd out${fly.thermal ? `<br>${THERMAL.names[THERMAL.mode]}` : ``}`));
+          ((this.q(`#air .rd`).innerHTML = airText(t, fly)), (this.q(`#air .idc`).innerHTML = idText(t, fly))));
       let s = t.run,
         c = this.q(`.goals`),
         l =
@@ -7075,8 +7079,12 @@ var f3 = (e, t = ``) =>
           a.stroke());
       }
       e.guide?.compass(a, t, l, c);
+      for (let q of e.quarry) {
+        let n = Math.atan2(q.x - t.pos.x, q.z - t.pos.z), x = c(n);
+        l(n) && ((a.globalAlpha = q.live ? 1 : 0.7), (a.fillStyle = `#7fd0ff`), a.beginPath(), a.moveTo(x, 21), a.lineTo(x + 6, 28), a.lineTo(x, 35), a.lineTo(x - 6, 28), a.fill());
+      }
       for (let e of this.g.world.animals)
-        if (e.tagged > 0 && !e.dead) {
+        if (e.tagged > 0 && !e.dead && !this.g.hunt.isMarked(e)) {
           let n = Math.atan2(e.pos.x - t.pos.x, e.pos.z - t.pos.z);
           l(n) && ((a.globalAlpha = 0.95), (a.fillStyle = `#ffd071`), a.beginPath(), a.arc(c(n), 28, 3.5, 0, 7), a.fill());
         }
@@ -7133,8 +7141,8 @@ var f3 = (e, t = ``) =>
               c(e.pos.x, e.pos.y + 0.8, e.pos.z, `dead`, `Down`, `${Math.round(n * p4)} yd`);
             continue;
           }
-          if (!(e.tagged > 0)) continue;
-          let i = isRun(e) ? `run` : e.state === `alert` || e.susp > 0.42 ? `alert` : ``,
+          if (!(e.tagged > 0) || this.g.hunt.isMarked(e)) continue;
+          let i = isRun(e) ? `run` : e.state === `alert` || e.susp > 0.42 ? `alert` : e.regular ? `known` : ``,
             a = e.known && (n < 130 || t.binos.zoom > 8),
             o = e.g;
           c(
@@ -7156,6 +7164,7 @@ var f3 = (e, t = ``) =>
           );
         }
       e.cine || e.guide?.marks(c, t);
+      quarryMarks(e, c, t);
       if (e.waypoint && !t.aiming && !e.cine) {
         let r = Math.hypot(e.waypoint[0] - t.pos.x, e.waypoint[1] - t.pos.z);
         r < 5
@@ -7832,7 +7841,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         r = n.sky;
       this.show(
         `map`,
-        `<section class="sheet"><header><h2>${n.region.place.split(`,`)[0]}</h2><button class="x" data-do="resume" aria-label="Close map">${p3.close}</button></header><div class="mapfull"><div class="cv"><canvas></canvas></div><aside class="stack"><p>Tap the map to set a waypoint.</p><p><b>Orange fan</b><br>Where the wind carries your scent.</p><p><b>${r.daylight > 0.5 ? `Daylight` : `Dark`}, wind ${Math.round(r.wind * 2.24)} mph</b><br>${gv[e.run.goals[0]?.species]?.tip || gv[n.region.species[0]].tip}</p>${e.waypoint ? `<button class="btn alt sm" data-do="unway">Clear waypoint</button>` : ``}<button class="btn" data-do="resume">Back to the hunt</button></aside></div></section>`,
+        `<section class="sheet"><header><h2>${n.region.place.split(`,`)[0]}</h2><button class="x" data-do="resume" aria-label="Close map">${p3.close}</button></header><div class="mapfull"><div class="cv"><canvas></canvas></div><aside class="stack">${mapSide(e) || `<p>Tap the map to set a waypoint.</p>`}<p><b>Orange fan</b><br>Where the wind carries your scent.</p><p><b>${r.daylight > 0.5 ? `Daylight` : `Dark`}, wind ${Math.round(r.wind * 2.24)} mph</b><br>${gv[e.run.goals[0]?.species]?.tip || gv[n.region.species[0]].tip}</p>${e.waypoint ? `<button class="btn alt sm" data-do="unway">Clear waypoint</button>` : ``}<button class="btn" data-do="resume">Back to the hunt</button></aside></div></section>`,
       );
       let i = this.el.querySelector(`canvas`),
         a = n.tracks.trail
@@ -7849,9 +7858,11 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         scent: { x: t.pos.x, z: t.pos.z, wx: r.windX, wz: r.windZ, reach: 130 * t.mod.smell },
         trail: a,
         animals: n.animals
+          .filter((a) => !e.isMarked(a))
           .filter((e) => (e.known && e.tagged > 0 && !e.dead) || (e.dead && !e.harvested && e.seenFall && e.info))
-          .map((e) => ({ x: e.pos.x, z: e.pos.z, dead: e.dead, label: gv[e.g.species].short })),
+          .map((e) => ({ x: e.pos.x, z: e.pos.z, dead: e.dead, label: e.regular ? e.g.name : gv[e.g.species].short })),
       }),
+        mapExtra(i, e),
         i.addEventListener(`click`, (t) => {
           let r = i.getBoundingClientRect(),
             a = n.region.size;
@@ -8065,8 +8076,16 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           t(() => this.hunt.toggleDrone()),
         ),
         e.on(
+          `mark`,
+          t(() => this.hunt.mark()),
+        ),
+        e.on(
+          `photo`,
+          t(() => this.hunt.fly && this.hunt.snap()),
+        ),
+        e.on(
           `home`,
-          t(() => this.hunt.landDrone()),
+          t(() => this.hunt.toggleDrone()),
         ),
         e.on(
           `therm`,
