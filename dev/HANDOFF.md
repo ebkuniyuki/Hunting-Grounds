@@ -2,6 +2,14 @@
 
 `main` is the live game. Africa stage 1 went live there on 2026-12-22 and the Southern Wetlands on 2026-12-23. Do not merge new work until the player says so.
 
+
+## Wilderness Expansion, stage 1 (branch `wilderness`, 2026-12-23, not live)
+Read `ROADMAP.md` for what is built and what is next. New files, loaded after the wetlands in this order: `drone.js`, `outfit.js`, `estate.js`.
+- **Overrides:** these files wrap existing methods (`equip`, `update`, `end`, `populate`, `ranch_office`...). Keep the call to the original. `ranchRegion`, `buyLand`, `ranchTick`, `upkeep`, `mapSide` and `mapExtra` are reassigned, so they must stay `var`/`let`, not `function`.
+- **Save fields added:** `regulars`, `wear`, `garage`, `cams`, `lands`, and `guests` inside a ranch. `py()` in game.js repairs all of them. Old items `camo1`, `camo2`, `boots` and `pack` count as owned clothing pieces.
+- **Money rule:** guests pay only after a real hunt, never when skipping time.
+- **Tests:** `drone.mjs w h touch region tag`, `tap.mjs`, `outfit.mjs w h touch tag`, `fig.mjs [p]`, `estate.mjs all|look:<plot> [p]`, `mix.mjs` (damaged saves, guides following a mark).
+
 ## What the player chose
 - Work in stages, each finished and playable. Never trade smoothness for looks. Keep every existing map, mission, vehicle, save and the ranch.
 - Stage 1: graphics upgrade for all maps, plus the **southern bushveld**.
