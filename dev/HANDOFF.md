@@ -1,6 +1,6 @@
 # Handoff: Hunting Grounds
 
-`main` is the live game. Africa stage 1 went live there on 2026-12-22. The Southern Wetlands are on branch `wetlands-wip`, built and tested but not live. Do not merge new work until the player says so.
+`main` is the live game. Africa stage 1 went live there on 2026-12-22 and the Southern Wetlands on 2026-12-23. Do not merge new work until the player says so.
 
 ## What the player chose
 - Work in stages, each finished and playable. Never trade smoothness for looks. Keep every existing map, mission, vehicle, save and the ranch.
@@ -22,7 +22,7 @@
 - `src/safari_field.js`: .375, .416 and .470 double, 1-6x scope, big-bore silencer, `heavyHit` (uses `minPower`), charges, camera and `photo` goals, protected animals, African sounds, young animals, the 12 missions (`sf_*`, opened in turn with `after`), the open truck and the field guide.
 - Every safari herd has a male, and a mission always has an animal that can finish it (`fitting`, and the `restock` wrapper).
 
-## Southern Wetlands (branch `wetlands-wip`)
+## Southern Wetlands
 - `src/wetlands_land.js`: bodies and coats (alligator, mallard, wood duck, goose), cypress, reeds, palmetto, lilies, duck blind, dock, shack, `MARSH` (land shape, plants, water lists) and `Tv.wetlands`. `flood` on a region means one shared water surface at that height.
 - `src/wetlands.js`: species, scoring, leg bands, flight and swimming (`wetPlan`, `escape`, `flockIn`, `wetStep`), Marsh autoloader, duck, goose and hatchling calls, sounds, 9 missions (`la_*`), shells topped up at camp and in duck blinds.
 - A mission's `calls` list lends calls. Safari's "always winnable" herd check now covers flooded maps too.
