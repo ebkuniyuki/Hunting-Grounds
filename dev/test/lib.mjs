@@ -13,7 +13,7 @@ export async function start({ w = 844, h = 390, save, touch = true, live = false
   g.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/ERR_|GPU stall|service worker/i.test(m.text()) && errs.push(m.text().slice(0, 500)));
   if (!live) await g.addInitScript(() => { const R = requestAnimationFrame; window.requestAnimationFrame = (f) => (window.__stop ? 0 : R(f)); });
   if (save) await g.addInitScript((s) => { if (!localStorage.hg_save_1) { localStorage.hg_save_1 = s; localStorage.hg_last = '1'; } }, JSON.stringify(save));
-  await g.goto(pathToFileURL(resolve('../index.html')).href);
+  await g.goto(pathToFileURL(process.env.HG_PAGE || resolve('../index.html')).href);
   await g.waitForFunction("window.HG&&HG.ui&&HG.ui.name==='menu'", null, { timeout: 60000 }).catch(async () => { console.log('BOOT FAIL', errs.slice(0, 4), await g.evaluate('document.body.innerText.slice(0,200)')); process.exit(1); });
   if (!live) await g.evaluate("window.__stop=true;document.head.insertAdjacentHTML('beforeend','<style>*{animation:none!important;transition:none!important}</style>')");
   await g.waitForTimeout(800);

@@ -6694,7 +6694,7 @@ var s3 = 24 / 3600,
       this.run.done && n && this.complete();
     }
     takeShed(e) {
-      (this.w.scene.remove(e.m),
+      (freeShed(this.w, e.m),
         (this.sheds = this.sheds.filter((t) => t !== e)),
         (this.save.money += e.pay),
         this.save.stats.sheds++,
@@ -6750,7 +6750,7 @@ var s3 = 24 / 3600,
         (this.stat.rep -= e * 3),
         this.save.stats.hunts++,
         (this.save.stats.walked += Math.round(this.p.moved)));
-      for (let e of this.sheds) this.w.scene.remove(e.m);
+      for (let e of this.sheds) freeShed(this.w, e.m);
       for (let e of this.bullets) e.mesh && this.w.scene.remove(e.mesh);
       return (
         (this.p.active = !1),
@@ -6768,6 +6768,7 @@ C2.prototype.bestZone = function (e) {
     n = this.topZone;
   return (this.topZone = !n || t.indexOf(e) > t.indexOf(n) ? e : n);
 };
+var freeShed = (w, m) => { w.scene.remove(m); m.traverse((e) => { e.geometry?.dispose(); e.material?.dispose(); }); };
 function d3(e) {
   let t = X(e.rack.L.beam * 0.0254 * 1.1, 0.2, 0.7),
     n = new Cl(

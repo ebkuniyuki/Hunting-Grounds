@@ -2,8 +2,8 @@
 import { start, shot, report, RICH } from './lib.mjs';
 const { b, g } = await start({ save: RICH({ owned: ['lever3030', 'binos6', 'bolt308', 'drone'] }), w: 390, h: 844, touch: true });
 const E = (f) => g.evaluate(f), say = (...a) => console.log(...a), tap = async (s) => { await g.tap(s, { timeout: 4000 }); await E(() => HG.frame(.03)); };
-await E(() => HG.ui.do_shop('weapon')); await shot(g, 'tap_shop'); for (const t of ['field', 'garage', 'drone', 'wear']) { await E(() => HG.ui.do_shop('weapon')); await tap(`[data-do="shop:${t}"]`); say(t, await E(() => document.querySelector('.sheet h2').textContent)); }
-await tap('[data-do="wear:boots"]'); await tap('[data-do="buywear:s_trail"]'); await tap('.x'); say('close goes to', await E(() => document.querySelector('.sheet h2')?.textContent + ' ' + HG.ui.name)); await tap('.x'); say('then', await E(() => HG.ui.name));
+await E(() => HG.ui.do_shop('weapon')); await shot(g, 'tap_shop'); for (const t of ['field', 'cars', 'drone', 'cloth']) { await E(() => HG.ui.do_shop('weapon')); await tap(`[data-do="shop:${t}"]`); say(t, await E(() => document.querySelector('.sheet h2').textContent)); }
+await tap('[data-do="wear"]'); await tap('[data-do="wear:boots"]'); await tap('[data-do="buywear:s_trail"]'); await tap('.x'); say('close goes to', await E(() => document.querySelector('.sheet h2')?.textContent + ' ' + HG.ui.name)); await tap('.x'); say('then', await E(() => HG.ui.name));
 await E(() => { HG.startHunt({ mission: 'free', weapon: 'bolt308', hour: 8, weather: 'clear' }); step(20); });
 await tap('.corner .dr'); say('flying', await E(() => { step(30); HG.frame(.02); return !!HG.hunt.fly; }));
 for (const f of ['.f5', '.f6', '.f3']) await tap('.fpad ' + f); say('no crash on empty mark', await E(() => document.querySelector('#toasts').innerText));
