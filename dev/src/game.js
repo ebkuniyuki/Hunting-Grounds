@@ -3181,7 +3181,7 @@ var my = (e) => {
   hy = (e) => py(my(sy(e)));
 function gy(e, t) {
   try {
-    return (ly.setItem(sy(e), JSON.stringify(t)), ly.setItem(`hg_last`, String(e)), !0);
+    return (ly.setItem(sy(e), JSON.stringify(t)), e === `dev` || ly.setItem(`hg_last`, String(e)), !0);
   } catch {
     return !1;
   }
