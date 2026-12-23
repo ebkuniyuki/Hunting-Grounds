@@ -79,8 +79,8 @@ var isRun = (a) => a.state === `flee` || a.state === `wounded` || a.state === `c
 var SafariGuide = class {
   constructor(h) {
     this.h = h; this.w = h.w; this.p = h.p; let c = this.p.pos, d = this.w.region.dress;
-    this.T = new Companion(this.w, { dress: { ...d, shirt: 0x6d6f4a, vest: 0x5f6240, pants: 0x4f4a38, hat: 0x55573a, brim: 0x474932 }, skin: 0x5a3a26, hair: 0x17120f }, c.x - 2.5, c.z - 4.5);
-    this.R = new Companion(this.w, { dress: { ...d, shirt: 0x9a8a62, vest: 0x8a7a55, hat: 0x5a4630, brim: 0x4c3a28 }, skin: 0xb07a55, hair: 0x8b8272, gun: ry.dbl470 ? `dbl470` : `bolt308` }, c.x + 2.4, c.z - 1.2);
+    this.T = new Companion(this.w, { dress: { ...d, shirt: 0x3f5a3a, vest: 0x35492f, pants: 0x3b3a30, hat: 0x2f4a2c, brim: 0x294026 }, skin: 0x5a3a26, hair: 0x17120f }, c.x - 2.5, c.z - 4.5);
+    this.R = new Companion(this.w, { dress: { ...d, shirt: 0x6f8296, vest: 0x5c4a36, pants: 0x4a4438, hat: 0xd8cba8, brim: 0xc4b58e }, skin: 0xb07a55, hair: 0x8b8272, gun: ry.dbl470 ? `dbl470` : `bolt308` }, c.x + 2.4, c.z - 1.2);
     this.T.yaw = this.R.yaw = this.T.face = this.R.face = 0;
     this.bundle = poleSticks(!1); this.bundle.position.set(0.05, 1.22 - 1.08, -0.3); this.bundle.rotation.z = 0.35; this.T.body.b[1].add(this.bundle);
     this.open = poleSticks(!0); this.open.visible = !1; this.w.scene.add(this.open);
@@ -88,13 +88,15 @@ var SafariGuide = class {
     // The day starts with the wind in your face, as any guide would plan it
     let h1 = this.chooseHerd()?.center(); h1 && (this.w.sky.windAngle = Math.atan2(c.x - h1[0], c.z - h1[1]) + (Math.random() - 0.5) * 1.6);
   }
-  to(s) { this.step = s; this.stepT = 0; this.T.pointing = !1; this.T.kneel = !1; this.mark = null; s !== `shoot` && s !== `set` && this.pack(); }
+  to(s) { this.low && [`blood`, `rest`, `find`].includes(s) && ((this.low = !1), this.p.stance === `crouch` && (this.p.stance = `stand`)); this.step = s; this.stepT = 0; this.T.pointing = !1; this.T.kneel = !1; this.mark = null; s !== `shoot` && s !== `set` && this.pack(); }
   // One caption at a time. Each line stays long enough to read, and repeats only after a pause.
   say(who, text, again = 25, now = !1) {
     if ((this.said[text] || -99) > this.t - again) return; this.said[text] = this.t;
-    now ? ((this.queue = []), this.voice(who, text)) : this.queue.length < 2 && this.queue.push([who, text]);
+    let left = 2.2 - (this.t - (this.voiceT ?? -9));
+    now ? (left > 0 && this.el && !this.el.hidden ? ((this.queue = [[who, text]]), (this.talkT = Math.min(this.talkT, left))) : ((this.queue = []), this.voice(who, text))) : this.queue.length < 2 && this.queue.push([who, text]);
   }
   voice(who, text) {
+    this.voiceT = this.t;
     let el = this.el ||= (() => { let e = document.createElement(`div`); e.id = `say`; e.setAttribute(`aria-live`, `polite`); this.h.hud.el.append(e); return e; })();
     el.innerHTML = `<b></b><span></span>`; el.firstChild.textContent = who; el.lastChild.textContent = text; el.hidden = !1; el.className = who === `Themba` ? `th` : ``; this.talkT = 1.5 + text.length * 0.048;
   }
@@ -133,18 +135,18 @@ var SafariGuide = class {
     if (k === `bow` || k === `shotgun`) return [20, 25, 30];
     let r = this.pick && this.photoJob(this.pick) ? (S.danger ? 48 : 34) : X(S.senses.sight * 0.6, S.danger ? 52 : 34, 78); return [r * 0.82, r, r * 1.22];
   }
-  findSpot(a) {
-    let sk = this.w.sky, me = this.p.pos, long = !!this.goalFor(a)?.minDist, best = null, bs = long ? -4 : -1.4, lim = this.w.terrain.bound - 8;
+  findSpot(a, loose) {
+    let sk = this.w.sky, me = this.p.pos, long = !!this.goalFor(a)?.minDist, best = null, bs = loose ? -99 : long ? -4 : -1.4, lim = this.w.terrain.bound - 8;
     for (let r of this.ring()) for (let k = 0; k < 20; k++) {
       let an = k * 0.31416 + r, x = a.pos.x + Math.sin(an) * r, z = a.pos.z + Math.cos(an) * r; if (Math.abs(x) > lim || Math.abs(z) > lim || this.w.terrain.waterDepth(x, z) > 0.03) continue;
-      let down = Math.sin(an) * sk.windX + Math.cos(an) * sk.windZ, s = down * 1.3 - Math.hypot(x - me.x, z - me.z) / (long ? 160 : 75); if (down < -0.35) s -= 2.2; if (s < bs) continue;
+      let down = Math.sin(an) * sk.windX + Math.cos(an) * sk.windZ, s = down * 1.3 - Math.hypot(x - me.x, z - me.z) / (long ? 160 : 75); if (down < -0.35) s -= 2.2; if (s < bs) continue; 
       for (let o of this.herd.members) o !== a && !o.dead && Math.hypot(o.pos.x - x, o.pos.z - z) < 26 && (s -= 1.5);
-      let sb = this.sees(a, x, z); if (sb > 0.5) continue; s += this.w.veg.coverAt(x, z) * 0.5 - sb * 1.5; this.w.veg.near(x, z, 1.4, (e) => { e.r && (s -= 2); }); s > bs && ((bs = s), (best = { x, z, ax: a.pos.x, az: a.pos.z, down }));
+      let sb = this.sees(a, x, z); if (sb > (loose ? 0.8 : 0.5)) continue; s += this.w.veg.coverAt(x, z) * 0.5 - sb * 1.5; this.w.veg.near(x, z, 1.4, (e) => { e.r && (s -= 2); }); s > bs && ((bs = s), (best = { x, z, ax: a.pos.x, az: a.pos.z, down }));
     }
     return best;
   }
   // Would they smell us from here?
-  reach() { let k = this.w.sky; return this.herd.S.senses.smell * this.p.mod.smell * 0.72 * X(0.62 + k.wind * 0.18, 0.5, 1.25) + 14; }
+  reach() { let k = this.w.sky; return this.herd.S.senses.smell * this.p.mod.smell * 0.5 * X(0.62 + k.wind * 0.18, 0.5, 1.25) + 14; }
   scent(x, z, m) { let k = this.w.sky, dx = m.x - x, dz = m.z - z, d = Math.hypot(dx, dz) || 1; return d < this.reach() && (dx * k.windX + dz * k.windZ) / d > 0.7; }
   badWind(m) { let p = this.p.pos, t = this.track; return this.scent(p.x, p.z, m) || (t && gap(p, t) < 60 && this.scent(t.x, t.z, m)); }
   // Circle the herd when the straight line would walk into it or put our scent on it.
@@ -162,20 +164,22 @@ var SafariGuide = class {
   lead(x, z, slow) {
     let T = this.T, p = this.p, d = gap(T.pos, p.pos), run = p.speed > 3.6;
     T.stance = slow ? `crouch` : `stand`;
-    if (d > (slow ? 9 : 14)) { let r = Math.hypot(x - T.pos.x, z - T.pos.z), pr = Math.hypot(x - p.pos.x, z - p.pos.z); if (pr < r) T.go(x, z, 5); else { T.stop(angTo(T.pos, p.pos)); this.waitT = (this.waitT || 0) + 1; this.waitT > 420 && ((this.waitT = 0), this.say(`Themba`, `This way.`, 20)); } return; }
+    this.waits = d > (this.waits ? (slow ? 6 : 9) : slow ? 10 : 15); if (this.waits) { let r = Math.hypot(x - T.pos.x, z - T.pos.z), pr = Math.hypot(x - p.pos.x, z - p.pos.z); if (pr < r) T.go(x, z, 5); else { T.stop(angTo(T.pos, p.pos)); this.waitT = (this.waitT || 0) + 1; this.waitT > 420 && ((this.waitT = 0), this.say(`Themba`, `This way.`, 20)); } return; }
     this.waitT = 0; T.go(x, z, slow ? 1.5 : run ? 5 : d < 6 ? 3 : 2.3);
   }
   shadow(dt) {
-    let R = this.R, p = this.p, s = Math.sin(p.yaw), c = Math.cos(p.yaw), at = this.step === `shoot` && p.stance === `sticks`, x = p.pos.x - s * (at ? 0.5 : 1.3) + c * (at ? 1 : 1.9), z = p.pos.z - c * (at ? 0.5 : 1.3) - s * (at ? 1 : 1.9), d = Math.hypot(x - R.pos.x, z - R.pos.z), far = gap(R.pos, p.pos);
+    let R = this.R, p = this.p; this.hd ??= p.yaw; p.speed > 0.5 && (this.hd += s0(this.hd, this.wasP ? angTo(this.wasP, p.pos) : p.yaw) * (1 - Math.exp(-2.5 * dt))); (this.wasP ||= { x: 0, z: 0 }).x = p.pos.x; this.wasP.z = p.pos.z;
+    let s = Math.sin(this.hd), c = Math.cos(this.hd), at = this.step === `shoot` && p.stance === `sticks`, x = p.pos.x - s * (at ? 0.5 : 1.3) + c * (at ? 1 : 1.9), z = p.pos.z - c * (at ? 0.5 : 1.3) - s * (at ? 1 : 1.9), d = Math.hypot(x - R.pos.x, z - R.pos.z), far = gap(R.pos, p.pos);
     R.stance = at ? `stand` : p.stance === `stand` || p.stance === `sticks` || p.stance === `blind` ? `stand` : `crouch`;
-    far > 55 ? R.hop(p.pos.x - s * 9, p.pos.z - c * 9) : d > (p.speed > 0.4 ? 0.8 : 1.7) ? R.go(x, z, Math.max(1.5, p.speed * 1.15 + d * 0.35)) : R.stop(this.pick && (this.step === `shoot` || this.step === `set`) ? angTo(R.pos, this.pick.pos) : p.yaw);
+    far > 55 ? R.hop(p.pos.x - s * 9, p.pos.z - c * 9) : (this.rGo = at ? d > 0.7 : p.speed > 0.4 ? d > (this.rGo ? 0.5 : 1.4) : this.rGo ? d > 0.8 && far > 2.6 : far > 4.5) ? R.go(x, z, Math.max(1.5, p.speed * 1.15 + d * 0.35)) : R.stop(this.pick && (this.step === `shoot` || this.step === `set`) ? angTo(R.pos, this.pick.pos) : p.yaw);
   }
   plant(x, z, yaw) { this.open.position.set(x + Math.sin(yaw) * 0.62, this.w.groundAt(x, z, 1e3), z + Math.cos(yaw) * 0.62); this.open.rotation.y = yaw; this.open.visible = !0; this.bundle.visible = !1; }
   pack() { this.open && (this.open.visible = !1); this.bundle && (this.bundle.visible = !0); this.p.stance === `sticks` && (this.p.stance = `stand`); }
-  take() { let p = this.p, s = this.spot, a = this.pick; p.pos.set(s.x, this.w.groundAt(s.x, s.z, p.pos.y), s.z); p.stance = `sticks`; p.speed = 0; let y = a ? angTo(p.pos, a.pos) : s.yaw; p.cam.yaw = p.yaw = y; this.h.w.audio?.action(`bow`); }
+  take() { let p = this.p, s = this.spot, a = this.pick; this.slide = 0.5; p.stance = `sticks`; p.speed = 0; let y = a ? angTo(p.pos, a.pos) : s.yaw; p.cam.yaw = p.yaw = y; this.h.w.audio?.action(`bow`); }
   // The button on screen when a guide has something to offer
   action() {
     let p = this.p; if (p.ride || p.blind || p.aiming || p.stance === `sticks`) return null;
+    if (this.step === `read` && this.track && gap(p.pos, this.track) < 5) return { text: `Read the tracks`, f: () => this.study() };
     if (this.step === `shoot` && this.open.visible && gap(p.pos, this.spot) < 3.4) return { text: this.photoJob(this.pick) ? `Rest on the sticks` : `Use the sticks`, f: () => this.take() };
     let a = this.pick; if ([`stalk`, `set`, `shoot`].includes(this.step) && a && !isRun(a) && !this.open.visible && p.speed < 0.4 && gap(this.T.pos, p.pos) < 14 && this.seeT > 0.6 && gap(p.pos, a.pos) < Math.max(this.ring()[2] * 1.5, 90) && gap(p.pos, a.pos) * p4 > (this.goalFor(a)?.minDist || 0)) return { text: `Sticks here`, f: () => this.here() };
     return null;
@@ -184,7 +188,7 @@ var SafariGuide = class {
   // ----- Things the hunt tells the guides -----
   spooked(a, why) {
     if (this.step === `blood`) return !0;
-    let mine = a.herd === this.herd, n = a.S.short.toLowerCase(); if (!mine) { this.say(`Riaan`, { smell: `Something winded us. Forget it, our animals are still there.`, sight: `Other animals saw us. Slowly now.`, sound: `Too much noise. Pick your feet up.`, drone: `Bring that drone home. It is scaring everything.` }[why] || `Something ran. Keep going.`, 30); return !0; }
+    let mine = a.herd === this.herd, n = a.S.short.toLowerCase(); if (!mine) { if (why !== `drone` && this.t - (this.otherT ?? -99) < 150) return !0; this.otherT = this.t; this.say(`Riaan`, { smell: `Something winded us. Forget it, our animals are still there.`, sight: `Other animals saw us. Slowly now.`, sound: `Too much noise. Pick your feet up.`, drone: `Bring that drone home. It is scaring everything.` }[why] || `Something ran. Keep going.`, 30); return !0; }
     this.say(`Riaan`, { smell: `The ${n} smelled us. The wind changed. We let them settle.`, sight: `They saw us. Stand still, then we start again.`, sound: `They heard us. Softer steps next time.`, drone: `The drone did that. Put it away and we walk.` }[why] || `They are running. We let them settle.`, 6, !0);
     this.to(`settle`); this.lost = this.w.time; return !0;
   }
@@ -192,6 +196,7 @@ var SafariGuide = class {
     if (e.a.herd !== this.herd || e.type === `blood`) return; if (this.step !== `find` && this.step !== `read`) return;
     this.done1 = !0; this.track = e; this.w.tracks.trail = e.a; this.tellTrack(e); this.to(`follow`); this.steps = 0;
   }
+  study() { let e = this.track, s = this.h.save; if (!e) return; this.w.tracks.examine(e, this.w.time); this.p.using = 0.9; s.stats.signs++; s.xp += 4; this.h.stat.xp += 4; this.w.audio?.ui(`note`); this.read(e); }
   tellTrack(e) {
     let n = this.herd.members.filter((a) => !a.dead).length, m = (this.w.time - e.time) * 0.4, big = this.herd.members.some((a) => a.g.sex === `m` && a.g.size > 1.05), age = m < 4 ? `Just now` : m < 30 ? `Less than half an hour old` : `This morning`;
     this.say(`Themba`, `${n > 1 ? `${[, , `Two`, `Three`, `Four`, `Five`, `Six`, `Seven`][n] || `Many`} ${this.herd.S.short.toLowerCase()}` : `One ${this.herd.S.short.toLowerCase()}, alone`}${big && n > 1 ? `, one is a big male` : ``}. ${age}.`, 5, !0);
@@ -214,9 +219,15 @@ var SafariGuide = class {
     else {
       if (this.rode) { let c = this.h.car, s = Math.sin(c.yaw), k = Math.cos(c.yaw); this.rode = !1; T.hop(c.pos.x - k * 1.6 + s * 0.4, c.pos.z + s * 1.6 + k * 0.4); R.hop(c.pos.x - k * 1.7 - s * 1.2, c.pos.z + s * 1.7 - k * 1.2); this.h.waypoint = null; this.to(`find`); this.track = null; }
       this.think -= dt; let beat = this.think < 0; beat && (this.think = 0.3);
-      this[`do_` + this.step]?.(dt, beat); this.shadow(dt); T.update(dt); R.update(dt); this.clear();
+      this[`do_` + this.step]?.(dt, beat); this.shadow(dt); T.update(dt); R.update(dt); this.room(dt); this.clear();
       if (this.shotT != null && this.t - this.shotT > 1.3) { this.shotT = null; this.say(`Riaan`, p.shots % 2 ? `You missed. Breathe, and squeeze it next time.` : `That one went past. Reload.`, 4, !0); }
     }
+  }
+  // Nobody walks through anybody
+  room(dt) {
+    let p = this.p.pos, T = this.T, R = this.R, k = 3.2 * dt, off = (c, o, min) => { let dx = c.pos.x - o.x, dz = c.pos.z - o.z, d = Math.hypot(dx, dz); if (d >= min) return; d < 0.02 && ((dx = Math.cos(c.yaw)), (dz = -Math.sin(c.yaw)), (d = 1)); let s = Math.min(k + (min - d) * 6 * dt, min), a = s / d, side = (Math.cos(c.yaw) * dx - Math.sin(c.yaw) * dz >= 0 ? 1 : -1) * s * 0.6; c.pos.x += dx * a + Math.cos(c.yaw) * side; c.pos.z += dz * a - Math.sin(c.yaw) * side; };
+    off(T, p, 0.95); this.step === `shoot` && this.p.stance === `sticks` ? off(R, p, 0.8) : off(R, p, 0.95); off(R, T.pos, 0.85);
+    this.slide > 0 && ((this.slide -= dt), this.spot && ((p.x = o0(p.x, this.spot.x, 16, dt)), (p.z = o0(p.z, this.spot.z, 16, dt))));
   }
   // Nothing of ours may sit in front of the scope or the trophy picture.
   clear() {
@@ -243,11 +254,11 @@ var SafariGuide = class {
     this.herd.members.some(isRun) && this.stepT < 25 || (this.say(`Themba`, `They have stopped running. I have the tracks.`, 12), (this.track = null), this.to(`find`));
   }
   do_find(dt, beat) {
-    let T = this.T, p = this.p; if (!beat && this.track) { let v = this.herd && this.done1 ? this.around(this.track) : this.track; return this.lead(v.x, v.z); }
+    let T = this.T, p = this.p; if (!beat && this.track) { let v = this.herd && this.done1 ? this.around(this.track) : this.track, c = this.mid(); return this.lead(v.x, v.z, c && gap(c, p.pos) < this.stalkR() * 1.15); }
     if (!beat) return;
     if (!this.herd || !this.herd.members.some((a) => this.wants(a))) { this.herd = this.chooseHerd(); this.track = null; this.pick = null; if (!this.herd) { T.stop(); this.say(`Riaan`, `Nothing fresh about. Give it a little time.`, 60); return; } this.lost = null; }
     let m = this.mid(), a = this.choosePick(); if (!m || !a) return void (this.herd = null);
-    if (this.goalFor(a)?.minDist && gap(m, p.pos) < 270) return this.sighted(); if (this.badWind(m) && this.done1) return this.sighted(); if (gap(m, p.pos) < (this.done1 ? this.stalkR() : 72) && this.sees(a) < 0.7) return this.sighted();
+    if (this.goalFor(a)?.minDist && gap(m, p.pos) < 270) return this.sighted(); if (this.badWind(m) && this.done1) return this.sighted(); if (gap(m, p.pos) < this.stalkR() * (this.done1 ? 1.1 : 1) && this.sees(a) < 0.8) return this.sighted();
     if (this.herd.members.some(isRun) && this.lost == null) this.lost = this.w.time;
     this.track && this.track.a.dead && (this.track = null);
     if (!this.track) { this.track = this.freshTrack((this.lost ?? 0) - 25) || this.freshTrack(); if (!this.track) { gap(m, p.pos) < this.stalkR() * 1.1 ? this.sighted() : this.lead(m.x, m.z); return; } this.say(`Themba`, this.lost ? `They went this way.` : `I know where they crossed. Come.`, 18); }
@@ -255,14 +266,15 @@ var SafariGuide = class {
   }
   do_read(dt, beat) {
     let T = this.T, e = this.track; T.stop(e.yaw); T.stance = `crouch`; T.kneel = gap(T.pos, this.p.pos) < 7; this.mark = { x: e.x, z: e.z, y: 0.25, text: `Fresh tracks` };
-    if (gap(this.p.pos, e) < 3 && this.stepT > 12) { this.w.tracks.examine(e, this.w.time); this.read(e); }
+    // Never stand here waiting for a button: close by, he reads it out himself, and if you hang back he carries on
+    if ((gap(this.p.pos, e) < 6.5 && this.stepT > 4.5) || this.stepT > 25) { this.w.tracks.examine(e, this.w.time); return this.read(e); }
     let m = this.mid(); beat && m && gap(m, this.p.pos) < this.stalkR() * 0.75 && this.pick && this.sees(this.pick) < 0.6 && this.sighted();
   }
   do_follow(dt, beat) {
     let T = this.T, m = this.mid(), a = this.pick; if (!m) return this.to(`find`); let near = gap(m, this.p.pos) < this.stalkR() * 1.35; T.pointing = !1;
     if (beat) {
       a = this.choosePick(); if (!a) { this.herd = null; return this.to(`find`); }
-      if (gap(m, T.pos) < this.stalkR() || this.badWind(m) || (gap(m, this.p.pos) < 170 && this.sees(a) < 0.35)) return this.sighted();
+      if (this.stepT > 3 && (gap(m, T.pos) < this.stalkR() || this.badWind(m) || (gap(m, this.p.pos) < 170 && this.sees(a) < 0.35))) return this.sighted();
       this.track?.a.gone && (this.track = null);
       if (!this.track || gap(T.pos, this.track) < 1.8) {
         let n = this.track && this.nextTrack(this.track); this.steps = (this.steps || 0) + 1; this.track = n || null;
@@ -272,7 +284,7 @@ var SafariGuide = class {
     }
     this.track ? ((m = this.around(this.track)), this.lead(m.x, m.z, near)) : this.lead(m.x, m.z, near);
   }
-  sighted() { this.to(`stalk`); this.spot = null; this.spotT = 0; let a = this.pick; this.T.pointing = !0; let far = gap(a.pos, this.p.pos) > this.stalkR() * 1.2; far ? this.say(`Themba`, `The wind is wrong here. We go around them.`, 20, !0) : this.say(`Themba`, this.sees(a) < 0.8 ? `There. ${a.S.short}.` : `They are close, just ahead.`, 20, !0); far && (this.T.pointing = !1); a.tagged = Math.max(a.tagged, 25); a.known = !0; this.settleHerd(120); }
+  sighted() { this.to(`stalk`); this.noT = 0; let me = this.p; gap(this.pick.pos, me.pos) < this.stalkR() * 1.2 && me.stance === `stand` && !me.aiming && ((me.stance = `crouch`), (this.low = !0)); this.spot = null; this.spotT = 0; let a = this.pick; this.T.pointing = !0; let far = gap(a.pos, this.p.pos) > this.stalkR() * 1.2; far ? this.say(`Themba`, `The wind is wrong here. We go around them.`, 20, !0) : this.say(`Themba`, this.sees(a) < 0.8 ? `There. ${a.S.short}. Get low.` : gap(a.pos, this.p.pos) > 85 ? `They are ahead, in the trees. Get low.` : `They are close, just ahead. Get low.`, 20, !0); far && (this.T.pointing = !1); a.tagged = Math.max(a.tagged, 25); a.known = !0; this.settleHerd(120); }
   // A herd that has been found stays to feed for a while, so there is time to get into place.
   settleHerd(s) { let h = this.herd, m = this.mid(), t = this.w.time; if (!m || h.members.some(isRun)) return; if (!h.goal || h.goal.type === `drink` || Math.hypot(h.goal.x - m.x, h.goal.z - m.z) > 16) h.goal = { type: `feed`, x: m.x, z: m.z }; h.goal.type === `rest` && (h.goal.type = `feed`); h.until = Math.max(h.until, t + s); }
   do_stalk(dt, beat) {
@@ -280,12 +292,15 @@ var SafariGuide = class {
       a = this.choosePick(); if (!a) { this.herd = null; return this.to(`find`); }
       this.seeT = this.sees(a) < 0.7 ? 1 : 0; let d = gap(a.pos, p.pos); if (d > Math.max(this.stalkR() * 2, this.reach() + 90, this.goalFor(a)?.minDist ? 330 : 0)) { this.track = null; this.say(`Themba`, `They have moved on. We follow.`, 20); return this.to(`find`); }
       this.herd.until < this.w.time + 20 && this.stepT < 200 && this.settleHerd(60); this.spotT -= 0.3; let s = this.spot, stale = !s || Math.hypot(s.ax - a.pos.x, s.az - a.pos.z) > 22 || (s.a && s.a !== a);
-      if (stale && this.spotT <= 0) { this.spotT = 2.4; let n = this.findSpot(a); n && ((n.a = a), (this.spot = n), this.say(`Riaan`, n.down > 0.25 ? `Wind is good from that side. Stay low behind Themba.` : `Stay low behind Themba. No talking.`, 150)); }
+      if (stale && this.spotT <= 0) { this.spotT = 2.4; let n = this.findSpot(a);
+        // No good place: after a few seconds take a fair one, and failing that go straight in closer. Never just stand here.
+        this.noT = n ? 0 : (this.noT || 0) + 2.4; !n && !(s && !stale) && this.noT > 4 && (n = this.findSpot(a, 1)); if (!n && this.noT > 9) { let an = angTo(a.pos, p.pos), r = Math.min(d * 0.7, this.ring()[0]); n = { x: a.pos.x + Math.sin(an) * r, z: a.pos.z + Math.cos(an) * r, ax: a.pos.x, az: a.pos.z, down: 0 }; this.noT = 0; }
+        n && ((n.a = a), (this.spot = n), this.say(`Riaan`, n.down > 0.25 ? `Wind is good from that side. Stay low behind Themba.` : `Stay low behind Themba. No talking.`, 150)); }
       if (this.stepT < 2.2) { T.stop(angTo(T.pos, a.pos)); T.pointing = d < this.stalkR() * 1.2; T.stance = p.stance === `stand` ? `stand` : `crouch`; return; } T.pointing = !1;
-      p.stance === `stand` && p.speed > 0.8 && d < a.S.senses.sight * 1.2 && this.say(`Riaan`, this.h.game.input.touch ? `Crouch down. They will see you standing.` : `Crouch down, C. They will see you standing.`, 16);
+      d < this.stalkR() && !this.low && p.stance === `stand` && !p.aiming && ((p.stance = `crouch`), (this.low = !0)); p.stance === `stand` && p.speed > 0.8 && d < a.S.senses.sight && this.say(`Riaan`, this.h.game.input.touch ? `Crouch down. They will see you standing.` : `Crouch down, C. They will see you standing.`, 40);
       if (this.spot && gap(T.pos, this.spot) < 1.3) { this.spot.yaw = angTo(this.spot, a.pos); this.to(`shoot`); this.plant(this.spot.x, this.spot.z, this.spot.yaw); this.say(`Themba`, `Here.`, 6, !0); this.coachK = ``; return; }
     }
-    if (this.stepT < 2.2) return; let s = this.spot; if (s) { let v = this.around(s), m = this.mid(); this.lead(v.x, v.z, !m || gap(m, p.pos) < this.stalkR() * 1.3); } else { let m = this.mid(); m && gap(m, T.pos) > this.ring()[1] * 1.3 ? this.lead(m.x, m.z, !0) : T.stop(); }
+    if (this.stepT < 2.2) return; let s = this.spot; if (s) { let v = this.around(s), m = this.mid(); this.lead(v.x, v.z, !m || gap(m, p.pos) < this.stalkR() * 1.05); } else { let m = this.mid(); m && gap(m, T.pos) > this.ring()[1] * 1.3 ? this.lead(m.x, m.z, !0) : T.stop(); }
   }
   // Coaching: says what is wrong with the shot until nothing is
   judge(a) {

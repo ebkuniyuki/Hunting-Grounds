@@ -30,6 +30,11 @@
 - Frame cost in the same run: Texas about 10.5 ms, wetlands about 12.3 ms. Trees cost the most.
 - The bot finished all 9 missions; Mixed strap only 1 time in 4, because it never leaves the open-water blinds to look for wood ducks.
 
+## Africa fixes (branch `africa-fixes`, 2026-12-23)
+The player said the African hunt felt very buggy. The old bot aimed and pressed buttons perfectly, so it missed what a person meets. `feel.mjs mission walk|run|wander` plays like a person and logs stalls, jumps and cut-off lines; `feelall.sh` runs several; `jitter.mjs` measures how steady the guides are; `nospot.mjs` denies them a shooting spot. Use these for any guide change.
+- Fixed: waiting forever at the tracks, standing still when no shooting spot was good enough, leading an upright player into view, guides walking through the player, Riaan circling as the camera turned, "Read sign" buttons for other animals, lines cut off early, repeated messages about other herds.
+- Guided hunts are easier to hide in: animals smell the party at 0.5 (was 0.72) and see it at 0.82 of normal range.
+
 ## Checked (simulated phone, Chrome on a PC)
 - A bot plays guided hunts and all 12 missions: `node test/guide.mjs sf_kudu 3 x`. A run has a time limit, so now and then one ends without a shot.
 - Heart and lung hit on a buffalo: about 3 to 4 seconds with the big rifles, 12 to 19 with the .308.

@@ -18,7 +18,7 @@
 .toast.good,.toast.bad{color:#fff}
 .air #toasts>:not(:last-child),.drive #toasts>:not(:last-child){display:none}
 .pad .a6{bottom:112px;right:78px}
-.tag .btn{position:sticky;bottom:0}
+.tag .btn{position:sticky;bottom:0;box-shadow:0 16px 0 #f3ead0}
 @media (max-height:480px) and (orientation:landscape){.load{max-height:58%}.load .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y}.load .seg button{flex:none}}
 .load{grid-auto-rows:max-content}.load .seg{min-height:46px}
 .lead{max-width:66ch;margin:0 0 14px}.body .lead{margin-top:10px}

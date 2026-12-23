@@ -4919,14 +4919,14 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         c = null;
       if (n.smell) {
         let e = (-i * r.windX - a * r.windZ) / o,
-          l = n.smell * t.mod.smell * (t.guided ? 0.72 : 1) * X(0.55 + r.wind * 0.16, 0.5, 1.25) * (1 - r.w.rain * 0.45);
+          l = n.smell * t.mod.smell * (t.guided ? 0.5 : 1) * X(0.55 + r.wind * 0.16, 0.5, 1.25) * (1 - r.w.rain * 0.45);
         if (e > 0.8 && o < l) {
           let t = Q(0.8, 0.97, e) * (1 - o / l);
           t > 0.04 && ((s += t * 1.5 + 0.08), (c = `smell`));
         }
         o < 7 && ((s += 0.5), (c = `smell`));
       }
-      let l = n.sight * t.visible * t.mod.sight * Z(0.5, 1, r.daylight) * Z(0.5, 1, X(r.w.fog + 0.25));
+      let l = n.sight * t.visible * (t.guided ? 0.82 : 1) * t.mod.sight * Z(0.5, 1, r.daylight) * Z(0.5, 1, X(r.w.fog + 0.25));
       if (o < l && Math.abs(s0(this.yaw + this.look * 0.8, Math.atan2(i, a))) < n.fov * (this.pose.graze > 0.5 ? 0.75 : 1)) {
         let e = this.w.veg.sightBlock(this.pos.x, this.eyeY, this.pos.z, t.pos.x, t.eyeY - 0.25, t.pos.z);
         if (e < 1) {
@@ -6646,7 +6646,7 @@ var s3 = 24 / 3600,
       }
       (this.signT = (this.signT || 0) - 1) < 0 && ((this.signT = 8), (this.sign = t.tracks.nearest(n.x, n.z, 2.3)));
       let i = this.sign;
-      i && !i.seen && (this.action = { text: i.type === `blood` ? `Check blood` : `Read sign`, f: () => this.read(i) });
+      i && !i.seen && !(this.guide && i.type !== `blood`) && (this.action = { text: i.type === `blood` ? `Check blood` : `Read sign`, f: () => this.read(i) });
     }
     use() {
       let e = this.action;
@@ -7867,7 +7867,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         i = e.tier;
       this.show(
         `harvest`,
-        `<section class="tag"><i class="hole"></i><div><h2>${e6(e.name || r.name)}</h2><p>${e.detail}, ${e.age} years old, ${e.morphName.toLowerCase()}</p></div><div><div class="score">${e.scoreText}</div><p class="tier t${i}">${o4[i][0]}, rated ${e.rating} of 100</p></div>${t.isBest ? `<div class="best">${t.prev ? `Personal best, was ${t.prev.text}` : `First ${r.short.toLowerCase()} in the book`}</div>` : t.prev ? `<div class="muted">Your best is ${t.prev.text}</div>` : ``}${r.photo ? `<p class="bad"><b>Protected animal. This goes on your record, and it earns nothing.</b></p>` : ``}<dl class="facts">${[
+        `<section class="tag"><i class="hole"></i><div><h2>${e6(e.name || r.name)}</h2><p>${e.detail}, ${e.age} years old, ${e.morphName.toLowerCase()}</p></div><div><div class="score">${e.scoreText}</div><p class="tier t${i}">${o4[i][0]}, rated ${e.rating} of 100</p></div>${t.isBest ? `<div class="best">${t.prev ? `Personal best, was ${t.prev.text}` : `First ${r.short.toLowerCase()} in the book`}</div>` : t.prev ? `<div class="muted">Your best is ${t.prev.text}</div>` : ``}${r.photo ? `<p class="bad"><b>Protected animal. This goes on your record, and it earns nothing.</b></p>` : ``}<div class="earn"><span>${t6(t.money)}</span><span>${t.xp} XP</span><span>+${t.rep} rep</span></div><dl class="facts">${[
           [`Weight`, `${e.weight < 10 ? e.weight.toFixed(1) : Math.round(e.weight)} lb`],
           [`Distance`, `${Math.round(n.dist * p4)} yd`],
           [`Placement`, f4[n.zone]],
@@ -7876,7 +7876,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .map(([e, t]) => `<div><dt>${e}</dt><dd>${t}</dd></div>`)
           .join(
             ``,
-          )}</dl>${t.bonus.length ? `<ul>${t.bonus.map(([e, t]) => `<li><span>${e}</span><b>+${t}% XP</b></li>`).join(``)}</ul>` : ``}<div class="earn"><span>${t6(t.money)}</span><span>${t.xp} XP</span><span>+${t.rep} rep</span></div><button class="btn" data-do="tagged">Tag it</button></section>`,
+          )}</dl>${t.bonus.length ? `<ul>${t.bonus.map(([e, t]) => `<li><span>${e}</span><b>+${t}% XP</b></li>`).join(``)}</ul>` : ``}<button class="btn" data-do="tagged">Tag it</button></section>`,
       );
     }
     do_tagged() {
