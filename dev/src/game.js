@@ -3154,6 +3154,7 @@ function py(e) {
     (n.cans && typeof n.cans == `object` && !Array.isArray(n.cans)) || (n.cans = {}),
     Array.isArray(n.journal) || (n.journal = []),
     (n.regulars = (Array.isArray(n.regulars) ? n.regulars : []).filter((r) => r && gv[r.species] && Tv[r.region] && typeof r.seed == `number` && r.name)),
+    (n.lands = (Array.isArray(n.lands) ? n.lands : []).filter((r) => r && PLOTS[r.plot] && Array.isArray(r.items) && Array.isArray(r.animals) && r.plot !== n.ranch?.plot)),
     (n.wear && typeof n.wear == `object` && !Array.isArray(n.wear)) || (n.wear = {}),
     (n.wear.dye && typeof n.wear.dye == `object`) || (n.wear.dye = {}),
     (n.garage && typeof n.garage == `object` && !Array.isArray(n.garage)) || (n.garage = { use: `utv`, up: {}, paint: {} }),

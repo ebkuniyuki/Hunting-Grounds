@@ -204,7 +204,7 @@ function bridgeAngle(T, x, z) {
 }
 
 // ----- The map the engine loads -----
-function ranchRegion(R) {
+var ranchRegion = (R) => {
   let P = PLOTS[R.plot], done = R.items.filter((e) => e.ready <= R.day), of = (...t) => done.filter((e) => t.includes(e.t)), h = P.size / 2, cz = h - 62;
   let clears = [{ x: 16, z: cz + 4, r: 24 }];
   for (let e of of(`clear`)) clears.push({ x: e.x, z: e.z, r: BUILDS.clear.sizes[e.size][1] });
@@ -220,7 +220,7 @@ function ranchRegion(R) {
     ponds: [...(P.ponds || []), ...of(`pond`).map((e) => ({ x: e.x, z: e.z, r: BUILDS.pond.sizes[e.size][1] }))],
     roads: [[[4, h + 20], [6, h - 34], [4, cz - 6]], ...of(`road`).map((e) => e.pts)],
     pads: [[16, cz + 4, 17]], spawn: { x: 6, z: cz - 6, yaw: 0 }, utv: { x: 11, z: cz - 5, yaw: 3 },
-    landmarks: [{ id: `r_camp`, type: `camp`, name: `Camp`, x: 22, z: cz + 8 }, ...marks],
+    landmarks: [{ id: `r_camp`, type: `camp`, ...(P.africa ? { build: `safaricamp` } : {}), name: `Camp`, x: 22, z: cz + 8 }, ...marks],
     clears, plots: of(`plot`).map((e) => ({ x: e.x, z: e.z, r: BUILDS.plot.sizes[e.size][1] })), bridges, bare,
     fences: of(`xlow`, `xhigh`).map((e) => ({ a: e.pts[0], b: e.pts[1], high: !!BUILDS[e.t].high })), gates: of(`gate`), sites: R.items.filter((e) => e.ready > R.day),
     fence: !1, edge: R.fence, sheds: 0, shed: `whitetail`, rares: [], species: [`hog`, `coyote`, `turkey`, `rabbit`], kinds: Tv.texas.kinds, palette: Tv.texas.palette,
@@ -266,17 +266,17 @@ function worth(R, a, g = genome(R, a)) {
 }
 function stockMarket(R) {
   let r = ranchRng(); R.market = [];
-  for (let s in STOCK) for (let [x, q] of [[`f`, 1], [`f`, 1.04], [`m`, 1], [`m`, r.chance(0.6) ? 1.16 : 1]]) {
+  for (let s of sellable(R)) for (let [x, q] of [[`f`, 1], [`f`, 1.04], [`m`, 1], [`m`, r.chance(0.6) ? 1.16 : 1]]) {
     let a = newAnimal(R, r, s, x, r.range(STOCK[s].mature + 0.1, x === `m` ? 5.5 : 4), q); a.h = 0.95; R.market.push(a);
   }
 }
-function buyLand(save, plot) {
+var buyLand = (save, plot) => {
   let P = PLOTS[plot], r = ranchRng();
   if (!P || save.ranch || save.money < P.price) return !1;
   save.money -= P.price;
-  let R = (save.ranch = { v: 1, plot, name: P.name + ` Ranch`, day: 0, next: 0, fence: `none`, items: [], animals: [], log: [], market: [], paid: P.price, best: 0 });
-  for (let i = 0; i < 7; i++) R.animals.push(newAnimal(R, r, `whitetail`, i < 3 ? `m` : `f`, r.range(0.6, 5.5), 0.96));
-  stockMarket(R); note(R, `You bought ${acres(P)} acres in ${P.county}. Seven whitetail already live here.`);
+  let R = (save.ranch = { v: 1, plot, name: landName(P), day: 0, next: 0, fence: `none`, items: [], animals: [], log: [], market: [], paid: P.price, best: 0 });
+  for (let i = 0; i < 7; i++) R.animals.push(newAnimal(R, r, P.local || `whitetail`, i < 3 ? `m` : `f`, r.range(0.6, 5.5), 0.96));
+  stockMarket(R); note(R, `You bought ${acres(P)} acres in ${P.county}. Seven ${P.local || `whitetail`} already live here.`);
   return !0;
 }
 var note = (R, text, kind = ``) => { R.log.unshift({ day: R.day, text, kind }); R.log.length > 40 && (R.log.length = 40); };
@@ -298,7 +298,7 @@ function landReport(R) {
 }
 
 // ----- Two weeks pass -----
-function ranchTick(R) {
+var ranchTick = (R) => {
   let r = ranchRng(), news = [], say = (t, k) => { news.push({ text: t, kind: k }); note(R, t, k); };
   let from = R.day; R.day += DAY_STEP;
   for (let e of R.items) if (e.ready > from && e.ready <= R.day) say(`${BUILDS[e.t].name} finished.`, `good`);
@@ -332,7 +332,7 @@ function ranchTick(R) {
     }
   }
   R.animals = [...R.animals.filter((a) => !lost.includes(a)), ...born];
-  if (R.fence !== `high` && L.food > 0.95 && R.animals.length < HERD_MAX - 4 && R.animals.filter((a) => a.s === `whitetail`).length < 14 && r.chance(0.16)) {
+  if (!PLOTS[R.plot].africa && R.fence !== `high` && L.food > 0.95 && R.animals.length < HERD_MAX - 4 && R.animals.filter((a) => a.s === `whitetail`).length < 14 && r.chance(0.16)) {
     let a = newAnimal(R, r, `whitetail`, r.chance(0.5) ? `m` : `f`, r.range(1, 6), 0.98); R.animals.push(a); say(`A whitetail ${a.x === `m` ? `buck` : `doe`} moved in from next door.`, `good`);
   }
   L.food < 0.8 && !R.hungry && say(`There are more mouths than the land can feed. Plant food plots, add feeders or sell some animals.`, `bad`);
@@ -553,6 +553,7 @@ function planCheck(R, T, it) {
     let r = b.sizes[it.size][1];
     if (it.t === `clear`) return ``;
     if (camp < r + 20) return `Too close to camp.`;
+    if (b.plant && near(r * 0.9, (e) => BUILDS[e.t].plant)) return `Already planted here.`;
     if (Math.max(Math.abs(it.x), Math.abs(it.z)) + r * 1.2 > lim) return `Too close to the fence.`;
     if (T.creekDist(it.x, it.z) < r * 1.3 + 9) return `Too close to the creek.`;
     if (T.region.ponds.some((p) => Math.hypot(p.x - it.x, p.z - it.z) < p.r * 1.4 + r * 1.4)) return `Too close to other water.`;
@@ -587,12 +588,12 @@ Object.assign(o6.prototype, {
     this.rtab = tab || this.rtab || `office`; this.arm = null;
     let tabs = `<div class="tabs" role="tablist">${Object.entries({ office: `Ranch office`, herd: `Herd (${R.animals.length})`, buy: `Buy animals` }).map(([k, v]) => `<button role="tab" aria-selected="${k === this.rtab}" data-do="ranch:${k}">${v}</button>`).join(``)}<button data-do="plan">Plan and build</button></div>`;
     this.show(`ranch`, `<section class="sheet">${i6(e6(R.name), t6(e.money))}${tabs}<div class="body">${this[`ranch_${this.rtab}`](e, R)}</div></section>`);
-    this.el.querySelector(`#rname`)?.addEventListener(`change`, (n) => { R.name = n.target.value.replace(/[<>&"`]/g, ``).trim().slice(0, 26) || PLOTS[R.plot].name + ` Ranch`; this.g.persist(); this.do_ranch(); });
+    this.el.querySelector(`#rname`)?.addEventListener(`change`, (n) => { R.name = n.target.value.replace(/[<>&"`]/g, ``).trim().slice(0, 26) || landName(PLOTS[R.plot]); this.g.persist(); this.do_ranch(); });
   },
   keepScroll(f) { let t = this.el.querySelector(`.body`)?.scrollTop || 0; f(); let b = this.el.querySelector(`.body`); b && (b.scrollTop = t); },
   landOffice() {
     let e = this.g.save, lv = r4(e.xp), ok = lv >= RANCH_LEVEL;
-    this.show(`ranch`, `<section class="sheet">${i6(`Build your own ranch`, t6(e.money))}<div class="body"><p class="lead">Buy a piece of Texas, then clear it, plant it, fence it and stock it. Your animals live there, breed and grow old. ${ok ? `Pick a place.` : `<b>Land opens at level ${RANCH_LEVEL}. You are level ${lv}.</b>`}</p><div class="goods">${Object.entries(PLOTS).map(([k, P]) => `<article class="good-i land"><canvas data-plot="${k}" width="300" height="300"></canvas><div><h3>${P.name}</h3><span class="muted">${acres(P)} acres, ${P.county}</span><p>${P.note}</p><div class="row"><span class="price">${t6(P.price)}</span>${!ok ? `<span class="muted">Opens at level ${RANCH_LEVEL}</span>` : e.money < P.price ? `<span class="muted">${t6(P.price - e.money)} short</span>` : `<button class="btn sm" data-do="land:${k}">${this.arm === k ? `Tap again to buy` : `Buy this land`}</button>`}</div></div></article>`).join(``)}</div></div></section>`);
+    this.show(`ranch`, `<section class="sheet">${i6(`Build your own ranch`, t6(e.money), e.ranch ? `ranch:office` : void 0)}<div class="body"><p class="lead">Buy land in Texas or Africa, then clear it, plant it, fence it and stock it. Your animals live there, breed and grow old. ${ok ? `Pick a place.` : `<b>Land opens at level ${RANCH_LEVEL}. You are level ${lv}.</b>`}</p><div class="goods">${Object.entries(PLOTS).map(([k, P]) => `<article class="good-i land"><canvas data-plot="${k}" width="300" height="300"></canvas><div><h3>${P.name}</h3><span class="muted">${acres(P)} acres, ${P.county}</span><p>${P.note}</p><div class="row"><span class="price">${t6(P.price)}</span>${allLand(e).some((q) => q.plot === k) ? `<span class="good"><b>Yours</b></span>` : lv < P.level ? `<span class="muted">Opens at level ${P.level}</span>` : e.money < P.price ? `<span class="muted">${t6(P.price - e.money)} short</span>` : `<button class="btn sm" data-do="land:${k}">${this.arm === k ? `Tap again to buy` : `Buy this land`}</button>`}</div></div></article>`).join(``)}</div></div></section>`);
     let list = [...this.el.querySelectorAll(`canvas[data-plot]`)], next = () => {
       let c = list.shift(); if (!c || !c.isConnected) return;
       let k = c.dataset.plot, m = ((this.plotMaps ||= {})[k] ||= w3(new d0(ranchRegion({ plot: k, day: 0, items: [], name: ``, fence: `none` }), !0), 450));
@@ -602,7 +603,7 @@ Object.assign(o6.prototype, {
   },
   do_land(k) {
     if (this.arm !== k) { this.arm = k; return this.keepScroll(() => this.landOffice()); }
-    this.arm = null; if (r4(this.g.save.xp) < RANCH_LEVEL || !buyLand(this.g.save, k)) return this.landOffice();
+    this.arm = null; if (r4(this.g.save.xp) < PLOTS[k].level || !buyLand(this.g.save, k)) return this.landOffice();
     this.g.audio.ui(`buy`); this.g.persist(); this.do_ranch(`office`);
   },
   nextStep(R, L) {
@@ -643,7 +644,7 @@ Object.assign(o6.prototype, {
   },
   do_visit() { this.g.visitRanch(); },
   traits(R, a, g) {
-    let grow = a.s === `whitetail` || a.s === `axis` ? `Antler` : `Horn`, word = (v) => (v > 1.22 ? `outstanding` : v > 1.1 ? `strong` : v > 0.94 ? `average` : v > 0.84 ? `below average` : `weak`), carry = a.g.c.filter((c) => c !== `n`);
+    let grow = [`whitetail`, `axis`, `muley`, `elk`].includes(a.s) ? `Antler` : `Horn`, word = (v) => (v > 1.22 ? `outstanding` : v > 1.1 ? `strong` : v > 0.94 ? `average` : v > 0.84 ? `below average` : `weak`), carry = a.g.c.filter((c) => c !== `n`);
     return `${grow} genes ${word(a.g.a)}, body ${word(a.g.b)}${g.rare ? `, ${g.morphName.toLowerCase()}` : carry.length ? `, carries ${i4[a.s].find((e) => e[0] === carry[0])?.[1].toLowerCase()}` : ``}`;
   },
   animalCard(R, a, sale) {
@@ -819,7 +820,7 @@ Object.assign(Object.getPrototypeOf(l6), {
   },
   async rejoinRanch() {
     let p = this.player.pos, c = this.hunt.car, at = { x: p.x, z: p.z, yaw: this.player.cam.yaw, car: [c.pos.x, c.pos.z, c.yaw] }, hour = this.world.sky.hour;
-    let { haul, stat, lvl0 } = this.hunt.end(); this.save.stats.hunts--; this.hunt = null;
+    this.hunt.rejoin = !0; let { haul, stat, lvl0 } = this.hunt.end(); this.save.stats.hunts--; this.hunt = null;
     await this.visitRanch(hour, at); this.hunt && Object.assign(this.hunt, { haul, stat, lvl0 });
   },
 });
