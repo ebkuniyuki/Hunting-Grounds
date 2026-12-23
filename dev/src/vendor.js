@@ -10532,9 +10532,13 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 	#ifdef FOG_EXP2
 		float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
 	#else
-		float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+		float fogFactor = smoothstep( fogNear, fogFar, vFogDepth ); fogFactor = 1. - ( 1. - fogFactor ) * exp( - vFogDepth * .0007 );
 	#endif
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+	vec3 fogTint = fogColor;
+	#if defined( LAMBERT ) && NUM_DIR_LIGHTS > 0
+		fogTint += directionalLights[ 0 ].color * .05 * pow( max( dot( - normalize( vViewPosition ), directionalLights[ 0 ].direction ), 0. ), 7. );
+	#endif
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogTint, fogFactor );
 #endif`,
     fog_pars_fragment: `#ifdef USE_FOG
 	uniform vec3 fogColor;

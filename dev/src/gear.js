@@ -209,7 +209,7 @@ var SideBySide = class {
     this.yaw -= (this.v * Math.tan(this.steer)) / 1.95 * dt; this.spin += (this.v * dt) / 0.37;
     let ox = p.x, oz = p.z; p.x += Math.sin(this.yaw) * this.v * dt; p.z += Math.cos(this.yaw) * this.v * dt;
     if (this.w.wetAt(p.x, p.z, p.y) > 0.95) { p.x = ox; p.z = oz; this.v = 0; this.deep = 1; }
-    let ax = p.x, az = p.z; this.w.veg.collide(p, 0.85); this.w.props.collide(p, 1); this.w.walls(p, ox, oz, 0.85, !0);
+    let ax = p.x, az = p.z; (this.dustT = (this.dustT || 0) - dt) < 0 && Math.abs(this.v) > 4 && ((this.dustT = 0.07), kickDust(this.w, { x: p.x - Math.sin(this.yaw) * 1.3, y: p.y, z: p.z - Math.cos(this.yaw) * 1.3, distanceTo: 0, isVector3: !0 }, Math.abs(this.v), 1.25)); this.w.veg.collide(p, 0.85); this.w.props.collide(p, 1); this.w.walls(p, ox, oz, 0.85, !0);
     let push = Math.hypot(p.x - ax, p.z - az); if (push > 0.015) { this.bump = Math.abs(this.v); this.v *= Math.max(0, 1 - push * 6); }
     let e = t.bound + 2; p.x = X(p.x, -e, e); p.z = X(p.z, -e, e); this.place(dt);
   }

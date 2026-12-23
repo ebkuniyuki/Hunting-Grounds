@@ -176,7 +176,7 @@ var d0 = class {
     waterDepth(e, t) {
       let n = this.heightAt(e, t);
       for (let r of this.ponds) if (Math.hypot(e - r.x, t - r.z) < r.r * 1.25) return Math.max(0, r.level - n);
-      return this.creekDist(e, t) < 12 ? Math.max(0, l0 - n) : 0;
+      return !this.region.creek.dry && this.creekDist(e, t) < 12 ? Math.max(0, l0 - n) : 0;
     }
     woods(e, t) {
       let n = a0(e * 0.013 + 7, t * 0.013 + 3, this.seed + 21, 3),
@@ -191,7 +191,7 @@ var d0 = class {
     surface(e, t) {
       return this.waterDepth(e, t) > 0.04
         ? `water`
-        : this.roadDist(e, t) < 2.6
+        : this.roadDist(e, t) < 2.6 || (this.region.creek.dry && this.creekDist(e, t) < 5)
           ? `dirt`
           : this.woods(e, t) > 0.55
             ? `leaves`
@@ -215,7 +215,7 @@ var d0 = class {
             p = i(e.grassA, e.grassB, Q(0.38, 0.62, d));
           p = i(p, e.dry, Q(0.5, 0.72, a0(o * 0.017, s * 0.017, 73, 3)) * 0.8);
           let m = 0.95 - u * 0.12;
-          ((p = i(p, [112, 94, 62], l * 0.55)), (m -= l * 0.42));
+          ((p = i(p, e.litter || [112, 94, 62], l * 0.55)), (m -= l * 0.42));
           let h = Q(0.63, 0.74, f * 0.5 + a0(o * 0.08, s * 0.08, 79, 2) * 0.5) * 0.75;
           ((p = i(p, e.dirt, h)), (m *= 1 - h));
           let g = Q(
@@ -231,8 +231,12 @@ var d0 = class {
           }
           let _ = this.roadDist(o, s),
             v = Q(3.6, 1.9, _) * (1 - 0.45 * Q(0.75, 0.25, _));
-          ((p = i(p, [168, 136, 98], v)), (m *= 1 - Q(3.4, 2.1, _)));
+          ((p = i(p, e.road || [168, 136, 98], v)), (m *= 1 - Q(3.4, 2.1, _)));
           let y = 1 - Q(4, 13, this.creekDist(o, s));
+          if (this.region.creek.dry) {
+            let k = 1 - Q(4.5, 9, this.creekDist(o, s) + (f - 0.5) * 5);
+            ((p = i(p, e.sand, k * 0.95)), (m *= 1 - k * 0.97), (y = 0));
+          }
           for (let e of this.ponds) y = Math.max(y, 1 - Q(e.r * 0.95, e.r * 1.45, Math.hypot(o - e.x, s - e.z)));
           ((p = i(p, e.mud, y * 0.72)), y > 0.8 ? (m *= 0.25) : y > 0.1 && (m = Math.min(1, m + 0.25)));
           for (let e of this.region.plots || []) {
@@ -347,12 +351,18 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
               `#include <map_fragment>`,
               `#include <map_fragment>
         float g1=texture2D(tGrain,vW.xz*.31).r, g2=texture2D(tGrain,vW.zx*.071).r, g3=texture2D(tGrain,vW.xz*.013+.3).r;
-        diffuseColor.rgb*=(.42+g1*.62+g2*.36)*(.82+g3*.36); diffuseColor.a=1.; diffuseColor.rgb*=1.-uWet*.35;`,
+        float g4=texture2D(tGrain,vW.zx*1.13).r; float nr=1.-smoothstep(6.,34.,vViewPosition.z);
+        diffuseColor.rgb*=(.42+g1*.62+g2*.36)*(.82+g3*.36)*mix(1.,.74+g4*.52,nr); diffuseColor.a=1.; diffuseColor.rgb*=mix(vec3(1.06,1.,.93),vec3(.95,1.,1.04),g3); diffuseColor.rgb*=1.-uWet*.35;
+        gRel=(g1*.6+g4*.4)*nr;`,
+            )
+            .replace(`#include <common>`, `#include <common>\nfloat gRel=0.;`)
+            .replace(
+              `#include <normal_fragment_maps>`,
+              `#include <normal_fragment_maps>
+        { vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(gRel)*.11, hy=dFdy(gRel)*.11; vec3 r1=cross(py,normal), r2=cross(normal,px); float dt=dot(px,r1); vec3 gd=sign(dt)*(hx*r1+hy*r2); normal=normalize(abs(dt)*normal-gd); }`,
             )));
       }),
-        (this.mesh = new fs(i, a)),
-        (this.mesh.receiveShadow = !0),
-        this.group.add(this.mesh));
+        this.chunks(i, a, e));
       let o = new cu(1700, 1700, 84, 84);
       o.rotateX(-Math.PI / 2);
       let s = o.attributes.position,
@@ -363,9 +373,9 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
           r = Math.max(Math.abs(t), Math.abs(n)),
           i = r < this.half - 8;
         s.setY(e, i ? -30 : this.hillBase(t, n) - 1.2 * Q(this.half + 60, this.half, r));
-        let a = Q(0.45, 0.62, a0(t * 0.012, n * 0.012, 21, 3)),
+        let F = this.region.far, a = Q(0.45, 0.62, a0(t * 0.012, n * 0.012, 21, 3)),
           o = 0.85 + a0(t * 0.05, n * 0.05, 4, 2) * 0.3;
-        let rgb = [Z(0.5, 0.24, a) * o, Z(0.46, 0.28, a) * o, Z(0.27, 0.15, a) * o];
+        let rgb = F ? m0(m0(F[0], F[1], a), F[2], Q(0.62, 0.75, a0(t * 0.02, n * 0.02, 5, 2))).map((v) => v * o) : [Z(0.5, 0.24, a) * o, Z(0.46, 0.28, a) * o, Z(0.27, 0.15, a) * o];
         if (this.region.peaks && !i) {
           let y = s.getY(e) + (a0(t * 0.03, n * 0.03, 8, 2) - 0.5) * 40;
           rgb = m0(m0([0.2 * o, 0.27 * o, 0.19 * o], [0.47 * o, 0.45 * o, 0.44 * o], Q(62, 92, y)), [0.93, 0.95, 0.98], Q(92, 122, y));
@@ -374,10 +384,26 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
       }
       (o.setAttribute(`color`, new eo(c, 3)), o.computeVertexNormals(), this.group.add(new fs(o, new xu({ vertexColors: !0 }))));
     }
+    chunks(geo, mat, n) {
+      let N = Math.max(4, Math.round(this.size / 110)), pos = geo.attributes.position;
+      for (let cz = 0; cz < N; cz++)
+        for (let cx = 0; cx < N; cx++) {
+          let x0 = Math.floor((cx * (n - 1)) / N), x1 = Math.floor(((cx + 1) * (n - 1)) / N), z0 = Math.floor((cz * (n - 1)) / N), z1 = Math.floor(((cz + 1) * (n - 1)) / N), idx = [], lo = 1e9, hi = -1e9;
+          for (let t = z0; t < z1; t++) for (let i = x0; i < x1; i++) { let a = t * n + i; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+          for (let t = z0; t <= z1; t++) for (let i = x0; i <= x1; i++) { let y = this.h[t * n + i]; y < lo && (lo = y); y > hi && (hi = y); }
+          let g = new ho(); for (let k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
+          g.setIndex(new eo(new Uint32Array(idx), 1));
+          let ax = pos.getX(x0), bx = pos.getX(x1), az = pos.getZ(z0 * n), bz = pos.getZ(z1 * n);
+          g.boundingSphere = new oo(new U((ax + bx) / 2, (lo + hi) / 2, (az + bz) / 2), Math.hypot(bx - ax, hi - lo, bz - az) / 2 + 0.5);
+          let m = new fs(g, mat); ((m.receiveShadow = !0), (m.matrixAutoUpdate = !1), this.group.add(m), (this.mesh = m));
+        }
+    }
     buildWater() {
       this.uWater = {
         uTime: { value: 0 },
-        uSky: { value: new K() },
+        uHor: { value: new K() },
+        uZen: { value: new K() },
+        uDay: { value: 1 },
         uDeep: { value: new K(2832940) },
         uSun: { value: new U(0, 1, 0) },
         uSunCol: { value: new K() },
@@ -395,19 +421,24 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
           uSize: { value: this.size },
         },
         vertexShader: `varying vec3 vW; varying float vFogDepth; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vec4 mv=viewMatrix*w; vFogDepth=-mv.z; gl_Position=projectionMatrix*mv; }`,
-        fragmentShader: `uniform float uTime,uRain,uSize; uniform vec3 uSky,uDeep,uSun,uSunCol,fogColor; uniform float fogNear,fogFar; uniform sampler2D tGrain,tHeight; varying vec3 vW; varying float vFogDepth;
-      void main(){ float t=uTime; vec2 p=vW.xz;
+        fragmentShader: `uniform float uTime,uRain,uSize,uDay; uniform vec3 uHor,uZen,uDeep,uSun,uSunCol,fogColor; uniform float fogNear,fogFar; uniform sampler2D tGrain,tHeight; varying vec3 vW; varying float vFogDepth;
+      float h1(float x){ return fract(sin(x*91.7)*437.5); } float n1(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
+      void main(){ float t=uTime; vec2 p=vW.xz; vec3 T=cameraPosition-vW; float ds=length(T); vec3 V=T/ds;
+        vec2 g=vec2(0.); g+=vec2(.8,.6)*cos(dot(p,vec2(.8,.6))*1.7+t*1.3)*.028; g+=vec2(-.45,.89)*cos(dot(p,vec2(-.45,.89))*3.1+t*1.9)*.024; g+=vec2(.97,-.24)*cos(dot(p,vec2(.97,-.24))*5.3-t*2.4)*.018;
         float a=texture2D(tGrain,p*.035+vec2(t*.011,t*.006)).r-.5, b=texture2D(tGrain,p*.06-vec2(t*.008,-t*.013)).r-.5, c=texture2D(tGrain,p.yx*.17+t*.03).r-.5;
-        vec3 n=normalize(vec3((a+c*.5)*(.5+uRain),1.,(b-c*.5)*(.5+uRain)));
-        vec3 V=normalize(cameraPosition-vW); float f=.06+.94*pow(1.-max(dot(n,V),0.),4.);
+        g+=vec2(a+c*.5,b-c*.5)*(.16+uRain*.7); g*=1./(1.+ds*.018); vec3 n=normalize(vec3(g.x,1.,g.y));
+        float f=.04+.96*pow(1.-max(dot(n,V),0.),4.2); vec3 R=reflect(-V,n); R.y=abs(R.y);
+        vec3 sky=mix(uHor,uZen,pow(smoothstep(0.,.75,R.y),.62)); sky+=uSunCol*pow(max(dot(R,uSun),0.),24.)*.2;
+        float az=atan(R.x,R.z); float bank=.035+.075*n1(az*9.+3.)+.045*n1(az*31.); float tr=1.-smoothstep(bank-.02,bank+.02,R.y); sky=mix(sky,uHor*.16+vec3(.035,.045,.02)*uDay,tr*.8);
         float depth=vW.y-texture2D(tHeight,vW.xz/uSize+.5).r;
-        vec3 col=mix(uDeep,uSky,clamp(f*1.1,0.,1.)); float s=pow(max(dot(reflect(-V,n),uSun),0.),180.); col+=uSunCol*s*1.6;
-        float foam=smoothstep(.12,.0,depth)*.16; col+=foam;
-        float al=clamp(depth*2.2+.15,0.,.94); al=max(al,f);
-        gl_FragColor=vec4(col,al*smoothstep(0.,.06,depth)); 
-        float ff=smoothstep(fogNear,fogFar,vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);
+        vec3 body=mix(uDeep*2.6+vec3(.05,.045,.025)*uDay,uDeep,smoothstep(0.,1.1,depth)); vec3 col=mix(body,sky,clamp(f*1.05,0.,1.));
+        float gl=pow(max(dot(R,uSun),0.),420.); col+=uSunCol*gl*5.*(.5+c+.5);
+        float lap=depth+.035*sin(t*1.1+p.x*.7+p.y*.5)+c*.06; float foam=(1.-smoothstep(.02,.1,abs(lap-.07)))*.22*(.6+a); col+=foam*(.25+uDay);
+        float al=clamp(depth*1.9+.12,0.,.95); al=max(al,f); al=max(al,foam);
+        gl_FragColor=vec4(col,al*smoothstep(0.,.05,depth));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        float ff=smoothstep(fogNear,fogFar,vFogDepth); ff=1.-(1.-ff)*exp(-vFogDepth*.0007); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);
       }`,
       });
       for (let t of this.ponds) {
@@ -424,7 +455,7 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
         (t.push(e + (a / o) * 8, l0, i - 8 / o, e - (a / o) * 8, l0, i + 8 / o), r && n.push(r - 2, r - 1, r, r, r - 1, r + 1));
       }
       let i = new ho();
-      (i.setAttribute(`position`, new q(t, 3)), i.setIndex(n), this.group.add(new fs(i, e)));
+      (i.setAttribute(`position`, new q(t, 3)), i.setIndex(n), this.region.creek.dry || this.group.add(new fs(i, e)));
     }
   },
   f0 = (e, t, n, r, i) => 0.5 * (2 * t + (n - e) * i + (2 * e - 5 * t + 4 * n - r) * i * i + (3 * t - e - 3 * n + r) * i * i * i),
@@ -615,7 +646,7 @@ function y0(e) {
           .replace(
             `#include <common>`,
             `#include <common>
-uniform float uTime; uniform vec2 uWind;`,
+uniform float uTime; uniform vec2 uWind; uniform vec3 uSunD; varying float vBk;`,
           )
           .replace(
             `#include <begin_vertex>`,
@@ -624,13 +655,14 @@ uniform float uTime; uniform vec2 uWind;`,
         vec3 iw=(instanceMatrix*vec4(position,1.)).xyz; float ph=iw.x*.21+iw.z*.17;
         float sw=(sin(uTime*1.3+ph)+.5*sin(uTime*3.1+ph*2.3+position.x*2.))*.012*(.3+position.y*.22);
         transformed.xz+=uWind*sw; transformed.y+=sin(uTime*4.2+position.x*5.+position.z*4.)*.012*length(uWind)*.4;
+        vBk=pow(max(dot(normalize(iw-cameraPosition),uSunD),0.),5.);
       #endif`,
           )),
         (e.fragmentShader = e.fragmentShader
           .replace(
             `#include <common>`,
             `#include <common>
-uniform vec3 uEye; uniform float uHole;`,
+uniform vec3 uEye,uSunC; uniform float uHole; varying float vBk;`,
           )
           .replace(
             `#include <alphatest_fragment>`,
@@ -640,7 +672,7 @@ ${g0}`,
           .replace(`#include <normal_fragment_begin>`, v0)
           .replace(
             `#include <opaque_fragment>`,
-            `outgoingLight+=reflectedLight.indirectDiffuse*.15;
+            `outgoingLight+=reflectedLight.indirectDiffuse*.15+diffuseColor.rgb*uSunC*vBk*vec3(.62,.66,.3);
 #include <opaque_fragment>`,
           )));
     }),
@@ -890,6 +922,7 @@ var C0 = {
       },
     },
   },
+  SEETHRU = new Set([`oak`, `aspen`, `umbrella`, `knobthorn`, `baobab`]),
   w0 = 1100,
   T0 = class {
     constructor(e, t, n) {
@@ -964,7 +997,7 @@ var C0 = {
         n = e.half + 26,
         r = 6.2,
         i = e.region.landmarks,
-        a = { camp: 15, feeder: 15, blind: 6, windmill: 6, ruin: 8, cairn: 6 },
+        a = { pan: 0, koppie: 11, camp: e.region.safari ? 19 : 15, feeder: 15, blind: 6, windmill: 6, ruin: 8, cairn: 6 },
         o = (t, n, r) => {
           if (e.roadDist(t, n) < 3.4 + r || e.waterDepth(t, n) > 0 || (e.region.clears && e.keep(t, n) < 0.6)) return !1;
           for (let i of e.ponds) if (Math.hypot(t - i.x, n - i.z) < i.r * 1.25 + r) return !1;
@@ -998,7 +1031,7 @@ var C0 = {
           if (F) {
             o(n, s, 1) && !c(n, s) && (d < l * F.groveK ? this.add(F.grove(n, s), n, s, t.range(0.72, 1.3), t) : d < l * F.groveK + u * F.loneK + 0.005 && this.add(F.lone(), n, s, t.range(0.5, 1.05), t));
             let f = a + t.range(0, r), p = i + t.range(0, r), q = t.next();
-            o(f, p, 0) && (q < e.brush(f, p) * F.shrubK * (1 - l * 0.8) ? c(f, p) || this.add(F.shrub, f, p, t.range(0.7, 1.5), t) : q > 0.955 && this.add(F.odd, f, p, t.range(0.35, 1.6), t));
+            o(f, p, 0) && (q < e.brush(f, p) * F.shrubK * (1 - l * 0.8) ? c(f, p) || this.add(F.shrub, f, p, t.range(0.7, 1.5), t) : q > 0.955 && this.add(typeof F.odd === `function` ? F.odd(f, p) : F.odd, f, p, t.range(0.35, 1.6), t));
             continue;
           }
           o(n, s, 1) &&
@@ -1024,6 +1057,7 @@ var C0 = {
                 : e > 0.965 - u * 0.02 && this.add(`rock`, f, p, t.range(0.3, 1.1), t);
           }
         }
+      for (let [k, x, z, s] of e.region.extra || []) this.add(k, x, z, s, t);
       let l = i.find((e) => e.type === `cairn`);
       if (l)
         for (let e = 0; e < 9; e++) {
@@ -1034,7 +1068,7 @@ var C0 = {
         for (let r of [-1, 1])
           if (t.chance(0.3)) {
             let i = e.creekZ(n) + r * t.range(7, 11);
-            Math.abs(i) < e.half && (!e.region.clears || e.keep(n, i) > 0.6) && this.add(`rock`, n, i, t.range(0.3, 0.8), t);
+            Math.abs(i) < e.half && (!e.region.clears || e.keep(n, i) > 0.6) && this.add(e.region.kinds?.includes(`redrock`) ? `redrock` : `rock`, n, i, t.range(0.3, 0.8), t);
           }
     }
     near(e, t, n, r) {
@@ -1061,7 +1095,7 @@ var C0 = {
       let n = this.densityAt(e, t) * 0.18;
       return (
         this.near(e, t, 4, (r) => {
-          if (r.kind === `rock` && r.s < 0.7) return;
+          if ((r.kind === `rock` || r.kind === `redrock`) && r.s < 0.7) return;
           let i = Math.hypot(r.x - e, r.z - t);
           n += 0.55 * X(1 - (i - r.cover * 0.5) / 2.2);
         }),
@@ -1087,7 +1121,7 @@ var C0 = {
             if (d > r.cover) return;
             l.add(r);
             let f = t + (i - t) * a - r.y;
-            f > r.h || (u += (r.kind === `oak` || r.kind === `aspen`) && f < 2 ? (d < r.r + 0.2 ? 0.9 : 0.12) : 0.5 * (1 - d / r.cover) + 0.15);
+            f > r.h || (u += SEETHRU.has(r.kind) && f < C0[r.kind].h * r.s * 0.36 ? (d < r.r + 0.2 ? 0.9 : 0.12) : 0.5 * (1 - d / r.cover) + 0.15);
           }),
           u >= 1)
         )
@@ -1097,7 +1131,7 @@ var C0 = {
     }
     collide(e, t) {
       this.near(e.x, e.z, 3, (n) => {
-        if (!n.r || (n.kind === `rock` && n.s < 0.45)) return;
+        if (!n.r || ((n.kind === `rock` || n.kind === `redrock`) && n.s < 0.45)) return;
         let r = n.r * 0.8 + t,
           i = e.x - n.x,
           a = e.z - n.z,
@@ -1169,6 +1203,7 @@ var C0 = {
         uClear: { value: 0 },
         uClearPos: { value: new H() },
         uPush: { value: new H() },
+        uTall: { value: (this.t.region.tall || 1) * 1.06 },
       };
       let l = new xu({ side: 2 });
       ((l.onBeforeCompile = (e) => {
@@ -1177,20 +1212,21 @@ var C0 = {
             .replace(
               `#include <common>`,
               `#include <common>
-attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
+attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform vec3 uSunD,uSunC; uniform float uTall; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
             )
             .replace(
               `#include <begin_vertex>`,
               `
         vec2 wp=mod(off.xy-uCenter+uArea*.5,uArea)-uArea*.5+uCenter; vec2 guv=wp/uSize+.5; vec4 gc=texture2D(tCol,guv);
         float gh=texture2D(tHeight,guv*${((c - 1) / c).toFixed(6)}+${(0.5 / c).toFixed(6)}).r;
-        float ed=length(wp-uCenter)/(uArea*.5); float sc=(1.-smoothstep(.72,1.,ed))*step(off.z,gc.a*1.02)*(.34+off.w*.5);
+        float ed=length(wp-uCenter)/(uArea*.5); float sc=(1.-smoothstep(.72,1.,ed))*step(off.z,gc.a*1.02)*(.34+off.w*.5)*uTall*(.78+.5*texture2D(tCol,guv*7.3).g);
         if(uClear>.01){ float cd=length(wp-uClearPos); sc*=smoothstep(uClear*.6,uClear,cd)*(uClear>4.?mix(.38,.8,smoothstep(uClear,uClear*9.,cd)):1.); } if(abs(guv.x-.5)>.5||abs(guv.y-.5)>.5) sc=0.;
         float ca=cos(off.w*6.28),sa=sin(off.w*6.28); vec3 transformed=position; transformed.xz=mat2(ca,-sa,sa,ca)*transformed.xz*1.5; transformed*=sc;
         float gu=sin(uTime*1.7+wp.x*.16*uWind.x+wp.y*.16*uWind.y)*.5+sin(uTime*3.7+off.z*6.28)*.22+.6; transformed.xz+=uWind*gu*tip*tip*.06*sc;
         vec2 pp=wp-uPush; float pd=length(pp); transformed.xz+=pp/(pd+.01)*tip*(1.-smoothstep(.1,.9,pd))*.5*sc; transformed.y*=1.-.6*(1.-smoothstep(.1,.8,pd));
         transformed+=vec3(wp.x,gh-.03,wp.y);
-        vGC=gc.rgb*mix(.7,1.45,tip)*(.82+off.z*.4); vGC=mix(vGC,vGC*vec3(1.1,1.04,.88),off.w);`,
+        vGC=gc.rgb*mix(.7,1.45,tip)*(.82+off.z*.4); vGC=mix(vGC,vGC*vec3(1.1,1.04,.88),off.w); vGC*=1.+tip*(gu-.6)*.14;
+        vGC+=gc.rgb*uSunC*tip*pow(max(dot(normalize(vec3(wp.x,gh+.6,wp.y)-cameraPosition),uSunD),0.),4.)*vec3(.34,.33,.16);`,
             )),
           (e.fragmentShader = e.fragmentShader
             .replace(
@@ -1310,10 +1346,10 @@ varying vec3 vGC;`,
       float fb(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
       void main(){ vec3 d=normalize(vD); float y=max(d.y,0.);
         vec3 c=mix(uHor,uZen,pow(smoothstep(0.,.75,y),.62)); float sd=max(dot(d,uSun),0.);
-        c+=uSunCol*(pow(sd,900.)*9.+pow(sd,40.)*.22+pow(sd,6.)*.12)*(1.-uNight)*clamp(1.25-uCloud,0.1,1.);
+        c+=uSunCol*(pow(sd,1400.)*14.+pow(sd,90.)*.3+pow(sd,14.)*.14+pow(sd,4.)*.09*(1.-y))*(1.-uNight)*clamp(1.25-uCloud,0.1,1.); c=mix(c,uHor*1.04,(1.-smoothstep(0.,.09,y))*.55);
         if(uNight>.01){ vec2 q=floor(d.xz/(d.y+.35)*210.); float st=step(.9972,h(q)); c+=st*uNight*(.35+.65*h(q+3.))*smoothstep(.02,.3,y)*(1.-uCloud*.8); vec3 m=normalize(vec3(-.45,.55,-.6)); float md=dot(d,m); c+=vec3(.85,.9,1.)*(smoothstep(.9994,.9996,md)+pow(max(md,0.),260.)*.25)*uNight*(1.-uCloud*.7); }
         if(d.y>.015){ vec2 p=d.xz/(d.y+.16)*1.5+uTime*.006; float f=fb(p+fb(p*1.7)*.4); float cov=smoothstep(.72-uCloud*.5,.95-uCloud*.36,f); float lit=fb(p+uSun.xz*.16); 
-          vec3 cc=mix(uHor*1.02+uSunCol*.10,mix(uHor,uZen,.5)*.62,smoothstep(.3,.75,lit)); c=mix(c,cc,cov*smoothstep(.015,.2,d.y)*.92); }
+          vec3 cc=mix(uHor*1.02+uSunCol*(.10+.42*pow(sd,5.)*(1.-smoothstep(.3,1.,cov))),mix(uHor,uZen,.5)*.62,smoothstep(.3,.75,lit)); c=mix(c,cc,cov*smoothstep(.015,.2,d.y)*.92); }
         c+=uFlash*vec3(.6,.65,.8); gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -1389,6 +1425,11 @@ varying vec3 vGC;`,
         p.uSunCol.value.copy(c[3]).lerp(l[3], u),
         (p.uCloud.value = f.cloud),
         (p.uTime.value = r));
+      let W = this.tint;
+      if (W) {
+        let k = (1 - p.uNight.value) * (1 - m);
+        (p.uHor.value.lerp(d.setRGB(h * 1.02, h * 0.8, h * 0.56), W.warm * 0.42 * k), p.uZen.value.lerp(d.setRGB(h * 0.42, h * 0.56, h * 0.78), W.dust * 0.22 * k), p.uSunCol.value.lerp(d.setRGB(1, 0.86, 0.66), 0.3 * k));
+      }
       let g = o > -0.1;
       this.sunDir.set(Math.cos(a) * 0.85, Math.max(o, 0.02), 0.42).normalize();
       let _ = g ? this.sunDir : (this._moon ||= new U(-0.45, 0.62, -0.6).normalize());
@@ -1685,7 +1726,7 @@ varying vec3 vGC;`,
       let n = new n0(8),
         r = e.region.landmarks;
       for (let i of r) {
-        let a = fv[i.type](n, i, e);
+        let a = fv[i.build || i.type](n, i, e);
         i.face !== void 0 && ((a.faceYaw = i.face), (a.group.rotation.y = i.face + (a.floor ? Math.PI : 0)));
         if ((a.group.position.set(i.x, e.heightAt(i.x, i.z), i.z), i.type === `blind` && i.face === void 0)) {
           let e = i.look ? { x: i.look[0], z: i.look[1] } : r
@@ -2137,8 +2178,10 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         (this.veg = new T0(this.terrain, this.scene, t)),
         (this.props = new pv(this.terrain, this.scene)),
         (this.tracks = new Sv(this.scene, this.terrain)),
+        (this.fx = new Dust(this.scene, t)),
         (this._v = new U()),
         (this.sky.haze = e.haze || 1),
+        (this.sky.tint = e.sky),
         (this.headlamp = new of(0xfff0d0, 0, 30, 1.5)),
         this.scene.add(this.headlamp),
         (this.bridges = []),
@@ -2163,7 +2206,12 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         h0.uEye.value.copy(this._v));
       let l = this.terrain.uWater;
       ((l.uTime.value = s),
-        l.uSky.value.copy(o.u.uHor.value).lerp(o.u.uZen.value, 0.45).multiplyScalar(0.95),
+        l.uHor.value.copy(o.u.uHor.value),
+        l.uZen.value.copy(o.u.uZen.value),
+        (l.uDay.value = o.daylight),
+        h0.uSunD.value.copy(o.sunDir),
+        h0.uSunC.value.copy(o.u.uSunCol.value).multiplyScalar(o.daylight * X(1.15 - o.w.cloud) * (0.55 + 0.6 * Q(0.7, 0.1, o.elev))),
+        this.fx.update(e, this),
         l.uSun.value.copy(o.sunDir),
         l.uSunCol.value.copy(o.u.uSunCol.value).multiplyScalar(o.daylight * (1.2 - Math.min(1, o.w.cloud))),
         l.uDeep.value.setRGB(0.035, 0.055, 0.035).multiplyScalar(0.15 + o.daylight),
@@ -4319,25 +4367,25 @@ h2.onBeforeCompile = (e) => {
     .replace(
       `#include <common>`,
       `#include <common>
-varying vec3 vRest;`,
+varying vec3 vRest; varying float vRn;`,
     )
     .replace(
       `#include <begin_vertex>`,
       `#include <begin_vertex>
-vRest=position;`,
+vRest=position; vRn=normal.y;`,
     )),
     (e.fragmentShader = e.fragmentShader
       .replace(
         `#include <common>`,
         `#include <common>
-varying vec3 vRest;
+varying vec3 vRest; varying float vRn;
     float hh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
     float hn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z); }`,
       )
       .replace(
         `#include <color_fragment>`,
         `#include <color_fragment>
-float fd=1.-smoothstep(6.,45.,vViewPosition.z); float fur=hn(vRest*vec3(150.,150.,42.))*.6+hn(vRest*vec3(60.,60.,20.))*.4; diffuseColor.rgb*=mix(1.,.72+fur*.56,fd);`,
+float fd=1.-smoothstep(6.,45.,vViewPosition.z); float fur=hn(vRest*vec3(150.,150.,42.))*.6+hn(vRest*vec3(60.,60.,20.))*.4; diffuseColor.rgb*=mix(1.,.72+fur*.56,fd); diffuseColor.rgb*=.74+.3*smoothstep(-.95,.35,vRn); diffuseColor.rgb*=.93+.14*hn(vRest*vec3(9.,7.,7.));`,
       )
       .replace(
         `#include <opaque_fragment>`,
@@ -4443,10 +4491,15 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         a = 1 + n.shade,
         o = (e, i) => (o) => t.paint(e, { ...o, ...i, inner: i?.side ? X(-o.c * i.side) : 0 }, r, n).map((e) => X(e * a, 0, 1)),
         s = 1 + (n.sex === `m` && t.rut ? X((n.age - 1) / 4) : 0) * 0.34,
-        c = n.build * (n.sex === `m` ? 1.04 : 0.96);
+        c = n.build * (n.sex === `m` ? 1.04 : 0.96),
+        n0age = n.age,
+        B0 = t.bird || n.species === `rabbit`;
       i.tube(
         t.body.map(([e, t, n, r, i]) => {
-          let a = i > 1.2 && i < 2.9 ? s : i >= 2.9 ? 1 : c;
+          let kd = n0age < 1 && !B0 ? 1 - n0age : 0,
+            od = B0 ? 0 : X((n0age - 7) / 5),
+            a = i > 1.2 && i < 2.9 ? s : i >= 2.9 ? 1 + kd * 0.24 : c * (1 - kd * 0.14);
+          i > 0.15 && i < 0.95 && ((r *= 1 + od * 0.05), (t -= od * r * 0.08));
           return { p: [0, t, e], rx: n * a, ry: r * a, b: i };
         }),
         { radial: t.radial, sub: 2, color: o(`body`), bones: [0, 1, 2, 3] },
@@ -4572,7 +4625,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             { radial: 4, sub: 1, color: () => r.top.map((e) => e * 0.6), bones: [t > 0.7 ? 2 : +(t > 0.35)] },
           );
         }
-      if ((n.rack && g2(i, n.rack, [0, 1.325, 0.845], 3, t.big), n.horn > 1 && hornTubes(i, n, t.big || 1), n.tusk > 0.5))
+      if ((n.rack && g2(i, n.rack, [0, 1.325, 0.845], 3, t.big), n.horn > 1 && (t.horns || hornTubes)(i, n, t.big || 1), t.extras?.(i, n, t, r), n.tusk > 0.5))
         for (let e of [1, -1]) {
           let t = n.tusk * m2 * 1.3;
           i.tube(
@@ -4621,7 +4674,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         this.group.scale.setScalar(this.scale),
         (this.phase = new n0(n.seed).next()),
         (this.t = this.phase * 50),
-        (this.p = { graze: 0, alert: 0, bed: 0, dead: 0, yaw: 0, strut: 0, fly: 0, gal: 0, amp: 0, pitch: 0, flag: 0 }),
+        (this.p = { graze: 0, alert: 0, bed: 0, dead: 0, yaw: 0, strut: 0, fly: 0, gal: 0, amp: 0, pitch: 0, flag: 0, turn: 0, drink: 0 }),
         (this.baseY = l[0][1]),
         (this.side = this.phase > 0.5 ? 1 : -1),
         (this.earT = [0, 0]));
@@ -4642,6 +4695,8 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         s(`yaw`, X(t.look || 0, -1.3, 1.3), 4.5),
         s(`pitch`, t.pitch || 0, 6),
         s(`flag`, t.flag || 0, 8),
+        s(`turn`, X((t.turn || 0) * 0.5, -1, 1), 5),
+        s(`drink`, t.drink || 0, 2.4),
         (r.dead = t.dead ? Math.min(1, r.dead + e * 1.7) : 0));
       let c = r.dead * r.dead * (3 - 2 * r.dead),
         l = 1 - c,
@@ -4662,11 +4717,12 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         S = 0;
       ((b += h * (1 - m) * _(p * g * 2) * d * 0.016 + v * (a.gait === `bound` ? 0.3 : 0.16) * d * Math.max(0, _(p * g + 0.6))),
         (x += v * _(p * g) * (a.gait === `bound` ? 0.2 : 0.16)),
+        (b -= n.tailUp ? r.graze * 0.11 * (1 - h) * l : 0),
         (b = Z(b, n.body[2][2] * 0.92, c)),
         (S = c * 1.5 * this.side),
         (x *= l),
         (i[0].position.y = b),
-        i[0].rotation.set(x * (1 - r.fly), 0, S),
+        i[0].rotation.set((x + (r.drink * 0.07 + (n.tailUp ? r.graze * 0.2 * (1 - h) : 0)) * l) * (1 - r.fly), 0, S - r.turn * 0.13 * h * (0.4 + m)),
         i[1].rotation.set(v * -_(p * g + 0.5) * 0.17 - r.strut * 0.12, 0, 0));
       let C = X((u - a.walk * 1.6) / a.trot),
         w = { fl: Z(Z(0.25, 0.5, C), 0.02, m), fr: Z(Z(0.75, 0, C), 0.1, m), bl: Z(0, 0.5, m), br: Z(0.5, 0.58, m) };
@@ -4694,7 +4750,8 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           n.bird && ((d = Z(d, 1, r.fly)), (f = Z(f, 0.5, r.fly)), (d = Z(d, -0.9, r.bed)), (f = Z(f, 1.7, r.bed))),
           (d = Z(d, (a ? -0.3 : 0.25) + u * 0.16, c)),
           (f = Z(f, 0.35, c)),
-          i[t].rotation.set(d, 0, c * -u * 0.1),
+          a && n.tailUp && ((d = Z(d, -0.85, r.graze * (1 - h) * l)), (f = Z(f, 2.15, r.graze * (1 - h) * l))),
+          i[t].rotation.set(d - (a ? r.drink * 0.16 * l : 0), 0, c * -u * 0.1 + (a ? u * r.drink * 0.17 * l : 0)),
           (i[t + 1].rotation.x = f),
           (i[t + 2].rotation.x = m));
       }
@@ -4706,7 +4763,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       if (
         (i[2].rotation.set(
           O * D[0] * 0.62 + k + A - r.alert * 0.12 * (1 - O) - x * 0.5 + r.bed * -0.08 - r.strut * 0.5,
-          r.yaw * 0.55 * l * (1 - O * 0.7),
+          (r.yaw * 0.55 * (1 - O * 0.7) + r.turn * 0.3 * h) * l,
           -c * this.side * (this.g.rack ? 0.36 : 0.12),
         ),
         i[3].rotation.set(
@@ -4727,7 +4784,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         for (let e of [5, 6]) i[e].scale.setScalar(1 + r.fly * 0.7);
       } else {
         (i[4].rotation.set(
-          (a.gait === `bound` ? -2.3 : -0.9) * r.flag * l - (1 - l) * 0.3,
+          (n.tailUp ? -2.75 : a.gait === `bound` ? -2.3 : -0.9) * r.flag * l - (1 - l) * 0.3,
           0,
           _(o * 9) * 0.35 * r.flag + (_(o * 11) > 0.9 ? 0.2 : 0) * (1 - r.flag),
         ),
@@ -5190,6 +5247,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           flag: d,
           fly: +(this.alt > 0.3),
           look: s ? 0 : this.look,
+          drink: +(this.state === `drink` && s > 0.5),
           dead: !1,
         }),
         this.place(e, t));
@@ -5213,6 +5271,9 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         this.alt > 0.3
           ? 0
           : -Math.atan2(i.heightAt(this.pos.x + a, this.pos.z + o) - i.heightAt(this.pos.x - a, this.pos.z - o), 2 * r) * 0.8),
+        (this.pose.turn = e > 0 ? X(s0(this.lastYaw ?? this.yaw, this.yaw) / e, -3, 3) : 0),
+        (this.lastYaw = this.yaw),
+        this.speed > 4.5 && !this.dead && this.alt < 0.3 && ((this.dustT = (this.dustT || 0) - e) < 0) && ((this.dustT = 0.13), kickDust(this.w, this.pos, this.speed, Math.max(0.5, this.body.scale * 0.8))),
         this.body.animate(e, this.pose));
     }
     remove() {
@@ -5266,7 +5327,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             return [e.x + Math.sin(n) * e.r * 1.02, e.z + Math.cos(n) * e.r * 1.02];
           }),
           n = X(a[0] + t.range(-40, 40), -s, s);
-        (Math.abs(o.creekZ(n)) < s && e.push([n, o.creekZ(n) + (a[1] > o.creekZ(n) ? 5.5 : -5.5)]),
+        (!o.region.creek.dry && Math.abs(o.creekZ(n)) < s && e.push([n, o.creekZ(n) + (a[1] > o.creekZ(n) ? 5.5 : -5.5)]),
           e.push(...w3trough(this.w)),
           e.sort((e, t) => Math.hypot(e[0] - a[0], e[1] - a[1]) - Math.hypot(t[0] - a[0], t[1] - a[1])),
           (l = e[0]));
@@ -5496,10 +5557,10 @@ var i4 = {
     return e[e.length - 1][1];
   },
   o4 = [
-    [`Common`, 0],
-    [`Good`, 35],
-    [`Trophy`, 60],
-    [`Exceptional`, 78],
+    [`Bronze`, 0],
+    [`Silver`, 35],
+    [`Gold`, 60],
+    [`Diamond`, 78],
     [`Legendary`, 92],
   ],
   s4 = (e) => {
@@ -5586,7 +5647,7 @@ function l4(e, t, n = {}) {
     s = i.chance(0.45) ? `m` : `f`,
     c = n.sex || a?.sex || s,
     kid = n.age !== void 0 && n.age < 1,
-    l = { whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13 }[e] || 10,
+    l = { whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13, impala: 9, kudu: 11, nyala: 10, sable: 12, gnu: 12, zebra: 15, waterbuck: 11, eland: 14, warthog: 10, duiker: 7, buffalo: 15, rhino: 28 }[e] || 10,
     u = n.age ?? (o.age || Math.round((1.5 + i.next() ** 1.7 * (l - 1.5)) * 2) / 2),
     d = n.quality || o.quality || X(i.normal(1, 0.13), 0.68, 1.42),
     [f, p] = r.weight[c],
@@ -6311,7 +6372,7 @@ var s3 = 24 / 3600,
         return;
       }
       let r = t.animal;
-      if ((n?.impact(!0, t.point.x, t.point.z), (e.stuck = !0), r.dead)) return;
+      if ((n?.impact(!0, t.point.x, t.point.z), this.w.fx.puff(t.point.x, t.point.y, t.point.z, { n: 5, color: [0.42, 0.05, 0.04], size: 0.16, up: 0.4, spread: 0.18, a: 0.6, life: 0.5, grow: 2.4 }), (e.stuck = !0), r.dead)) return;
       let i = e.w,
         a =
           i.kind === `shotgun`
@@ -6469,6 +6530,7 @@ var s3 = 24 / 3600,
           (this.known.add(e.id),
           this.save.landmarks.push(e.id),
           e.type !== `camp` &&
+            e.type !== `pan` &&
             ((this.save.money += 40),
             (this.save.xp += 50),
             (this.stat.money += 40),
@@ -7199,7 +7261,7 @@ function w3(e, t = 900) {
       }
     r.stroke();
   }
-  ((r.globalAlpha = 1), (r.strokeStyle = x3), (r.lineWidth = 7), (r.lineJoin = `round`), r.beginPath());
+  ((r.globalAlpha = 1), (r.strokeStyle = e.region.creek.dry ? `#dcb98a` : x3), (r.lineWidth = 7), (r.lineJoin = `round`), r.beginPath());
   for (let t = -i / 2; t <= i / 2; t += 6) r.lineTo(a(t), a(e.creekZ(t)));
   (r.stroke(), (r.fillStyle = x3));
   for (let n of e.ponds) (r.beginPath(), r.ellipse(a(n.x), a(n.z), (n.r / i) * t * 1.1, (n.r / i) * t, 0.3, 0, 7), r.fill());
@@ -7277,7 +7339,7 @@ function E3(
       f.restore());
   }
   for (let e of n.landmarks) {
-    let t = r.includes(e.id) || [`camp`, `windmill`].includes(e.type);
+    let t = r.includes(e.id) || [`camp`, `windmill`, `pan`].includes(e.type);
     if (
       (f.save(),
       f.translate(h(e.x), h(e.z)),
@@ -7989,10 +8051,11 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         e.sky.setWeather(`clear`, !0));
       let P = e.terrain.ponds[0] || e.region.menuAt,
         co = !!e.region.peaks,
-        sp = co ? `elk` : `whitetail`,
+        M = e.region.menu,
+        sp = M ? M[0] : co ? `elk` : `whitetail`,
         t = new w2(e, sp, P.x + 4, P.z + 23);
       for (let [n, r, i, a] of [
-        [co ? 77 : 1204, `m`, P.x - 3, P.z + 23],
+        [M ? M[1] : co ? 77 : 1204, `m`, P.x - 3, P.z + 23],
         [2, `f`, P.x + 2, P.z + 26],
         [3, `f`, P.x + 7, P.z + 24],
         [44, `f`, P.x + 10, P.z + 28],
