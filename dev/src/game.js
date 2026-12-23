@@ -8393,6 +8393,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         }
         Object.assign(this.audio.listener, { x: n.position.x, z: n.position.z, yaw: 1.5 });
       }
+      if (this.lodge) return (this.lodge.render(e), this.audio.update(e, t, !1), this.input.flush());
       if (this.peekAt) {
         let e = this.peekAt,
           r = e.a.pos;

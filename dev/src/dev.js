@@ -22,7 +22,7 @@ var devUnlock = (s) => {
   for (let f of DEVUNLOCK) f(s);
   return s;
 };
-var DEVUNLOCK = []; // later files add what else to open up
+var DEVUNLOCK = DEVUNLOCK || []; // later files add what else to open up
 
 {
   let L = l6.constructor.prototype, persist = L.persist, frame = L.frame, use = L.useSlot;
