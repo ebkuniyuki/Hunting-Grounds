@@ -1,0 +1,5 @@
+// One place at different hours and weathers. node test/light.mjs region
+import { start, shot, report, RICH } from './lib.mjs'; import { execFileSync } from 'node:child_process';
+const k = process.argv[2] || 'texas', { b, g } = await start({ save: RICH({ region: k, seenHelp: true, africa: { paid: true, trips: { savanna: 1, berg: 1, miombo: 1, delta: 1, luangwa: 1 } } }), w: 960, h: 540, touch: false }), f = [];
+for (const [h, wx] of [[6.3, 'clear'], [7.2, 'clear'], [12, 'clear'], [18.9, 'clear'], [21.5, 'clear'], [9, 'rain'], [15, 'storm'], [7, 'fog']]) { await g.evaluate(([h, wx]) => { HG.hunt && HG.endHunt(); HG.ui.close(); HG.startHunt({ mission: 'free', weapon: 'bolt308', hour: h, weather: wx }); HG.input.poll = () => {}; const p = HG.player; p.cam.yaw = p.view.yaw = h > 14 ? -1.4 : 1.4; p.cam.pitch = 0.04; p.cam.dist = 6; for (let i = 0; i < 24; i++) HG.frame(0.05); }, [h, wx]); const n = `li_${k}_${h}${wx}`; await shot(g, n); f.push(n + '.jpg'); }
+report(); await b.close(); execFileSync('node', ['test/sheet.mjs', `light_${k}.jpg`, '4', ...f]);

@@ -14,3 +14,5 @@ wf(new URL('../index.html', import.meta.url), page);
 const v = createHash('sha256').update(page).digest('hex').slice(0, 10), sw = new URL('../sw.js', import.meta.url);
 wf(sw, rf(sw, 'utf8').replace(/[0-9a-f]{10}/g, v));
 console.log(page.length, v, ADDONS.join(' '));
+// Two files using one name would silently break each other, so look for that every time
+try { (await import('node:child_process')).execFileSync('node', [new URL('test/names.mjs', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'), 'quiet'], { stdio: 'inherit', cwd: new URL('.', import.meta.url) }); } catch { process.exitCode = 1; }

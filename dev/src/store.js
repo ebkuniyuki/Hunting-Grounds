@@ -2,15 +2,15 @@
 // ----- New things to own, each with a job to do -----
 Object.assign(WSLOTS, { belt: `Belt`, wrist: `Watch` });
 var MOREGARB = {
-  t_tac: g_(`top`, `Ironbark`, `Range jacket`, 260, 3, `Stretch cloth with reinforced shoulders and cartridge loops.`, { sway: 0.94, ammo: 1.15, quiet: 1.03, dye: `charcoal` }),
-  b_tac: g_(`bottom`, `Ironbark`, `Cargo field pants`, 140, 2, `Deep pockets and knees that take a beating.`, { ammo: 1.15, sway: 0.97, dye: `charcoal` }),
-  b_wader: g_(`bottom`, `Bayou Tread`, `Chest waders`, 240, 2, `Push through water with half the effort. Heavy on dry land.`, { camo: 1, wet: 0.5, air: 1.12, sight: 0.95 }),
-  s_hike: g_(`boots`, `Kestrel Ridge`, `Mountain boots`, 210, 2, `Stiff soles for steep ground. Run longer and stand steadier.`, { air: 0.84, sway: 0.96, dye: `stone` }),
-  h_flap: g_(`hat`, `Kestrel Ridge`, `Fleece-lined cap`, 55, 1, `Warm and quiet, with a camo shell.`, { style: `beanie`, camo: 1, sight: 0.98, sway: 0.98 }),
-  y_none: g_(`belt`, ``, `Plain belt`, 0, 1, `It holds your pants up.`, { base: 1 }),
-  y_cart: g_(`belt`, `Saltlick`, `Cartridge belt`, 95, 1, `Leather loops. Carry a quarter more ammunition.`, { ammo: 1.25, band: 0x6a4327 }),
-  w_none: g_(`wrist`, ``, `No watch`, 0, 1, `Nothing on.`, { base: 1 }),
-  w_storm: g_(`wrist`, `Kestrel Ridge`, `Storm watch`, 130, 1, `Feels the pressure drop and warns you about a minute before the weather turns.`, { storm: 1, band: 0x23282a }),
+  t_tac: gar_(`top`, `Ironbark`, `Range jacket`, 260, 3, `Stretch cloth with reinforced shoulders and cartridge loops.`, { sway: 0.94, ammo: 1.15, quiet: 1.03, dye: `charcoal` }),
+  b_tac: gar_(`bottom`, `Ironbark`, `Cargo field pants`, 140, 2, `Deep pockets and knees that take a beating.`, { ammo: 1.15, sway: 0.97, dye: `charcoal` }),
+  b_wader: gar_(`bottom`, `Bayou Tread`, `Chest waders`, 240, 2, `Push through water with half the effort. Heavy on dry land.`, { camo: 1, wet: 0.5, air: 1.12, sight: 0.95 }),
+  s_hike: gar_(`boots`, `Kestrel Ridge`, `Mountain boots`, 210, 2, `Stiff soles for steep ground. Run longer and stand steadier.`, { air: 0.84, sway: 0.96, dye: `stone` }),
+  h_flap: gar_(`hat`, `Kestrel Ridge`, `Fleece-lined cap`, 55, 1, `Warm and quiet, with a camo shell.`, { style: `beanie`, camo: 1, sight: 0.98, sway: 0.98 }),
+  y_none: gar_(`belt`, ``, `Plain belt`, 0, 1, `It holds your pants up.`, { base: 1 }),
+  y_cart: gar_(`belt`, `Saltlick`, `Cartridge belt`, 95, 1, `Leather loops. Carry a quarter more ammunition.`, { ammo: 1.25, band: 0x6a4327 }),
+  w_none: gar_(`wrist`, ``, `No watch`, 0, 1, `Nothing on.`, { base: 1 }),
+  w_storm: gar_(`wrist`, `Kestrel Ridge`, `Storm watch`, 130, 1, `Feels the pressure drop and warns you about a minute before the weather turns.`, { storm: 1, band: 0x23282a }),
 };
 for (let k in MOREGARB) { GARB[k] = MOREGARB[k]; MOREGARB[k].price && (iy[k] = ay[k] = MOREGARB[k]); }
 var MOREGEAR = {
@@ -272,5 +272,4 @@ var devTag = (s, k) => (s.dev && s.devGot?.includes(k) ? ` <span class="devt">De
   P.do_daily = function () { let s = this.g.save, D = dailyState(s); if (D.ready) { s.money += D.pay; s.stats.earned += D.pay; s.daily = { on: dayKey(), n: (s.daily.n || 0) + 1 }; this.g.audio.ui(`buy`); this.g.persist(); } this.name === `menu` ? this.menu() : this.do_shop(); };
 }
 var slotsOf = (s, k) => 4 + (s.extra?.[k] || 0);
-var dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 var dailyState = (s) => { let n = s.daily?.n || 0, pay = (i) => [40, 60, 80, 100, 120, 150, 250][i % 7]; return { ready: s.daily?.on !== dayKey(), pay: pay(n), next: pay(n) }; };

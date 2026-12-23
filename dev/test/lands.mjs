@@ -1,6 +1,6 @@
 // Pictures of a new map from several spots: node test/lands.mjs region [spots|marks]  -> test/out/L_<region>.jpg
 import { start, shot, report, RICH } from './lib.mjs'; import { execFileSync } from 'node:child_process';
-const [k, mode = 'spots'] = process.argv.slice(2), { b, g } = await start({ save: RICH({ region: k, africa: { paid: true, trips: {} } }), w: 960, h: 540, touch: false });
+const [k, mode = 'spots'] = process.argv.slice(2), { b, g } = await start({ save: RICH({ region: k, africa: { paid: true, trips: { savanna: 1, berg: 1, miombo: 1, delta: 1, luangwa: 1 } } }), w: 960, h: 540, touch: false });
 await shot(g, `L_${k}_0`);
 const spots = await g.evaluate(([k, mode]) => { HG.startHunt({ mission: 'free', weapon: HG.save.weapon, hour: 8.2, weather: 'clear' }); const R = HG.world.region, L = R.landmarks, s = R.spawn; step(30);
   if (mode === 'marks') return L.filter((l) => l.type !== 'camp').slice(0, 9).map((l) => { const d = l.type === 'pan' ? 30 : 13; return [l.x + d * 0.6, l.z + d * 0.8, Math.atan2(-0.6, -0.8), 0.16, 6, l.name]; });
