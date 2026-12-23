@@ -3206,11 +3206,12 @@ function Sy(e) {
     return null;
   }
 }
-var Cy = $(2829616),
-  wy = $(7292199),
-  Ty = $(3488047),
-  Ey = $(5922623);
+var Cy0 = $(2829616),
+  wy0 = $(7292199),
+  Ty0 = $(3488047),
+  Ey0 = $(5922623);
 function e2(e, scId, can) {
+  let F = finishOf(e), wy = F ? F.stock : wy0, Ty = F ? F.stock : Ty0, Cy = F ? F.metal : Cy0, Ey = F && ry[e].look !== `bow` ? F.stock : Ey0;
   let t = ry[e],
     n = new p0(),
     r = (e, t, r, i, a = r) =>
@@ -3364,7 +3365,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         {
           radial: 14 * fine,
           sub: K ? 5 : 2,
-          color: (e) => K ? (e.y < 0.93 ? K.bottom(e) : K.vest && e.y > 1 && e.y < 1.42 && (K.strap ? Math.abs(Math.abs(e.x) - 0.1) < 0.028 || (e.z > 0 && Math.abs(e.y - 1.2) < 0.07 && Math.abs(e.x) < 0.1) : Math.abs(e.x) < 0.16) ? K.vest(e) : K.top(e)) : (e.y < 0.93 ? l(r)(e) : e.y > 1 && e.y < 1.42 && Math.abs(e.x) < 0.16 ? l(o, 0)(e) : l(n)(e)),
+          color: (e) => K ? (K.belt && e.y > 0.925 && e.y < 0.975 ? (Math.abs(e.x) < 0.03 && e.z > 0 ? [0.75, 0.62, 0.32] : K.belt) : e.y < 0.93 ? K.bottom(e) : K.vest && e.y > 1 && e.y < 1.42 && (K.strap ? Math.abs(Math.abs(e.x) - 0.1) < 0.028 || (e.z > 0 && Math.abs(e.y - 1.2) < 0.07 && Math.abs(e.x) < 0.1) : Math.abs(e.x) < 0.16) ? K.vest(e) : K.top(e)) : (e.y < 0.93 ? l(r)(e) : e.y > 1 && e.y < 1.42 && Math.abs(e.x) < 0.16 ? l(o, 0)(e) : l(n)(e)),
           bones: [0, 1],
           ref: [1, 0, 0],
         },
@@ -3420,7 +3421,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
           {
             radial: K ? 12 : 8,
             sub: K ? 4 : 2,
-            color: (t) => K ? (t.y < 0.885 ? (K.glove ? K.glove(t) : i) : K.short && t.y < 1.2 ? i : K.top(t)) : (t.y < 0.885 ? (e.camo ? $(4145196) : i) : l(n)(t)),
+            color: (t) => K ? (K.watch && o > 0 && t.y < 0.9 && t.y > 0.862 ? (t.x > 0.225 ? [0.55, 0.62, 0.6] : K.watch) : t.y < 0.885 ? (K.glove ? K.glove(t) : i) : K.short && t.y < 1.2 ? i : K.top(t)) : (t.y < 0.885 ? (e.camo ? $(4145196) : i) : l(n)(t)),
             bones: o > 0 ? [3, 4] : [5, 6],
           },
         ),
@@ -6639,7 +6640,7 @@ var s3 = 24 / 3600,
         return;
       }
       if (e.blind) {
-        this.action = { text: `Climb down`, f: () => e.leaveBlind() };
+        this.action = { text: e.blind.out || `Climb down`, f: () => e.leaveBlind() };
         return;
       }
       if (e.aiming) return;
@@ -6659,7 +6660,7 @@ var s3 = 24 / 3600,
       }
       let r = t.props.list.find((e) => e.floor && Math.hypot(e.x - n.x, e.z - n.z) < 3.6);
       if (r) {
-        this.action = { text: `Climb into blind`, f: () => e.enterBlind(r) };
+        this.action = { text: r.climb === `Get in the blind` ? r.climb : `Climb into blind`, f: () => e.enterBlind(r) };
         return;
       }
       let ga = this.guide?.action();
@@ -8231,7 +8232,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     weaponShot(e) {
       let sid = this.save.scopes?.[e] || ``,
         can = this.save.cans?.[e] || ``,
-        key = e + sid + can;
+        key = e + sid + can + (this.save.finish?.[e] || ``);
       if (((this.shots ||= {}), this.shots[key])) return this.shots[key];
       let t = new _i(),
         n = e2(e, sid, can);
@@ -8419,6 +8420,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
 /*ADDONS*/
 ((window.HG = l6),
   (l6.missions = T2),
+  (l6.gear = ay),
   l6.boot().catch((e) => {
     (console.error(e), (s6(`bootmsg`).textContent = `The game hit a problem while loading. Reload the page to try again.`));
   }));
