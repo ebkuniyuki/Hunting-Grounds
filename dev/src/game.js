@@ -353,13 +353,13 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
         float g1=texture2D(tGrain,vW.xz*.31).r, g2=texture2D(tGrain,vW.zx*.071).r, g3=texture2D(tGrain,vW.xz*.013+.3).r;
         float g4=texture2D(tGrain,vW.zx*1.13).r; float nr=1.-smoothstep(6.,34.,vViewPosition.z);
         diffuseColor.rgb*=(.42+g1*.62+g2*.36)*(.82+g3*.36)*mix(1.,.74+g4*.52,nr); diffuseColor.a=1.; diffuseColor.rgb*=mix(vec3(1.06,1.,.93),vec3(.95,1.,1.04),g3); diffuseColor.rgb*=1.-uWet*.35;
-        gRel=(g1*.6+g4*.4)*nr;`,
+        gRel=texture2D(tGrain,vW.xz*.31,2.).r*nr;`,
             )
             .replace(`#include <common>`, `#include <common>\nfloat gRel=0.;`)
             .replace(
               `#include <normal_fragment_maps>`,
               `#include <normal_fragment_maps>
-        { vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(gRel)*.11, hy=dFdy(gRel)*.11; vec3 r1=cross(py,normal), r2=cross(normal,px); float dt=dot(px,r1); vec3 gd=sign(dt)*(hx*r1+hy*r2); normal=normalize(abs(dt)*normal-gd); }`,
+        { vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(gRel)*.09, hy=dFdy(gRel)*.09; vec3 r1=cross(py,normal), r2=cross(normal,px); float dt=dot(px,r1); vec3 gd=sign(dt)*(hx*r1+hy*r2); normal=normalize(abs(dt)*normal-gd); }`,
             )));
       }),
         this.chunks(i, a, e));
@@ -3110,6 +3110,7 @@ var oy = [`lever3030`, `binos6`, `grunt`],
     scopes: {},
     cans: {},
     ranch: null,
+    africa: { paid: !1 },
     region: `texas`,
     missions: {},
     journal: [],
@@ -3124,7 +3125,8 @@ function py(e) {
     n = { ...t, ...e, stats: { ...t.stats, ...e.stats } };
   for (let e of oy) n.owned.includes(e) || n.owned.push(e);
   return ((n.ranch && typeof n.ranch == `object` && PLOTS[n.ranch.plot] && Array.isArray(n.ranch.items) && Array.isArray(n.ranch.animals)) || (n.ranch = null),
-    Tv[n.region] || (n.region === `ranch` && n.ranch) || (n.region = `texas`),
+    (n.africa && typeof n.africa == `object`) || (n.africa = { paid: !1 }),
+    (Tv[n.region] && tripPaid(n, n.region)) || (n.region === `ranch` && n.ranch) || (n.region = `texas`),
     (n.scopes && typeof n.scopes == `object` && !Array.isArray(n.scopes)) || (n.scopes = {}),
     (n.cans && typeof n.cans == `object` && !Array.isArray(n.cans)) || (n.cans = {}),
     Array.isArray(n.journal) || (n.journal = []), (n.v = cy), n);
@@ -3288,13 +3290,14 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
   r2 = class {
     constructor(e = {}) {
       let t = new p0(),
-        n = e.camo ? $(6118461) : $(7166526),
-        r = e.camo ? $(5592122) : $(5066840),
-        i = $(0xb98662),
+        D = e.dress, n = D ? $(D.shirt) : e.camo ? $(6118461) : $(7166526),
+        r = D ? $(D.pants) : e.camo ? $(5592122) : $(5066840),
+        i = $(e.skin ?? 0xb98662),
         a = $(3943200),
-        o = $(0xf0641e),
-        s = $(0xf0641e),
-        c = $(4673594),
+        e0hair = e.hair ?? 4008478,
+        o = $(D ? D.vest : 0xf0641e),
+        s = $(D ? D.hat : 0xf0641e),
+        c = $(D ? D.pack : 4673594),
         l =
           (t, n = 1) =>
           ({ x: r, y: i, z: a }) => {
@@ -3336,7 +3339,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
           {
             radial: 12,
             sub: 2,
-            color: ({ y: e, z: t }) => (e < 1.615 && t < 0.12 && e > 1.57 ? $(5125412) : e > 1.66 && t < -0.02 ? $(4008478) : i),
+            color: ({ y: e, z: t }) => (e < 1.615 && t < 0.12 && e > 1.57 ? $(5125412) : e > 1.66 && t < -0.02 ? $(e0hair) : i),
             bones: [2],
           },
         ),
@@ -3349,7 +3352,8 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
           ],
           { radial: 14, sub: 2, color: l(s, 0), bones: [2] },
         ),
-        t.tube(
+        D && t.tube([{ p: [0, 1.735, 0.01], rx: 0.1 }, { p: [0, 1.728, 0.012], rx: 0.182, ry: 0.196 }, { p: [0, 1.738, 0.012], rx: 0.186, ry: 0.2 }, { p: [0, 1.752, 0.008], rx: 0.1, ry: 0.112 }], { radial: 16, sub: 1, color: () => $(D.brim), bones: [2] }),
+        !D && t.tube(
           [
             { p: [0, 1.722, 0.08], rx: 0.086, ry: 0.01 },
             { p: [0, 1.718, 0.15], rx: 0.078, ry: 0.009 },
@@ -3486,6 +3490,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
     crouch: { v: 1.35, eye: 1.12, see: 0.56, noise: 8, sway: 0.52 },
     prone: { v: 0.6, eye: 0.42, see: 0.36, noise: 5, sway: 0.24 },
     blind: { v: 0, eye: 1.2, see: 0.34, noise: 0, sway: 0.26 },
+    sticks: { v: 1.2, eye: 1.55, see: 0.6, noise: 8, sway: 0.3 },
   },
   a2 = { yaw: Math.PI, pitch: 0.24, dist: 7.2 },
   o2 = class {
@@ -3495,7 +3500,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         (this.set = n),
         (this.pos = new U()),
         (this.yaw = 0),
-        (this.body = new r2()),
+        (this.body = new r2({ dress: e.region.dress })),
         e.scene.add(this.body.group),
         (this.body.group.visible = !1),
         (this.active = !1),
@@ -3548,7 +3553,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         this.camo !== !!r &&
           (this.w.scene.remove(this.body.group),
           (this.camo = !!r),
-          (this.body = new r2({ camo: !!r })),
+          (this.body = new r2({ camo: !!r, dress: this.w.region.dress })),
           this.w.scene.add(this.body.group)),
         this.body.setWeapon(t, this.weapon.scId, this.weapon.canId));
     }
@@ -6102,6 +6107,7 @@ var s3 = 24 / 3600,
       this.car = new SideBySide(a, o.utv);
       let c = o.spawn;
       (this.p.spawn(c.x, c.z, Math.PI), (this.reserve = this.p.weapon.mag * 5), this.placeSheds(o));
+      this.guide = o.safari ? new SafariGuide(this) : null;
     }
     spot(e, t, n) {
       let r = this.w.terrain,
@@ -6155,7 +6161,7 @@ var s3 = 24 / 3600,
       for (let t of e.species)
         for (let e = 0; e < gv[t].herds; e++) {
           let n = e === 0 && (t === `whitetail` || t === `muley` || this.m.goals.some((e) => e.species === t)),
-            [r, i] = this.spot(t, n ? 85 : t === `rabbit` ? 25 : 70, n ? 165 : 600);
+            [r, i] = this.spot(t, n ? (this.w.region.safari ? 150 : 85) : t === `rabbit` ? 25 : 70, n ? (this.w.region.safari ? 235 : 165) : 600);
           this.addHerd(t, r, i, this.herdOf(t, e));
         }
       if (this.m.legend) {
@@ -6213,7 +6219,7 @@ var s3 = 24 / 3600,
       if (this.ended || e.wounded) return;
       (this.stat.spooked++, this.save.stats.spooked++);
       let n = gv[e.g.species].short;
-      (this.note(
+      (this.guide?.spooked(e, t) || this.note(
         `spook`,
         {
           smell: `${n} winded you. Keep the wind in your face.`,
@@ -6263,6 +6269,7 @@ var s3 = 24 / 3600,
         this.car.deep && ((this.car.deep = 0), this.note(`deep`, `Too deep to drive.`, 6)),
         this.waiting && this.checkWait(),
         this.scan(e),
+        this.guide?.update(a * i),
         this.interact(),
         this.event && t.time > 138 && (this.hud.toast(this.event, `good`), (this.event = null)));
       for (let e of t.animals)
@@ -6299,6 +6306,7 @@ var s3 = 24 / 3600,
         a = [];
       for (let n = 0; n < i; n++) a.push(E4(t, e.eye, e.dir, Math.random));
       let o = ++this.shotId || (this.shotId = 1);
+      this.guide?.shot();
       a.forEach((n) => {
         ((n.id = o), (n.weaponId = e.weaponId), (n.bow = t.kind === `bow`));
       });
@@ -6384,6 +6392,7 @@ var s3 = 24 / 3600,
         (r.info ||= { unaware: r.calm }),
         (r.info = { ...r.info, dist: e.dist, zone: r.bestZone(t.zone), weapon: e.weaponId, shots: r.shotsOn }));
       let o = r.dead;
+      this.guide?.hit(r, t.zone);
       (r.hit(t.zone, i.power * a, this.p.pos),
         (e.id !== this.lastMsg || (r.dead && !o)) &&
           ((this.lastMsg = e.id),
@@ -6572,6 +6581,11 @@ var s3 = 24 / 3600,
         this.action = { text: `Climb into blind`, f: () => e.enterBlind(r) };
         return;
       }
+      let ga = this.guide?.action();
+      if (ga) {
+        this.action = ga;
+        return;
+      }
       (this.signT = (this.signT || 0) - 1) < 0 && ((this.signT = 8), (this.sign = t.tracks.nearest(n.x, n.z, 2.3)));
       let i = this.sign;
       i && !i.seen && (this.action = { text: i.type === `blood` ? `Check blood` : `Read sign`, f: () => this.read(i) });
@@ -6588,6 +6602,7 @@ var s3 = 24 / 3600,
         (this.stat.xp += 4),
         this.hud.toast(`${t.title}. ${t.text}`, `sign`),
         (this.sign = null),
+        this.guide?.read(e, t),
         this.w.audio?.ui(`note`));
       let n = this.run.sign(t.species);
       this.run.done && n && this.complete();
@@ -6614,8 +6629,9 @@ var s3 = 24 / 3600,
       ((this.p.using = 1),
         this.game.persist(),
         this.w.audio?.ui(`good`),
+        this.guide?.hide(),
         this.game.showHarvest(e, n, t, () => {
-          (r && this.run.done && this.complete(), this.game.levelUp(n.levels));
+          (r && this.run.done && this.complete(), this.game.levelUp(n.levels), this.guide?.tagged(e));
         }));
     }
     complete() {
@@ -6636,6 +6652,7 @@ var s3 = 24 / 3600,
     end() {
       this.ended = !0;
       this.fly = null;
+      this.guide?.remove();
       this.p.ride = null;
       for (let e of [`utv`, `drone`]) this.w.audio?.motor(e, 0);
       this.car.remove();
@@ -6705,7 +6722,7 @@ var f3 = (e, t = ``) =>
     reload: f3(`<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>`),
   },
   m3 = `<svg viewBox="0 0 16 16"><path d="M2 4l6 7 6-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  h3 = { stand: `Standing`, crouch: `Crouched`, prone: `Prone`, blind: `In the blind` },
+  h3 = { stand: `Standing`, crouch: `Crouched`, prone: `Prone`, blind: `In the blind`, sticks: `On the sticks` },
   g3 = [
     {
       touch: `Slide your left thumb to walk. Slide past the ring to run.`,
@@ -6999,6 +7016,7 @@ var f3 = (e, t = ``) =>
           a.lineTo(c(n) - 5, 34),
           a.stroke());
       }
+      e.guide?.compass(a, t, l, c);
       for (let e of this.g.world.animals)
         if (e.tagged > 0 && !e.dead) {
           let n = Math.atan2(e.pos.x - t.pos.x, e.pos.z - t.pos.z);
@@ -7079,6 +7097,7 @@ var f3 = (e, t = ``) =>
               : ``,
           );
         }
+      e.cine || e.guide?.marks(c, t);
       if (e.waypoint && !t.aiming && !e.cine) {
         let r = Math.hypot(e.waypoint[0] - t.pos.x, e.waypoint[1] - t.pos.z);
         r < 5
@@ -7494,7 +7513,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``);
       (this.show(
         `board`,
-        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><div class="where" role="group" aria-label="Where to hunt">${Object.entries(Tv).map(([k, v]) => `<button data-do="travel:${k}" aria-pressed="${k === rid}" ${t < (v.level || 1) ? `disabled` : ``}>${k === `texas` ? `Texas` : `Colorado`}${t < (v.level || 1) ? `<small>Level ${v.level}</small>` : ``}</button>`).join(``)}</div><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
+        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><div class="where" role="group" aria-label="Where to hunt">${Object.entries(Tv).map(([k, v]) => `<button data-do="travel:${k}" aria-pressed="${k === rid}" ${t < (v.level || 1) ? `disabled` : ``}>${v.tab}${t < (v.level || 1) ? `<small>Level ${v.level}</small>` : tripPaid(e, k) ? `` : `<small>${t6(v.price)} trip</small>`}</button>`).join(``)}</div><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
       ),
         (this.el.querySelector(`.missions`).scrollTop = o),
         E3(this.el.querySelector(`canvas`), this.topo(), n, { known: e.landmarks }));
@@ -7518,7 +7537,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       (k ? mountScope(e, k, w) : delete e.scopes[w], this.g.persist(), this.name === `shop` ? (this.do_shop(), (this.el.querySelector(`.body`).scrollTop = top)) : this.do_board());
     }
     do_travel(k) {
-      k !== this.g.save.region && Tv[k] && this.g.travel(k);
+      k !== this.g.save.region && Tv[k] && (tripPaid(this.g.save, k) ? this.g.travel(k) : this.tripCard(k));
     }
     do_pick(e) {
       ((this.sel = e), this.do_board());
@@ -7889,6 +7908,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     makeWorld() {
       ((this.q = Cv[this.quality]),
         (this.world = new wv(regionOf(this.save), this.q)),
+        document.body.classList.toggle(`safari`, !!this.world.region.safari),
         (this.world.audio = this.audio),
         (this.world.sky.onThunder = (e) => this.audio.thunder(e)),
         (this.player = new o2(this.world, this.input, this.settings)),
@@ -7909,7 +7929,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     }
     async travel(k) {
       let e = document.createElement(`div`);
-      ((e.className = `trip`), (e.innerHTML = `<b>${Tv[k].name}</b><span>${k === `texas` ? `Heading to the lease` : `Driving north`}</span>`), document.body.append(e));
+      ((e.className = `trip`), (e.innerHTML = `<b>${Tv[k].name}</b><span>${Tv[k].trip}</span>`), document.body.append(e));
       await new Promise((e) => setTimeout(e, 80));
       try {
         ((this.save.region = k), this.persist(), await this.rebuild(), this.ui.do_board());
@@ -8292,6 +8312,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
   })();
 /*ADDONS*/
 ((window.HG = l6),
+  (l6.missions = T2),
   l6.boot().catch((e) => {
     (console.error(e), (s6(`bootmsg`).textContent = `The game hit a problem while loading. Reload the page to try again.`));
   }));
