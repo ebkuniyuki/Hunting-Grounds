@@ -1,0 +1,7 @@
+// Close look at the wardrobe figure and each vehicle in the menu
+import { start, shot, report, RICH } from './lib.mjs';
+const p = process.argv[2] === 'p', { b, g } = await start({ save: RICH({ money: 99999, owned: ['lever3030', 'binos6', 'grunt', 'bolt308', 'camo1'] }), w: p ? 390 : 1000, h: p ? 844 : 620, touch: p });
+const E = (f, a) => g.evaluate(f, a), sets = [{ }, { top: 't_scent', bottom: 'b_scent', hat: 'h_boonie', face: 'f_mask', hands: 'g_camo', boots: 's_rubber', vest: 'v_none', eyes: 'e_shoot', pack: 'k_haul', print: 'timber' }, { top: 't_short', bottom: 'b_short', hat: 'h_mesh', boots: 's_trail', vest: 'v_harness', eyes: 'e_sun', dye: { top: 'rust' } }, { top: 't_safari', bottom: 'b_safari', hat: 'h_safari', vest: 'v_ammo', boots: 's_snake' }, { top: 't_warm', bottom: 'b_warm', hat: 'h_beanie', vest: 'v_none', face: 'f_gaiter', print: 'marsh' }];
+let i = 0; for (const s of sets) { await E((s) => { const S = HG.save; S.owned.push(...Object.values(s).filter((v) => typeof v === 'string'), 'p_timber', 'p_marsh'); S.wear = { dye: {}, ...s }; HG.ui.do_wear('top'); HG.showT = 0.1; for (let i = 0; i < 8; i++) HG.frame(.04); }, s); await shot(g, 'fig' + (p ? 'p' : '') + i++); }
+for (const k of ['utv', 'atv', 'utv2', 'truck', 'safari']) { await E((k) => { HG.ui.do_garage(k); HG.showT = 0.4; HG.frame(.04); }, k); await shot(g, 'fig' + (p ? 'p' : '') + k); }
+report(); await b.close();

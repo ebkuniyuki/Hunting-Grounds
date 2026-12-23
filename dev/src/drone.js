@@ -172,13 +172,13 @@ var quarryMarks = (h, c, p) => {
   for (let q of h.quarry) { let a = q.a, d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); q.live ? c(a.pos.x, a.pos.y + a.body.plan.height * a.body.scale * 1.22, a.pos.z, `quarry`, nameOf(a.g), `${yds(d)} yd`) : c(q.x, h.w.terrain.heightAt(q.x, q.z) + 2.4, q.z, `quarry lost`, `${nameOf(a.g)}, somewhere here`, `${yds(d)} yd, seen ${ago(h.w.time - q.t)}`); }
 };
 // Extra things on the map: marked animals and how sure we are, animals not yet identified, the drone
-var mapExtra = (cv, h) => {
+let mapExtra = (cv, h) => {
   let f = cv.getContext(`2d`), d = cv.width, m = h.w.region.size, at = (v) => (v / m + 0.5) * d, p = (d / 900) * X((900 / (cv.clientWidth || 700)) * 0.8, 1, 2.2), text = (s, x, y) => { f.font = `700 ${16 * p}px 'National Park Variable', sans-serif`; let r = x > d * 0.7; f.textAlign = r ? `right` : `left`; f.lineWidth = 4 * p; f.strokeStyle = `#e6ead9`; x += (r ? -13 : 13) * p; f.strokeText(s, x, y + 5 * p); f.fillStyle = `#15455f`; f.fillText(s, x, y + 5 * p); };
   for (let a of h.w.animals) if (a.tagged > 0 && !a.known && !a.dead) { f.fillStyle = `#6b7466`; f.beginPath(); f.arc(at(a.pos.x), at(a.pos.z), 6 * p, 0, 7); f.fill(); f.fillStyle = `#fff`; f.font = `800 ${10 * p}px sans-serif`; f.textAlign = `center`; f.fillText(`?`, at(a.pos.x), at(a.pos.z) + 3.6 * p); }
   for (let q of h.quarry) { let x = at(q.x), y = at(q.z), r = Math.max(9 * p, (q.err / m) * d); f.fillStyle = `#1f6f9a2e`; f.strokeStyle = `#1f6f9a`; f.lineWidth = 2.5 * p; q.live || f.setLineDash([6 * p, 5 * p]); f.beginPath(); f.arc(x, y, r, 0, 7); f.fill(); f.stroke(); f.setLineDash([]); f.fillStyle = `#1f6f9a`; f.beginPath(); f.moveTo(x, y - 7 * p); f.lineTo(x + 7 * p, y); f.lineTo(x, y + 7 * p); f.lineTo(x - 7 * p, y); f.fill(); text(nameOf(q.a.g), x, y); }
   let F = h.fly; if (F) { let x = at(F.pos.x), y = at(F.pos.z); f.strokeStyle = `#fff`; f.fillStyle = `#15455f`; f.lineWidth = 2.5 * p; f.beginPath(); f.arc(x, y, 9 * p, 0, 7); f.fill(); f.stroke(); f.beginPath(); f.moveTo(x, y); f.lineTo(x + Math.sin(F.yaw) * 20 * p, y + Math.cos(F.yaw) * 20 * p); f.stroke(); text(`Drone`, x, y); }
 };
-var mapSide = (h) => {
+let mapSide = (h) => {
   let w = h.waypoint, p = h.p.pos, own = h.save.owned.includes(`drone`), out = ``, d = w && Math.hypot(w[0] - p.x, w[1] - p.z); if (!w) return own ? `<p>${h.fly ? `Tap a spot to send the drone there.` : `Tap a spot, then send the drone or walk to it.`}</p>` : ``;
   out += `<p><b>Waypoint</b><br>${yds(d)} yards ${l3(w[0] - p.x, w[1] - p.z)}</p>`; if (own && !h.p.ride && !h.p.blind) out += `<button class="btn sm" data-do="dsend">${h.fly ? `Send the drone there` : `Launch the drone to it`}</button>`; return out;
 };

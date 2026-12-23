@@ -3154,6 +3154,12 @@ function py(e) {
     (n.cans && typeof n.cans == `object` && !Array.isArray(n.cans)) || (n.cans = {}),
     Array.isArray(n.journal) || (n.journal = []),
     (n.regulars = (Array.isArray(n.regulars) ? n.regulars : []).filter((r) => r && gv[r.species] && Tv[r.region] && typeof r.seed == `number` && r.name)),
+    (n.wear && typeof n.wear == `object` && !Array.isArray(n.wear)) || (n.wear = {}),
+    (n.wear.dye && typeof n.wear.dye == `object`) || (n.wear.dye = {}),
+    (n.garage && typeof n.garage == `object` && !Array.isArray(n.garage)) || (n.garage = { use: `utv`, up: {}, paint: {} }),
+    (n.garage.up && typeof n.garage.up == `object`) || (n.garage.up = {}),
+    (n.garage.paint && typeof n.garage.paint == `object`) || (n.garage.paint = {}),
+    (n.cams = (Array.isArray(n.cams) ? n.cams : []).filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && Array.isArray(c.pics) && Array.isArray(c.seen))),
     (n.v = cy), n);
 }
 var my = (e) => {
@@ -3320,6 +3326,8 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         i = $(e.skin ?? 0xb98662),
         a = $(3943200),
         e0hair = e.hair ?? 4008478,
+          K = e.look,
+          fine = K ? 2 : 1,
         o = $(D ? D.vest : 0xf0641e),
         s = $(D ? D.hat : 0xf0641e),
         c = $(D ? D.pack : 4673594),
@@ -3345,9 +3353,9 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
           { p: [0, 1.5, 0], rx: 0.07, ry: 0.07, b: 1 },
         ],
         {
-          radial: 14,
-          sub: 2,
-          color: (e) => (e.y < 0.93 ? l(r)(e) : e.y > 1 && e.y < 1.42 && Math.abs(e.x) < 0.16 ? l(o, 0)(e) : l(n)(e)),
+          radial: 14 * fine,
+          sub: K ? 5 : 2,
+          color: (e) => K ? (e.y < 0.93 ? K.bottom(e) : K.vest && e.y > 1 && e.y < 1.42 && (K.strap ? Math.abs(Math.abs(e.x) - 0.1) < 0.028 || (e.z > 0 && Math.abs(e.y - 1.2) < 0.07 && Math.abs(e.x) < 0.1) : Math.abs(e.x) < 0.16) ? K.vest(e) : K.top(e)) : (e.y < 0.93 ? l(r)(e) : e.y > 1 && e.y < 1.42 && Math.abs(e.x) < 0.16 ? l(o, 0)(e) : l(n)(e)),
           bones: [0, 1],
           ref: [1, 0, 0],
         },
@@ -3363,8 +3371,8 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
           ],
           {
             radial: 12,
-            sub: 2,
-            color: ({ y: e, z: t }) => (e < 1.615 && t < 0.12 && e > 1.57 ? $(5125412) : e > 1.66 && t < -0.02 ? $(e0hair) : i),
+            sub: K ? 4 : 2,
+            color: ({ x, y: e, z: t }) => (K?.face && e < K.face ? K.faceC({ x, y: e, z: t }) : e < 1.615 && t < 0.12 && e > 1.57 ? $(5125412) : e > 1.66 && t < -0.02 ? $(e0hair) : i),
             bones: [2],
           },
         ),
@@ -3375,16 +3383,18 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
             { p: [0, 1.82, 0], rx: 0.07, ry: 0.078 },
             { p: [0, 1.838, 0], rx: 0.012 },
           ],
-          { radial: 14, sub: 2, color: l(s, 0), bones: [2] },
+          { radial: 14, sub: 2, color: K ? (K.mesh ? (q) => (q.z < -0.01 ? [0.82, 0.8, 0.74] : K.hat(q)) : K.hat) : l(s, 0), bones: [2] },
         ),
-        D && t.tube([{ p: [0, 1.735, 0.01], rx: 0.1 }, { p: [0, 1.728, 0.012], rx: 0.182, ry: 0.196 }, { p: [0, 1.738, 0.012], rx: 0.186, ry: 0.2 }, { p: [0, 1.752, 0.008], rx: 0.1, ry: 0.112 }], { radial: 16, sub: 1, color: () => $(D.brim), bones: [2] }),
-        !D && t.tube(
+        K?.lens && t.tube([{ p: [-0.082, 1.69, 0.075], rx: 0.016, ry: 0.02 }, { p: [-0.04, 1.69, 0.121], rx: 0.02, ry: 0.024 }, { p: [0, 1.695, 0.128], rx: 0.007 }, { p: [0.04, 1.69, 0.121], rx: 0.02, ry: 0.024 }, { p: [0.082, 1.69, 0.075], rx: 0.016, ry: 0.02 }], { radial: 8, sub: 3, color: () => K.lens, bones: [2], ref: [0, 1, 0] }),
+        K?.style === `boonie` && t.tube([{ p: [0, 1.735, 0.01], rx: 0.1 }, { p: [0, 1.715, 0.012], rx: 0.158, ry: 0.168 }, { p: [0, 1.722, 0.012], rx: 0.16, ry: 0.17 }, { p: [0, 1.755, 0.008], rx: 0.1, ry: 0.112 }], { radial: 24, sub: 2, color: K.hat, bones: [2] }),
+        (K ? K.style === `brim` : D) && t.tube([{ p: [0, 1.735, 0.01], rx: 0.1 }, { p: [0, 1.728, 0.012], rx: 0.182, ry: 0.196 }, { p: [0, 1.738, 0.012], rx: 0.186, ry: 0.2 }, { p: [0, 1.752, 0.008], rx: 0.1, ry: 0.112 }], { radial: 16, sub: 1, color: K ? K.hat : () => $(D.brim), bones: [2] }),
+        (K ? K.style === `cap` || K.style === `mesh` : !D) && t.tube(
           [
             { p: [0, 1.722, 0.08], rx: 0.086, ry: 0.01 },
             { p: [0, 1.718, 0.15], rx: 0.078, ry: 0.009 },
             { p: [0, 1.708, 0.2], rx: 0.04, ry: 0.007 },
           ],
-          { radial: 8, sub: 2, color: () => [0.75, 0.3, 0.09], bones: [2] },
+          { radial: 8, sub: 2, color: K ? K.hat : () => [0.75, 0.3, 0.09], bones: [2] },
         ));
       for (let o of [1, -1])
         (t.tube(
@@ -3399,9 +3409,9 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
             { p: [0.21 * o, 0.78, 0.025], rx: 0.028, ry: 0.04, b: 1 },
           ],
           {
-            radial: 8,
-            sub: 2,
-            color: (t) => (t.y < 0.885 ? (e.camo ? $(4145196) : i) : l(n)(t)),
+            radial: K ? 12 : 8,
+            sub: K ? 4 : 2,
+            color: (t) => K ? (t.y < 0.885 ? (K.glove ? K.glove(t) : i) : K.short && t.y < 1.2 ? i : K.top(t)) : (t.y < 0.885 ? (e.camo ? $(4145196) : i) : l(n)(t)),
             bones: o > 0 ? [3, 4] : [5, 6],
           },
         ),
@@ -3415,7 +3425,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
               { p: [0.1 * o, 0.24, 0], rx: 0.05, ry: 0.056, b: 1 },
               { p: [0.1 * o, 0.1, 0], rx: 0.046, ry: 0.055, b: 1 },
             ],
-            { radial: 9, sub: 2, color: (e) => (e.y < 0.26 ? a : l(r)(e)), bones: o > 0 ? [7, 8] : [9, 10] },
+            { radial: K ? 14 : 9, sub: K ? 5 : 2, color: (e) => K ? (e.y < K.bootY ? K.boot(e) : K.shorts && e.y < 0.52 ? i : K.bottom(e)) : (e.y < 0.26 ? a : l(r)(e)), bones: o > 0 ? [7, 8] : [9, 10] },
           ),
           t.tube(
             [
@@ -3424,16 +3434,16 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
               { p: [0.102 * o, 0.045, 0.1], rx: 0.05, ry: 0.044 },
               { p: [0.103 * o, 0.035, 0.18], rx: 0.036, ry: 0.03 },
             ],
-            { radial: 8, sub: 2, color: ({ s: e }) => (e < -0.6 ? [0.1, 0.08, 0.07] : a), bones: [o > 0 ? 8 : 10] },
+            { radial: 8, sub: 2, color: (q) => (q.s < -0.6 ? [0.1, 0.08, 0.07] : K ? K.boot(q) : a), bones: [o > 0 ? 8 : 10] },
           ));
       t.tube(
         [
-          { p: [0, 1.02, -0.2], rx: 0.13, ry: 0.085 },
+          { p: [0, K?.big ? 0.94 : 1.02, -0.2], rx: K?.big ? 0.16 : 0.13, ry: K?.big ? 0.11 : 0.085 },
           { p: [0, 1.1, -0.205], rx: 0.15, ry: 0.1 },
           { p: [0, 1.3, -0.2], rx: 0.145, ry: 0.095 },
-          { p: [0, 1.41, -0.18], rx: 0.11, ry: 0.06 },
+          { p: [0, K?.big ? 1.56 : 1.41, -0.18], rx: K?.big ? 0.14 : 0.11, ry: K?.big ? 0.09 : 0.06 },
         ],
-        { radial: 10, sub: 2, color: l(c, 0), bones: [1] },
+        { radial: 10, sub: 2, color: K ? K.pack : l(c, 0), bones: [1] },
       );
       let u = (this.b = n2.map(() => new Ts()));
       u.forEach((e, t) => {
@@ -3575,11 +3585,6 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         (this.hasRange = e.owned.includes(`range1`)),
         (this.calls = Object.keys(iy).filter((t) => iy[t].slot === `call` && e.owned.includes(t))),
         (this.scopeZoom = this.weapon.zoom[0]),
-        this.camo !== !!r &&
-          (this.w.scene.remove(this.body.group),
-          (this.camo = !!r),
-          (this.body = new r2({ camo: !!r, dress: this.w.region.dress })),
-          this.w.scene.add(this.body.group)),
         this.body.setWeapon(t, this.weapon.scId, this.weapon.canId));
     }
     spawn(e, t, n) {
@@ -3664,11 +3669,11 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
       (this.using > 0 || this.blind) && (d = 0);
       let f = n.sprint && !this.aiming && d > 0.5 && this.winded < 1;
       (f && this.stance !== `stand` && !this.blind && (this.stance = `stand`),
-        (this.winded = X(this.winded + (f ? e / 14 : -e / 9))));
+        (this.winded = X(this.winded + (f ? (e / 14) * (this.mod.air || 1) : -e / 9))));
       let ox = this.pos.x,
         oz = this.pos.z,
         p = this.w.wetAt(this.pos.x, this.pos.z, this.pos.y),
-        m = d * (f ? 5.6 : a.v * (this.aiming ? 0.5 : 1)) * (1 - X(p * 0.55, 0, 0.6));
+        m = d * (f ? 5.6 : a.v * (this.aiming ? 0.5 : 1)) * (1 - X(p * 0.55 * (this.mod.wet || 1), 0, 0.6));
       if (((this.speed = o0(this.speed, m, 9, e)), (this.sprinting = f), d > 0.05)) {
         let t = Math.sin(r.yaw),
           n = Math.cos(r.yaw),
@@ -3724,10 +3729,10 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
       this.zoom = o0(this.zoom, l, 12, e);
       let rest = i && this.in.held(`breath`),
         u = rest && this.breath > 0.02;
-      ((this.breath = X(this.breath + (rest ? (u ? -e / 7 : 0) : e / 4))),
+      ((this.breath = X(this.breath + (rest ? (u ? (-e / 7) * (this.mod.lung || 1) : 0) : e / 4))),
         (this.steady = o0(this.steady ?? 1, u ? 0.08 : rest ? 0.4 : 1, 7, e)),
         (this.kick = o0(this.kick, 0, 5, e)));
-      let d = 0.0042 * (this.mode === `aim` ? this.weapon.sc?.sway || 1 : 1) * i2[this.stance].sway * (1 + this.winded * 2.6) * this.steady * (this.speed > 0.2 ? 2.2 : 1) * !!i,
+      let d = 0.0042 * (this.mode === `aim` ? this.weapon.sc?.sway || 1 : 1) * i2[this.stance].sway * this.hold() * (1 + this.winded * 2.6) * this.steady * (this.speed > 0.2 ? 2.2 : 1) * !!i,
         f = this.t,
         p = d * (Math.sin(f * 0.9) + 0.6 * Math.sin(f * 1.7 + 1)),
         m = d * (Math.sin(f * 1.3 + 2) * 0.8 + 0.5 * Math.sin(f * 2.3)) + this.kick,
@@ -5865,7 +5870,7 @@ function m4(e, t, n) {
   );
 }
 function h4(e, t, n, r) {
-  let i = m4(t, n, e.owned),
+  let i = truckPay(e, m4(t, n, e.owned)),
     a = {
       id: Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36),
       g: u4(t),
@@ -6165,7 +6170,7 @@ var s3 = 24 / 3600,
       }
       for (let e of a.animals) ((e.susp = 0), e.state === `flee` && e.go(`travel`));
       this.p.equip(this.save, this.m.lend || n, this.m.lendScope);
-      this.car = new SideBySide(a, o.utv);
+      this.car = new SideBySide(a, o.utv.truck ? o.utv : { ...o.utv, veh: garageOf(this.save) });
       let c = o.spawn;
       (this.p.spawn(c.x, c.z, Math.PI), this.m.calls && (this.p.calls = [...new Set([...this.p.calls, ...this.m.calls])]), (this.reserve = this.p.weapon.mag * (this.p.weapon.pellets ? 8 : 5)), this.placeSheds(o));
       this.guide = o.safari ? new SafariGuide(this) : null;
@@ -7538,7 +7543,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         }));
     }
     show(e, t) {
-      (e !== `journal` && e !== `animal` && this.g.show && this.g.showcase(null), (this.name = e), (this.el.innerHTML = t));
+      (e !== `journal` && e !== `animal` && e !== `fit` && this.g.show && this.g.showcase(null), (this.name = e), (this.el.innerHTML = t));
     }
     close() {
       ((this.name = null), (this.el.innerHTML = ``));
@@ -7631,10 +7636,12 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           weapon: [`Weapons`, [`weapon`]],
           scope: [`Scopes`, [`scope`]],
           muzzle: [`Silencers`, [`muzzle`]],
-          drone: [`Drone`, [`drone`]],
+          drone: [`Drones`, [`drone`]],
+          field: [`Field gear`, [`field`]],
+          garage: [`Vehicles`, []],
           optic: [`Optics`, [`binos`, `range`]],
           call: [`Calls`, [`call`]],
-          wear: [`Clothing and packs`, [`clothes`, `boots`, `pack`]],
+          wear: [`Clothing`, []],
         },
         i = r[this.tab][1],
         a = (e, t) => `<span>${e}</span><i><b style="width:${Math.min(100, Math.max(4, t * 100))}%"></b></i>`,
