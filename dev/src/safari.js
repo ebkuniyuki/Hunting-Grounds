@@ -304,12 +304,12 @@ var SafariGuide = class {
     if (isRun(a)) { this.lost = this.w.time; this.track = null; return this.to(`settle`); }
     let d = gap(p.pos, s), da = gap(a.pos, s), vis = this.sees(a, s.x, s.z); this.seeT = this.sees(a) < 0.7 ? 1 : 0; this.blindT = vis >= 0.8 ? (this.blindT || 0) + 0.3 : 0;
     this.mark = p.stance === `sticks` || p.aiming ? null : { x: s.x, z: s.z, y: 1.75, text: `Sticks` };
-    if (da > Math.max(130, this.ring()[2] * 1.7) || this.blindT > 9 || d > 22) { this.track = null; this.blindT = 0; this.say(`Themba`, d > 22 ? `Wait. Follow me.` : `They are moving. Come, a better place.`, 10); this.to(`stalk`); this.spot = null; this.spotT = 0; return; }
+    if (da > Math.max(130, this.ring()[2] * 1.7) || this.blindT > 9 || this.hidT > 25 || d > 22) { this.track = null; this.blindT = this.hidT = 0; this.say(`Themba`, d > 22 ? `Wait. Follow me.` : `They are moving. Come, a better place.`, 10); this.to(`stalk`); this.spot = null; this.spotT = 0; return; }
     this.stepT < 90 && this.herd.until < this.w.time + 15 && this.settleHerd(40);
     if (d < 4 || p.aiming) { a.tagged = Math.max(a.tagged, 6); a.known = !0; this.coach(a); } else this.say(`Riaan`, `Up to the sticks. Slowly.`, 14);
   }
   coach(a) {
-    let [k, text, go] = this.judge(a); this.good = !!go;
+    let [k, text, go] = this.judge(a); this.good = !!go; this.hidT = k === `hid` ? (this.hidT || 0) + 0.3 : 0;
     // No shot at this one for a while: take another that will do
     this.badT = go ? 0 : (this.badT || 0) + 0.3;
     if (this.badT > 16 && k !== `look` && !a.g.legend) { let o = this.herd.members.find((b) => b !== a && this.wants(b) && !isRun(b) && (b.g.sex === a.g.sex || a.g.sex === `f`) && this.judge(b)[2]); if (o) { this.badT = 0; this.pick = o; this.coachK = this.coachN = ``; let s = s0(angTo(this.p.pos, a.pos), angTo(this.p.pos, o.pos)); return this.say(`Riaan`, `Leave that one. Take the one to the ${s > 0 ? `left` : `right`} of it, it is standing well.`, 0, !0); } } if (k !== this.coachN) { this.coachN = k; this.coachT = this.t; }

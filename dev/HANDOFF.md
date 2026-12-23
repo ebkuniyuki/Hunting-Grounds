@@ -1,6 +1,6 @@
-# Handoff: Africa and graphics build (work in progress)
+# Handoff: Hunting Grounds
 
-Branch `africa-wip`. `main` is the live game and is untouched by this work. Stage 1 is now built. Do not merge until the player says so.
+`main` is the live game. Africa stage 1 went live there on 2026-12-22. The Southern Wetlands are on branch `wetlands-wip`, built and tested but not live. Do not merge new work until the player says so.
 
 ## What the player chose
 - Work in stages, each finished and playable. Never trade smoothness for looks. Keep every existing map, mission, vehicle, save and the ranch.
@@ -21,6 +21,14 @@ Branch `africa-wip`. `main` is the live game and is untouched by this work. Stag
 - `src/safari.js`: trip card and one-time payment (`save.africa.paid`), shooting sticks stance, `Companion` (a walking person) and `SafariGuide` (Themba and Riaan). Guide steps: start, find, read, follow, stalk, shoot, settle, blood, rest.
 - `src/safari_field.js`: .375, .416 and .470 double, 1-6x scope, big-bore silencer, `heavyHit` (uses `minPower`), charges, camera and `photo` goals, protected animals, African sounds, young animals, the 12 missions (`sf_*`, opened in turn with `after`), the open truck and the field guide.
 - Every safari herd has a male, and a mission always has an animal that can finish it (`fitting`, and the `restock` wrapper).
+
+## Southern Wetlands (branch `wetlands-wip`)
+- `src/wetlands_land.js`: bodies and coats (alligator, mallard, wood duck, goose), cypress, reeds, palmetto, lilies, duck blind, dock, shack, `MARSH` (land shape, plants, water lists) and `Tv.wetlands`. `flood` on a region means one shared water surface at that height.
+- `src/wetlands.js`: species, scoring, leg bands, flight and swimming (`wetPlan`, `escape`, `flockIn`, `wetStep`), Marsh autoloader, duck, goose and hatchling calls, sounds, 9 missions (`la_*`), shells topped up at camp and in duck blinds.
+- A mission's `calls` list lends calls. Safari's "always winnable" herd check now covers flooded maps too.
+- Tests: `wet.mjs looks|places|acts|screens`, `wetbot.mjs la_ducks 2` (bot, teleports between spots), `wade.mjs` (walks to birds in deep water), `pattern.mjs` (how often a shot takes a bird), `cost.mjs` (frame cost per map), `leak.mjs`.
+- Frame cost in the same run: Texas about 10.5 ms, wetlands about 12.3 ms. Trees cost the most.
+- The bot finished all 9 missions; Mixed strap only 1 time in 4, because it never leaves the open-water blinds to look for wood ducks.
 
 ## Checked (simulated phone, Chrome on a PC)
 - A bot plays guided hunts and all 12 missions: `node test/guide.mjs sf_kudu 3 x`. A run has a time limit, so now and then one ends without a shot.

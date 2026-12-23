@@ -101,10 +101,12 @@ var d0 = class {
           new Cl(e.map((e) => new U(e[0], 0, e[1]))).getPoints(e.length * 6).map((e) => [e.x, e.z]),
         )),
         (this.ponds = e.ponds.map((e) => ({ ...e }))));
-      for (let e of this.ponds) e.level = this.hillBase(e.x, e.z) - 0.4;
+      this.flood = e.flood ?? null;
+      for (let e of this.ponds) e.level = this.flood ?? this.hillBase(e.x, e.z) - 0.4;
       ((this.n = Math.round(this.size / c0) + 1), (this.h = new Float32Array(this.n * this.n)));
       for (let e = 0; e < this.n; e++)
         for (let t = 0; t < this.n; t++) this.h[e * this.n + t] = this.compute(t * c0 - this.half, e * c0 - this.half);
+      this.flood !== null && MARSH.water(this);
       plan || ((this.group = new ci()), this.buildTextures(), this.buildMesh(), this.buildWater());
     }
     creekZ(e) {
@@ -119,6 +121,7 @@ var d0 = class {
       return Math.abs(n) / Math.sqrt(1 + r * r);
     }
     hillBase(e, t) {
+      if (this.flood !== null) return MARSH.base(this, e, t);
       let n = this.seed,
         r = this.creekDist(e, t),
         i =
@@ -130,6 +133,7 @@ var d0 = class {
     }
     compute(e, t) {
       let n = this.hillBase(e, t);
+      if (this.flood !== null) return MARSH.finish(this, e, t, n);
       for (let r of this.ponds) {
         let i = Math.hypot(e - r.x, t - r.z) * (1 + (i0(e * 0.09, t * 0.09, 3) - 0.5) * 0.25);
         i < r.r * 2.6 &&
@@ -175,16 +179,19 @@ var d0 = class {
     }
     waterDepth(e, t) {
       let n = this.heightAt(e, t);
+      if (this.flood !== null) return Math.max(0, this.flood - n);
       for (let r of this.ponds) if (Math.hypot(e - r.x, t - r.z) < r.r * 1.25) return Math.max(0, r.level - n);
       return !this.region.creek.dry && this.creekDist(e, t) < 12 ? Math.max(0, l0 - n) : 0;
     }
     woods(e, t) {
+      if (this.flood !== null) return MARSH.woods(this, e, t);
       let n = a0(e * 0.013 + 7, t * 0.013 + 3, this.seed + 21, 3),
         r = 1 - Q(10, 46, this.creekDist(e, t));
       let R = this.region;
       return X(Q(0.5, 0.64, n + (R.woodBias || 0)) + r * 0.75 * Q(0.35, 0.6, a0(e * 0.03, t * 0.03, 88, 2))) * (R.clears ? this.keep(e, t) : 1);
     }
     brush(e, t) {
+      if (this.flood !== null) return MARSH.brush(this, e, t);
       let R = this.region;
       return Q(0.44, 0.66, a0(e * 0.02 + 90, t * 0.02 + 60, this.seed + 33, 3) + (R.brushBias || 0)) * (R.clears ? this.keep(e, t) : 1);
     }
@@ -237,7 +244,10 @@ var d0 = class {
             let k = 1 - Q(4.5, 9, this.creekDist(o, s) + (f - 0.5) * 5);
             ((p = i(p, e.sand, k * 0.95)), (m *= 1 - k * 0.97), (y = 0));
           }
-          for (let e of this.ponds) y = Math.max(y, 1 - Q(e.r * 0.95, e.r * 1.45, Math.hypot(o - e.x, s - e.z)));
+          if (this.flood !== null) {
+            let dp = this.flood - this.heightAt(o, s), un = Q(-0.12, 0.12, dp);
+            ((y = 0), (p = i(p, e.mud, un * 0.8)), (m = Z(m, (0.35 + 0.6 * Q(0.4, 0.6, d)) * (1 - Q(0.3, 0.6, dp)) * (1 - l * 0.6), un) * Q(1.5, 4, _)));
+          } else for (let e of this.ponds) y = Math.max(y, 1 - Q(e.r * 0.95, e.r * 1.45, Math.hypot(o - e.x, s - e.z)));
           ((p = i(p, e.mud, y * 0.72)), y > 0.8 ? (m *= 0.25) : y > 0.1 && (m = Math.min(1, m + 0.25)));
           for (let e of this.region.plots || []) {
             let t = Q(e.r + 0.8, e.r - 1.2, Math.hypot(o - e.x, s - e.z));
@@ -249,7 +259,7 @@ var d0 = class {
           }
           for (let t of this.region.landmarks) {
             let n = Math.hypot(o - t.x, s - t.z),
-              r = t.type === `camp` ? 13 : t.type === `feeder` ? 8 : 4.5,
+              r = t.bare ?? (t.type === `camp` ? 13 : t.type === `feeder` ? 8 : 4.5),
               a = 1 - Q(r * 0.5, r, n);
             ((p = i(p, e.dirt, a * 0.85)), (m *= 1 - a * 0.95));
           }
@@ -441,6 +451,11 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
         float ff=smoothstep(fogNear,fogFar,vFogDepth); ff=1.-(1.-ff)*exp(-vFogDepth*.0007); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,ff);
       }`,
       });
+      if (this.flood !== null) {
+        let n = new fs(new cu(this.size, this.size).rotateX(-Math.PI / 2), e);
+        ((n.position.y = this.flood), this.group.add(n));
+        return;
+      }
       for (let t of this.ponds) {
         let n = new fs(new ul(t.r * 1.3, 40).rotateX(-Math.PI / 2), e);
         (n.position.set(t.x, t.level, t.z), this.group.add(n));
@@ -602,6 +617,7 @@ function _0(e) {
       juniper: [420, 12, 3, [`#2c3f27`, `#3a5030`, `#476038`, `#22321f`]],
       bush: [300, 10, 4, [`#6c7445`, `#858a58`, `#555d34`, `#9c9a68`]],
     }[e] || LEAVES[e];
+  WET.art[e]?.(n, r, 256, i[3]);
   for (let e = 0; e < i[0]; e++) {
     let e = r.range(0, 6.28),
       t = r.next() ** 0.62 * 256 * 0.43,
@@ -968,7 +984,7 @@ var C0 = {
     }
     add(e, t, n, r, i) {
       let a = C0[e],
-        o = this.t.heightAt(t, n) - 0.04,
+        o = (a.float ? this.t.flood : this.t.heightAt(t, n)) - 0.04,
         s = {
           kind: e,
           v: i.int(0, a.variants - 1),
@@ -992,6 +1008,7 @@ var C0 = {
       (l || this.grid.set(c, (l = [])), l.push(s));
     }
     place() {
+      if (this.t.flood !== null) return MARSH.plant(this);
       let e = this.t,
         t = new n0(e.seed + 1),
         n = e.half + 26,
@@ -2187,6 +2204,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         this.scene.add(this.headlamp),
         (this.bridges = []),
         (this.fences = []),
+        e.flood !== void 0 && MARSH.dress(this),
         e.ranch && this.dressRanch());
     }
     voice(e, t, n = 1) {
@@ -2215,7 +2233,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         this.fx.update(e, this),
         l.uSun.value.copy(o.sunDir),
         l.uSunCol.value.copy(o.u.uSunCol.value).multiplyScalar(o.daylight * (1.2 - Math.min(1, o.w.cloud))),
-        l.uDeep.value.setRGB(0.035, 0.055, 0.035).multiplyScalar(0.15 + o.daylight),
+        l.uDeep.value.setRGB(...(this.region.water || [0.035, 0.055, 0.035])).multiplyScalar(0.15 + o.daylight),
         (l.uRain.value = o.w.rain),
         (this.terrain.uWet.value = o.w.rain));
       let u = this.veg.uG,
@@ -3569,7 +3587,8 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         (this.body.group.visible = !0));
     }
     get eyeY() {
-      return this.pos.y + i2[this.stance].eye;
+      let e = this.pos.y + i2[this.stance].eye, t = this.w.terrain, d = this.blind ? 0 : t.waterDepth(this.pos.x, this.pos.z);
+      return d > 0 ? Math.max(e, t.heightAt(this.pos.x, this.pos.z) + d + 0.3) : e;
     }
     get aiming() {
       return this.mode !== `walk`;
@@ -3694,7 +3713,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
       ((r.yaw += s0(r.yaw, n.yaw) * (1 - Math.exp(-(i ? 40 : 18) * e))),
         (r.pitch = o0(r.pitch, n.pitch, 14, e)),
         (r.dist = o0(r.dist, this.blind ? Math.max(n.dist, 6) : n.dist, 9, e)));
-      let s = (this.eyeH = o0(this.eyeH ?? 1.6, i2[this.stance].eye, 8, e)),
+      let s = (this.eyeH = o0(this.eyeH ?? 1.6, this.eyeY - this.pos.y, 8, e)),
         c = innerHeight > innerWidth ? 64 : 48,
         l = this.mode === `aim` ? this.scopeZoom : this.mode === `binos` ? this.binoZoom : 1;
       this.zoom = o0(this.zoom, l, 12, e);
@@ -3717,7 +3736,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         S = this.pos.x - v * _ * r.dist - y * x,
         C = this.pos.z - y * _ * r.dist + v * x,
         w = this.pos.y + b + g * r.dist;
-      w = Math.max(w, a.heightAt(S, C) + 0.35);
+      w = Math.max(w, a.heightAt(S, C) + a.waterDepth(S, C) + 0.35);
       let T = this.pos.x + v * 0.12,
         E = this.pos.z + y * 0.12,
         D = this.pos.y + h;
@@ -4542,8 +4561,8 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
               for (let e of [-0.5, 0, 0.5, 3.14])
                 i.tube(
                   [
-                    { p: [s, 0.012, f[1]], rx: 0.01 },
-                    { p: [s + Math.sin(e) * 0.08, 0.006, f[1] + Math.cos(e) * (e > 3 ? 0.04 : 0.08)], rx: 0.005 },
+                    { p: [s, 0.012, f[1]], rx: 0.01 * (t.toe || 1) },
+                    { p: [s + Math.sin(e) * 0.08 * (t.toe || 1), 0.006, f[1] + Math.cos(e) * (e > 3 ? 0.04 : 0.08) * (t.toe || 1)], rx: 0.005 },
                   ],
                   { radial: 4, sub: 1, color: () => r.leg, bones: [c + 2] },
                 );
@@ -4565,7 +4584,13 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         (i.ball([n * e, a, s], c, [0.06, 0.045, 0.035], 3),
           i.ball([(n + c * 0.55) * e, a + c * 0.4, s + c * 0.3], c * 0.32, [0.95, 0.95, 0.9], 3));
       }
-      if (t.bird) {
+      if (t.wing)
+        for (let e of [1, -1])
+          i.tube(
+            t.wing.map(([t, n, r, i, a]) => ({ p: [t * e, n, r], rx: i, ry: a })),
+            { radial: 8, sub: 3, color: o(`wing`), bones: [e > 0 ? 5 : 6] },
+          );
+      if (t.bird && !t.wing) {
         for (let e of [1, -1])
           i.tube(
             [
@@ -4616,7 +4641,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       } else
         t.tail &&
           i.tube(
-            t.tail.map((e, n) => ({ p: e, rx: t.tailW[n], ry: t.tailW[n] * (t.bushy ? 1 : 0.45), b: 0 })),
+            t.tail.map((e, n) => ({ p: e, rx: t.tailW[n], ry: t.tailH ? t.tailH[n] : t.tailW[n] * (t.bushy ? 1 : 0.45), b: 0 })),
             { radial: 7, sub: 3, color: o(`tail`), bones: [4] },
           );
       if (t.mane)
@@ -4632,7 +4657,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             { radial: 4, sub: 1, color: () => r.top.map((e) => e * 0.6), bones: [t > 0.7 ? 2 : +(t > 0.35)] },
           );
         }
-      if ((n.rack && g2(i, n.rack, [0, 1.325, 0.845], 3, t.big), n.horn > 1 && (t.horns || hornTubes)(i, n, t.big || 1), t.extras?.(i, n, t, r), n.tusk > 0.5))
+      if ((n.rack && g2(i, n.rack, [0, 1.325, 0.845], 3, t.big), n.horn > 1 && (t.horns || hornTubes)(i, n, t.big || 1), t.extras?.(i, n, t, r), t.extra?.(i, n, r), n.band && legBand(i, t), n.tusk > 0.5))
         for (let e of [1, -1]) {
           let t = n.tusk * m2 * 1.3;
           i.tube(
@@ -4653,7 +4678,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         [5, 1],
         [6, -1],
       ])
-        u(e, t.bird ? [0.13 * n, 0.62, 0.14] : [t.ear.base[0] * n, t.ear.base[1], t.ear.base[2]]);
+        { let r = t.bird ? t.shoulder || [0.13, 0.62, 0.14] : t.ear ? t.ear.base : [0.06, t.joints[3][1], t.joints[3][2]]; u(e, [r[0] * n, r[1], r[2]]); }
       for (let [e, n] of Object.entries(_2)) {
         let r = (e[0] === `f` && t.front) || t.back,
           i = e[1] === `l` ? 1 : -1;
@@ -4674,7 +4699,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         (p.receiveShadow = !0),
         (p.frustumCulled = !0),
         p.geometry.computeBoundingSphere(),
-        (p.boundingSphere = new oo(new U(0, t.height * 0.6, 0.1), t.height * 1.6)),
+        (p.boundingSphere = new oo(new U(0, t.height * 0.6, 0.1), Math.max(t.height * 1.6, (t.reach || 0) * 1.4))),
         (this.group = new ci()),
         this.group.add(p),
         (this.scale = n.size * (t.big || 1)),
@@ -4708,7 +4733,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       let c = r.dead * r.dead * (3 - 2 * r.dead),
         l = 1 - c,
         u = t.speed / this.scale;
-      s(`gal`, +(u > (a.gait === `hop` ? 0.05 : a.trot * 0.9 + a.run * 0.25) && !n.bird), 6);
+      s(`gal`, +(a.gait !== `crawl` && u > (a.gait === `hop` ? 0.05 : a.trot * 0.9 + a.run * 0.25) && !n.bird), 6);
       let d = this.baseY,
         f = n.bird ? d * 1.5 : Z(d * Z(1.25, 2.1, X(u / a.trot)), d * (a.gait === `bound` ? 5.2 : 3.9), r.gal);
       ((this.phase = (this.phase + (u * e) / f) % 1), s(`amp`, X(u / (a.walk * 0.8)), 7));
@@ -4725,8 +4750,8 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       ((b += h * (1 - m) * _(p * g * 2) * d * 0.016 + v * (a.gait === `bound` ? 0.3 : 0.16) * d * Math.max(0, _(p * g + 0.6))),
         (x += v * _(p * g) * (a.gait === `bound` ? 0.2 : 0.16)),
         (b -= n.tailUp ? r.graze * 0.11 * (1 - h) * l : 0),
-        (b = Z(b, n.body[2][2] * 0.92, c)),
-        (S = c * 1.5 * this.side),
+        (b = Z(b, n.deadY ?? n.body[2][2] * 0.92, c)),
+        (S = c * (n.roll ?? 1.5) * this.side),
         (x *= l),
         (i[0].position.y = b),
         i[0].rotation.set((x + (r.drink * 0.07 + (n.tailUp ? r.graze * 0.2 * (1 - h) : 0)) * l) * (1 - r.fly), 0, S - r.turn * 0.13 * h * (0.4 + m)),
@@ -4779,8 +4804,18 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           _(o * 0.6) * 0.03 * l,
         ),
         (i[2].rotation.x += c * 0.35),
-        n.bird)
+        n.flyNeck && ((i[2].rotation.x += r.fly * n.flyNeck[0]), (i[3].rotation.x += r.fly * n.flyNeck[1])),
+        n.wing)
       ) {
+        i[4].rotation.set(-r.fly * 0.15, _(o * 13) * 0.25 * +(_(o * 0.7 + this.side) > 0.85) * l, 0);
+        let e = _(o * n.flap) * 0.8 * (t.glide ? 0.25 : 1);
+        for (let [t, n] of [
+          [5, 1],
+          [6, -1],
+        ])
+          i[t].rotation.set(0, -n * 1.45 * r.fly, n * r.fly * e);
+        for (let e of [5, 6]) i[e].scale.setScalar(1 + r.fly * (n.span - 1));
+      } else if (n.bird) {
         ((i[4].rotation.x = Z(-1.42, -0.12, r.strut) + r.fly * 0.1), (i[4].scale.x = Z(0.22, 1, Math.max(r.strut, r.fly * 0.7))));
         let e = _(o * 26) * 0.75;
         for (let [t, n] of [
@@ -4792,7 +4827,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       } else {
         (i[4].rotation.set(
           (n.tailUp ? -2.75 : a.gait === `bound` ? -2.3 : -0.9) * r.flag * l - (1 - l) * 0.3,
-          0,
+          n.tailH ? _(o * 2.4 + this.phase * 9) * (0.08 + h * 0.3) * l : 0,
           _(o * 9) * 0.35 * r.flag + (_(o * 11) > 0.9 ? 0.2 : 0) * (1 - r.flag),
         ),
           a.track === `paw` && (i[4].rotation.x += -0.35 * m));
@@ -4836,6 +4871,8 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         (this.speed = 0),
         (this.want = 0),
         (this.alt = 0),
+        (this.sub = 0),
+        (this.draft = (this.body.plan.draft || 0) * this.body.scale),
         e.scene.add(this.body.group));
       let a = Q(1, 7, t.age);
       ((this.wary = X(0.82 + a * 0.42 + this.r.normal(0, 0.12) + (t.legend ? 0.25 : 0), 0.6, 1.6)),
@@ -4930,10 +4967,10 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         c = this.pos.z + Math.cos(i) * a;
       for (let e = 0; e < 6 && (Math.abs(s) > o || Math.abs(c) > o); e++)
         ((i += (e % 2 ? 1 : -1) * (e + 1) * 0.5), (s = this.pos.x + Math.sin(i) * a), (c = this.pos.z + Math.cos(i) * a));
-      if (((this.target = [X(s, -o, o), X(c, -o, o)]), this.go(`flee`, this.r.range(9, 15)), (this.susp = 1.2), r !== `flee`)) {
+      if (((this.target = [X(s, -o, o), X(c, -o, o)]), this.go(`flee`, this.r.range(9, 15)), (this.susp = 1.2), this.S.swim && this.escape(e, t), r !== `flee`)) {
         (n !== `shot` && n !== `herd` && this.w.onSpook?.(this, n),
-          (this.S.noise === `snort` || this.S.noise === `growl` || this.S.noise === `bark`) && this.w.voice(this, this.S.noise),
-          this.S.bird && this.r.chance(0.65) && (this.flyT = this.r.range(3.5, 6)));
+          (this.S.noise === `snort` || this.S.noise === `growl` || this.S.noise === `bark` || this.S.swim) && this.w.voice(this, this.S.noise),
+          this.S.bird && !this.S.waterfowl && this.r.chance(0.65) && (this.flyT = this.r.range(3.5, 6)));
         for (let n of this.herd.members)
           if (n !== this && !n.dead && n.state !== `flee`) {
             let r = n.pos.distanceTo(this.pos);
@@ -4945,6 +4982,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
     call(e, t, n, r) {
       let i = this.S.calls[e];
       if (this.dead || this.state === `flee` || this.state === `wounded`) return !1;
+      if (this.state === `investigate` && this.calledAt === this.w.time) return !0;
       let a = Math.hypot(t - this.pos.x, n - this.pos.z),
         o = r * this.w.sky.w.hear;
       if (a > o) return !1;
@@ -4955,14 +4993,15 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       let c =
         i *
         (0.45 + this.curious * 0.7) *
-        ((f2[this.S.plan].rut && e !== `cowcall`) || this.S.bird ? (s ? 1 : 0.35) : 1) *
+        ((f2[this.S.plan].rut && e !== `cowcall`) || (this.S.bird && !this.S.waterfowl) ? (s ? 1 : 0.35) : 1) *
+        (this.S.waterfowl && this.w.player.blind?.decoys ? 1.4 : 1) *
         Z(1.1, 0.55, X(this.wary - 0.6)) *
         (1 - (a / o) * 0.35);
       if (!this.r.chance(c))
         return ((this.look = s0(this.yaw, Math.atan2(t - this.pos.x, n - this.pos.z))), this.go(`alert`, 3), !1);
       let l = t,
         u = n,
-        d = { coyote: 16, bobcat: 14, whitetail: 22, hog: 18, turkey: 15 }[this.g.species] || 20,
+        d = { coyote: 16, bobcat: 14, whitetail: 22, hog: 18, turkey: 15 }[this.g.species] || this.S.stop || 20,
         f = Math.atan2(this.pos.x - t, this.pos.z - n) + this.r.range(-0.5, 0.5);
       return (
         (l += Math.sin(f) * d),
@@ -4971,6 +5010,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         (this.target = [l, u]),
         (this.caller = [t, n]),
         this.go(`investigate`, 70),
+        this.S.swim && this.flockIn(t, n),
         !0
       );
     }
@@ -5014,7 +5054,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           (this.alt = Math.max(0, this.alt - e * 9)),
           (this.pos.y = r.heightAt(this.pos.x, this.pos.z) + this.alt + swim(this, r)),
           Object.assign(a, { speed: 0, graze: 0, alert: 0, bed: 0, strut: 0, fly: 0, flag: 0, dead: !0 }),
-          this.place(e, t));
+          (this.sub = 0), (this.hidden = !1), this.place(e, t));
         return;
       }
       if (this.delayFlee && (this.delayFlee[2] -= e) <= 0) {
@@ -5087,6 +5127,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
                 ? (l = 0.5)
                 : e > 0.7 && t.type === `feed` && ((f = t.x + this.slot[0]), (p = t.z + this.slot[1]), (o = i.walk * 0.45)),
               i.bird &&
+                !i.waterfowl &&
                 this.g.sex === `m` &&
                 this.g.age > 1.5 &&
                 n.sky.hour < 11 &&
@@ -5112,7 +5153,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             ? ((o = i.plan === `cat` ? i.walk * 0.8 : t > 60 ? i.trot : i.walk * 1.4),
               i.plan === `cat` && Math.sin(n.time * 0.35 + this.id) > 0.3 && (o = 0),
               (l = 0.6),
-              i.bird && t < 45 && ((o = i.walk * 0.7), (u = +(Math.sin(n.time * 0.5) > -0.2))))
+              i.bird && !i.waterfowl && t < 45 && ((o = i.walk * 0.7), (u = +(Math.sin(n.time * 0.5) > -0.2))))
             : ((l = 1),
               (f = null),
               (this.look = s0(this.yaw, Math.atan2(this.caller[0] - this.pos.x, this.caller[1] - this.pos.z))),
@@ -5132,8 +5173,8 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           let t = Math.hypot(f - this.pos.x, p - this.pos.z);
           ((o = this.timer > 4 ? i.run : i.trot),
             (o *= Z(0.94, 1.06, this.g.build - 0.5)),
-            this.flyT > 0 && ((this.flyT -= e), (o = 13)),
-            (t < 5 || this.timer < 0) && ((this.susp = 0.5), (m.goal = null), this.go(`alert`, this.r.range(5, 12))));
+            this.flyT > 0 && !i.waterfowl && ((this.flyT -= e), (o = 13)),
+            ((t < 5 && !(i.waterfowl && this.alt > 0.5)) || this.timer < 0) && ((this.susp = 0.5), (m.goal = null), this.go(`alert`, this.r.range(5, 12))));
           break;
         }
         case `wounded`: {
@@ -5173,6 +5214,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             ));
         }
       }
+      i.swim && (o = this.wetStep(e, f, p, o));
       if (f !== null && o > 0) {
         let t = Math.atan2(f - this.pos.x, p - this.pos.z),
           i = Math.sin(t),
@@ -5195,7 +5237,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           this.state !== `flee` &&
             this.state !== `wounded` &&
             m.goal?.type !== `drink` &&
-            r.waterDepth(c, l) > 0.5 &&
+            r.waterDepth(c, l) > (i.wade || 0.5) &&
             ((i -= r.waterDepth(c, l) * Math.sin(this.yaw - 0.9)), (a -= r.waterDepth(c, l) * Math.cos(this.yaw - 0.9)))),
           (t = Math.atan2(i, a)));
         let u = Z(2.2, 3.6, X(this.speed / 8)),
@@ -5206,7 +5248,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       }
       this.speed = o0(this.speed, o, o > this.speed ? 2.6 : 3.4, e);
       let h = r.waterDepth(this.pos.x, this.pos.z),
-        g = this.alt > 0.5 ? 1 : 1 - X(h * 0.5, 0, 0.5),
+        g = this.alt > 0.5 || (i.swim && h > this.draft) ? 1 : 1 - X(h * 0.5, 0, 0.5),
         _ = r.bound;
       let wasX = this.pos.x,
         wasZ = this.pos.z;
@@ -5216,7 +5258,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         n.fences.length && this.alt < 0.5 && n.holdAnimal(this, wasX, wasZ));
       let v = +(this.flyT > 0);
       if (
-        ((this.alt = v ? Math.min(7.5, this.alt + e * 4.2) : Math.max(0, this.alt - e * 3.6)),
+        ((this.alt = v ? Math.min(this.ceil || 7.5, this.alt + e * (i.waterfowl ? 5 : 4.2)) : Math.max(0, this.alt - e * (i.waterfowl ? 2.6 : 3.6))),
         (this.pos.y =
           r.heightAt(this.pos.x, this.pos.z) +
           swim(this, r) +
@@ -5253,9 +5295,10 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           this.state !== `flee` &&
           n.voice(this, i.noise)),
         Object.assign(a, {
-          speed: this.alt > 0.3 ? 0 : this.speed,
-          graze: s,
-          bed: c,
+          speed: this.alt > 0.3 ? 0 : i.swim && h > this.draft ? this.speed * 0.5 : this.speed,
+          graze: i.waterfowl && h > this.draft ? s * 0.55 : s,
+          bed: i.swim && h > this.draft ? 0 : c,
+          glide: i.waterfowl && !v,
           alert: l,
           strut: u,
           flag: d,
@@ -5273,10 +5316,10 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       if (t) return;
       let n = this.body.group;
       if ((n.position.copy(this.pos), this.dead)) {
-        let e = this.w.terrain.normalAt(this.pos.x, this.pos.z);
+        let e = this.floating ? b2 : this.w.terrain.normalAt(this.pos.x, this.pos.z);
         n.quaternion.setFromUnitVectors(b2, x2.set(e.x, e.y, e.z)).multiply(S2.setFromAxisAngle(b2, this.yaw));
       } else n.rotation.set(0, this.yaw, 0);
-      if (((n.visible = this.w.camera.position.distanceTo(this.pos) < 420), !n.visible)) return;
+      if (((n.visible = !this.hidden && this.w.camera.position.distanceTo(this.pos) < 420), !n.visible)) return;
       let r = 0.5,
         i = this.w.terrain,
         a = Math.sin(this.yaw) * r,
@@ -5314,6 +5357,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       this.goal && e > this.until && (this.goal = null);
     }
     plan() {
+      if (this.S.swim) return this.wetPlan();
       let e = this.w,
         t = this.r,
         n = this.S,
@@ -5336,15 +5380,15 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         n && (l = [n.x + t.range(-4, 4), n.z + t.range(-4, 4)]);
       }
       if (c === `drink`) {
-        let e = o.ponds.map((e) => {
+        let e = o.flood !== null ? o.shallow : o.ponds.map((e) => {
             let n = t.range(0, 6.28);
             return [e.x + Math.sin(n) * e.r * 1.02, e.z + Math.cos(n) * e.r * 1.02];
           }),
           n = X(a[0] + t.range(-40, 40), -s, s);
-        (!o.region.creek.dry && Math.abs(o.creekZ(n)) < s && e.push([n, o.creekZ(n) + (a[1] > o.creekZ(n) ? 5.5 : -5.5)]),
+        (o.flood !== null && (e = e.filter((e) => Math.hypot(e[0] - a[0], e[1] - a[1]) < 130)), o.flood === null && !o.region.creek.dry && Math.abs(o.creekZ(n)) < s && e.push([n, o.creekZ(n) + (a[1] > o.creekZ(n) ? 5.5 : -5.5)]),
           e.push(...w3trough(this.w)),
           e.sort((e, t) => Math.hypot(e[0] - a[0], e[1] - a[1]) - Math.hypot(t[0] - a[0], t[1] - a[1])),
-          (l = e[0]));
+          (l = e[0] || null));
       }
       if (!l) {
         let e = -1;
@@ -5983,8 +6027,8 @@ function i3(e, t, n, r) {
   t3.multiplyScalar(1 / i);
   let a = null;
   for (let t of n.animals) {
-    if (t.gone || t === r) continue;
-    let n = t.body.plan.height * t.body.scale * 1.15,
+    if (t.gone || t === r || t.hidden) continue;
+    let n = Math.max(t.body.plan.height * 1.15, t.body.plan.reach || 0) * t.body.scale,
       o = t.pos.x - e.x,
       s = t.pos.y + n * 0.55 - e.y,
       c = t.pos.z - e.z,
@@ -6090,7 +6134,7 @@ var s3 = 24 / 3600,
         s.setWeather(
           i ||
             this.m.weather ||
-            this.r.weighted([
+            this.r.weighted(o.skies || [
               [`clear`, 5],
               [`overcast`, 3],
               [`fog`, 1],
@@ -6118,7 +6162,7 @@ var s3 = 24 / 3600,
       this.p.equip(this.save, this.m.lend || n, this.m.lendScope);
       this.car = new SideBySide(a, o.utv);
       let c = o.spawn;
-      (this.p.spawn(c.x, c.z, Math.PI), (this.reserve = this.p.weapon.mag * 5), this.placeSheds(o));
+      (this.p.spawn(c.x, c.z, Math.PI), this.m.calls && (this.p.calls = [...new Set([...this.p.calls, ...this.m.calls])]), (this.reserve = this.p.weapon.mag * (this.p.weapon.pellets ? 8 : 5)), this.placeSheds(o));
       this.guide = o.safari ? new SafariGuide(this) : null;
     }
     spot(e, t, n) {
@@ -6132,11 +6176,11 @@ var s3 = 24 / 3600,
         let e = this.r.range(-a, a),
           l = this.r.range(-a, a),
           u = Math.hypot(e - o.x, l - o.z);
-        if (u < t || u > n || r.waterDepth(e, l) > 0) continue;
+        if (u < t || u > n || (i.swim ? r.waterDepth(e, l) < 0.25 : r.waterDepth(e, l) > 0)) continue;
         let d = r.woods(e, l),
           f = r.brush(e, l),
           p = i.habitat,
-          m = d * p.woods + f * p.brush + (1 - Math.max(d, f)) * p.pasture + this.r.range(0, 0.4);
+          m = i.swim ? suits(r, i, e, l) + this.r.range(0, 0.4) : d * p.woods + f * p.brush + (1 - Math.max(d, f)) * p.pasture + this.r.range(0, 0.4);
         for (let t of this.w.herds) Math.hypot(t.x - e, t.z - l) < 55 && (m -= 0.5);
         m > c && ((c = m), (s = [e, l]));
       }
@@ -6171,7 +6215,7 @@ var s3 = 24 / 3600,
     populate(e) {
       e.ranch && ranchHerds(this);
       for (let t of e.species)
-        for (let e = 0; e < gv[t].herds; e++) {
+        for (let e = 0; e < (this.w.region.counts?.[t] ?? gv[t].herds); e++) {
           let n = e === 0 && (t === `whitetail` || t === `muley` || this.m.goals.some((e) => e.species === t)),
             [r, i] = this.spot(t, n ? (this.w.region.safari ? 150 : 85) : t === `rabbit` ? 25 : 70, n ? (this.w.region.safari ? 235 : 165) : 600);
           this.addHerd(t, r, i, addYoung(this, this.herdOf(t, e), t));
@@ -6200,7 +6244,7 @@ var s3 = 24 / 3600,
       for (let e of t.region.species) {
         let r = t.animals.filter((t) => !t.dead && !t.gone && t.g.species === e).length,
           i = gv[e];
-        if (r < i.herds * (i.group[0] + i.group[1]) * 0.25)
+        if (r < (t.region.counts?.[e] ?? i.herds) * (i.group[0] + i.group[1]) * 0.25)
           for (let t = 0; t < 12; t++) {
             let [r, i] = this.spot(e, 60, 600);
             if (Math.hypot(r - n.x, i - n.z) > 190) {
@@ -7274,7 +7318,11 @@ function w3(e, t = 900) {
       ((s[t * 221 + n] = r), (l = Math.min(l, r)), (u = Math.max(u, r)));
     }
   ((r.strokeStyle = b3), (r.lineCap = `round`));
-  let G = e.region.peaks ? 4 : 1.5;
+  if (e.flood !== null) {
+    r.fillStyle = x3;
+    for (let e = 0; e < 220; e++) for (let t = 0; t < 220; t++) s[e * 221 + t] < -0.02 && r.fillRect(t * c - 0.3, e * c - 0.3, c + 0.6, c + 0.6);
+  }
+  let G = e.region.contour || (e.region.peaks ? 4 : 1.5);
   for (let e = Math.ceil(l / G) * G, t = Math.round(e / G); e < u; e += G, t++) {
     let n = t % 5 == 0;
     ((r.lineWidth = n ? 1.9 : 0.85), (r.globalAlpha = n ? 0.95 : 0.62), r.beginPath());
@@ -7297,7 +7345,7 @@ function w3(e, t = 900) {
   ((r.globalAlpha = 1), (r.strokeStyle = e.region.creek.dry ? `#dcb98a` : x3), (r.lineWidth = 7), (r.lineJoin = `round`), r.beginPath());
   for (let t = -i / 2; t <= i / 2; t += 6) r.lineTo(a(t), a(e.creekZ(t)));
   (r.stroke(), (r.fillStyle = x3));
-  for (let n of e.ponds) (r.beginPath(), r.ellipse(a(n.x), a(n.z), (n.r / i) * t * 1.1, (n.r / i) * t, 0.3, 0, 7), r.fill());
+  if (e.flood === null) for (let n of e.ponds) (r.beginPath(), r.ellipse(a(n.x), a(n.z), (n.r / i) * t * 1.1, (n.r / i) * t, 0.3, 0, 7), r.fill());
   for (let t of e.roads)
     for (let [e, n, i] of [
       [6.5, v3, []],
@@ -8100,7 +8148,8 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         let o = new C2(e, l4(sp, n, { sex: r }), t, i, a);
         (t.members.push(o), e.animals.push(o));
       }
-      ((t.goal = { type: `feed`, x: P.x + 4, z: P.z + 25 }), (t.until = 1e9), e.herds.push(t), (this.state = `menu`), this.hud?.show(!1));
+      e.region.view && MARSH.menu(e, t);
+      ((t.goal = { type: `feed`, x: t.x, z: t.z + 2 }), (t.until = 1e9), e.herds.push(t), (this.state = `menu`), this.hud?.show(!1));
     }
     findShowPlace() {
       let e = this.world,
@@ -8131,7 +8180,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         s = innerHeight > innerWidth;
       (s && ((n *= 1.75), (i *= 1.5)),
         a.position.set(e.x + Math.sin(r) * n, 0, e.z + Math.cos(r) * n),
-        (a.position.y = Math.max(e.y + i, o.heightAt(a.position.x, a.position.z) + 0.35)),
+        (a.position.y = Math.max(e.y + i, o.heightAt(a.position.x, a.position.z) + o.waterDepth(a.position.x, a.position.z) + 0.35)),
         a.lookAt(e.x, e.y + t, e.z),
         a.fov !== 38 && (a.fov = 38),
         a.setViewOffset(innerWidth, innerHeight, s ? 0 : innerWidth * 0.17, s ? innerHeight * 0.24 : 0, innerWidth, innerHeight),
@@ -8266,12 +8315,12 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         let t = this.card,
           n = t.a;
         ((t.t += e * 0.14), (i = o = n.pos), n.update(e, !1));
-        let r = n.body.plan.height * n.body.scale;
+        let r = Math.max(n.body.plan.height, n.S.gait === `crawl` ? 0.95 : 0) * n.body.scale;
         (this.orbit(n.pos, r * 0.3, 1.4 + r * 2.3, t.t, r * 1.05), (c = -Math.min(3.95, 2 + r * 2.3)));
       } else if (this.state === `menu`) {
         if (((t.time += e), (this.menuT += e), this.show)) {
           let t = this.show,
-            n = t.plan.height * t.scale;
+            n = Math.max(t.plan.height, t.plan.draft && !t.plan.bird ? 0.95 : 0) * t.scale;
           ((this.showT += e),
             t.animate(e, {
               speed: 0,
@@ -8295,6 +8344,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
             n.lookAt(P.x + 32, n.position.y + 2.1, P.z + 13),
             (i = new U(P.x + 6, 0, P.z + 20)),
             (o = { x: P.x - 16, z: P.z + 8 }));
+          t.region.view && ([i, o] = MARSH.camera(t, n, this.menuT));
         }
         Object.assign(this.audio.listener, { x: n.position.x, z: n.position.z, yaw: 1.5 });
       }

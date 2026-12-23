@@ -829,6 +829,7 @@ var ranchLose = (save, g) => { let R = save.ranch; g.rid && R && (R.animals = R.
 
 // In deep water animals swim with their backs out, and a dead one floats.
 var swim = (a, T) => {
+  if (a.S.swim) return wetY(a, T);
   let h = T.waterDepth(a.pos.x, a.pos.z), H = a.body.plan.height; if (h <= 0 || a.alt > 0.5) return 0;
   return a.dead ? Math.max(0, h - 0.12) : Math.max(-Math.min(h * 0.7, 0.35 * H), h - 0.8 * H);
 };
