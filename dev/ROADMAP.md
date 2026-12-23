@@ -3,7 +3,7 @@
 From the player's brief of December 2026 (20 parts). Rule: a stage ships only when it is finished and tested. No buttons that do nothing.
 Branch `wilderness`, checkpoint tag `before-wilderness`.
 
-## Stage 1: drone, shop, ranch (built)
+## Stage 1: drone, shop, ranch (live 2026-12-23)
 | Brief | What exists now | File |
 |---|---|---|
 | 4 Drone | 3 models, waypoints and fly-there, signal, battery time, automatic return, thermal, night camera, zoom lens, photos, spare battery, animal ID card, marks (up to 3) that go vague when out of sight | `src/drone.js` |
