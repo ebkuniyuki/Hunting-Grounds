@@ -51,10 +51,10 @@ var GARB = {
 // Each pattern hides you best on its own ground
 var PRINTS = {
   brush: { name: `Thornbrush`, price: 0, on: [`texas`, `ranch`], where: `Texas brush`, c: [0x6b5d42, 0x8f8460, 0x45422e, 0xaea27a], f: [9, 8] },
-  timber: { name: `Highland Bark`, price: 110, on: [`colorado`], where: `Colorado timber`, c: [0x4b4034, 0x7b6d58, 0x2c2a24, 0x59603f], f: [17, 4] },
-  marsh: { name: `Cattail`, price: 110, on: [`wetlands`], where: `the wetlands`, c: [0x8d7b4c, 0xb8a66c, 0x5a5231, 0x6c7043], f: [22, 3.5] },
-  savanna: { name: `Mopane`, price: 110, on: [`bushveld`], where: `the African bush`, c: [0x9a7f50, 0x5f6238, 0xc1a873, 0x4c3f2a], f: [8, 9] },
-  dune: { name: `Dry Wash`, price: 110, on: [], where: `open desert, with none on the map yet. Looks only`, c: [0xc2aa7e, 0xa48659, 0xdac9a2, 0x86704d], f: [6, 9] },
+  timber: { name: `Highland Bark`, price: 110, on: [`colorado`, `miombo`], where: `tall timber in Colorado and Zambia`, c: [0x4b4034, 0x7b6d58, 0x2c2a24, 0x59603f], f: [17, 4] },
+  marsh: { name: `Cattail`, price: 110, on: [`wetlands`, `delta`], where: `reeds and flooded ground`, c: [0x8d7b4c, 0xb8a66c, 0x5a5231, 0x6c7043], f: [22, 3.5] },
+  savanna: { name: `Mopane`, price: 110, on: [`bushveld`, `luangwa`], where: `the African bush and river valley`, c: [0x9a7f50, 0x5f6238, 0xc1a873, 0x4c3f2a], f: [8, 9] },
+  dune: { name: `Dry Wash`, price: 110, on: [`savanna`, `berg`], where: `open plains and dry mountains`, c: [0xc2aa7e, 0xa48659, 0xdac9a2, 0x86704d], f: [6, 9] },
 };
 for (let k in PRINTS) { let P = PRINTS[k]; P.price && (iy[`p_` + k] = { slot: `g_print`, name: `${P.name} camo pattern`, price: P.price, level: 1, print: k, cosmetic: !P.on.length, desc: P.on.length ? `Every camo piece can wear it. Animals see you from 5% less distance in ${P.where}.` : `Looks only. Every camo piece can wear it.` }); }
 for (let k in GARB) GARB[k].price && (iy[k] = GARB[k]);

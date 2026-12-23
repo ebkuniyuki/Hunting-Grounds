@@ -1,7 +1,8 @@
 // Plays a guided hunt with a simple bot that does what the guides say. node test/guide.mjs [species] [runs]
 import { start, shot, report, RICH } from './lib.mjs';
 const sp = process.argv[2] || 'impala', runs = +(process.argv[3] || 1), pics = !process.argv[4];
-const { b, g } = await start({ save: RICH({ region: 'bushveld', africa: { paid: true } }) });
+const REG = process.env.REG || { sv: 'savanna', be: 'berg', mi: 'miombo', de: 'delta', lu: 'luangwa' }[sp.split('_')[0]] || 'bushveld', mis = /^(sf|sv|be|mi|de|lu)_/.test(sp);
+const { b, g } = await start({ save: RICH({ region: REG, africa: { paid: true, trips: { savanna: 1, berg: 1, miombo: 1, delta: 1, luangwa: 1 } } }) });
 await g.evaluate(() => {
   window.bot = (max) => {
     const h = HG.hunt, G = h.guide, p = HG.player, inp = HG.input; inp.poll = () => {}; window.wt = 0; let log = [], t = 0, last = '', say = '', fired = 0;
@@ -27,10 +28,10 @@ await g.evaluate(() => {
   };
 });
 for (let i = 0; i < runs; i++) {
-  await g.evaluate((s) => { HG.settings.killcam = false; if (s.startsWith('sf_')) { HG.save.xp = 90000; const w = HG.missions[s].lend || 'bolt308'; return HG.startHunt({ mission: s, weapon: w, hour: HG.missions[s].start }); } const T = HG.missions; T.test = { region: 'bushveld', name: 'Test', brief: '', difficulty: 1, level: 1, goals: s === 'any' ? [] : [{ type: 'harvest', species: s, count: 1, text: s }], open: s === 'any', pay: 0, xp: 0 }; HG.startHunt({ mission: 'test', weapon: HG.save.weapon, hour: 7 }); }, sp);
+  await g.evaluate((s) => { HG.settings.killcam = false; if (/^(sf|sv|be|mi|de|lu)_/.test(s)) { HG.save.xp = 90000; const w = HG.missions[s].lend || 'bolt308'; return HG.startHunt({ mission: s, weapon: w, hour: HG.missions[s].start }); } const T = HG.missions; T.test = { region: HG.save.region, name: 'Test', brief: '', difficulty: 1, level: 1, goals: s === 'any' ? [] : [{ type: 'harvest', species: s, count: 1, text: s }], open: s === 'any', pay: 0, xp: 0 }; HG.startHunt({ mission: 'test', weapon: HG.save.weapon, hour: 7 }); }, sp);
   const all = [], go = async (until, max = 600) => { const r = await g.evaluate(([u, m]) => { window.until = u; return bot(m); }, [until, max]); all.push(...r.log); return r; };
   if (pics) { await shot(g, 'g0'); for (const u of ['read', 'stalk', 'shoot', 'sticks', 'fire', 'blood']) { const r = await go(u, 700); await shot(g, 'g_' + u); if (r.stop !== u) break; } }
-  let r = await go(null, 900); for (let k = 0; k < 3 && r.stop === 'card' && sp.startsWith('sf_'); k++) { await g.evaluate(() => HG.cardDone()); if (await g.evaluate('HG.hunt.run.done')) { r.stop = 'MISSION DONE'; break; } r = await go(null, 900); } if (pics) await shot(g, 'g_end');
+  let r = await go(null, 900); for (let k = 0; k < 3 && r.stop === 'card' && mis; k++) { await g.evaluate(() => HG.cardDone()); if (await g.evaluate('HG.hunt.run.done')) { r.stop = 'MISSION DONE'; break; } r = await go(null, 900); } if (pics) await shot(g, 'g_end');
   console.log(all.map((l) => l.join(' ')).join('\n')); console.log('RUN', i, r.stop, 'spooked', await g.evaluate('HG.hunt.stat.spooked'), 'failed', await g.evaluate('HG.hunt.run.failed||0'), 'shots', await g.evaluate('HG.player.shots'));
   if (!r.stop) console.log('STUCK', await g.evaluate(() => { const h = HG.hunt, G = h.guide, q = (v) => v && [v.x | 0, v.z | 0], w = h.w.terrain, p = HG.player.pos; const near = []; h.w.veg.near(p.x, p.z, 4, (e) => e.r && near.push([+(e.x - p.x).toFixed(1), +(e.z - p.z).toFixed(1), +e.r.toFixed(2)])); return JSON.stringify({ mode: HG.player.mode, stance: HG.player.stance, speed: HG.player.speed, act: h.action?.text, near, step: G.step, P: q(p), T: q(G.T.pos), to: G.T.to?.map(Math.round), track: q(G.track), spot: q(G.spot), herd: q(G.mid()), waterP: w.waterDepth(p.x, p.z), waterT: w.waterDepth(G.T.pos.x, G.T.pos.z), ponds: w.ponds.map((o) => [o.x | 0, o.z | 0, o.r | 0]) }); }));
   await g.evaluate(() => { if (HG.state === 'card') HG.cardDone(); HG.endHunt(); });

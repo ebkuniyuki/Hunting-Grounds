@@ -15,7 +15,7 @@ var RANKS = [
   { name: `Legendary Hunter`, level: 14, jobs: 75, kinds: 18, legend: 1, cash: 15000, pay: 0.4, daily: 4, weekly: 3, perk: `Contracts and clients pay 40% more` },
 ];
 var rankNeeds = (s, R) => {
-  let J = s.journal.filter((e) => !e.poached), kinds = new Set(J.map((e) => e.species)).size, best = J.reduce((m, e) => Math.max(m, e.rating), 0), af = new Set([...J.map((e) => e.species), ...(s.photos || []).map((e) => e.species)].filter((k) => Tv.bushveld.species.includes(k) && k !== `hog`)).size;
+  let J = s.journal.filter((e) => !e.poached), kinds = new Set(J.map((e) => e.species)).size, best = J.reduce((m, e) => Math.max(m, e.rating), 0), af = new Set([...J.map((e) => e.species), ...(s.photos || []).map((e) => e.species)].filter((k) => Object.values(Tv).some((R) => R.safari && R.species.includes(k)) && k !== `hog`)).size;
   return [[`level`, `Reach level ${R.level}`, r4(s.xp)], [`tags`, `Tag ${R.tags} animals`, J.length], [`jobs`, `Finish ${R.jobs} contracts`, s.jobs?.n || 0], [`kinds`, `Tag ${R.kinds} kinds of animal`, kinds], [`best`, `Tag an animal rated ${R.best} or better`, best], [`african`, `Tag or photograph ${R.african} African kinds`, af], [`legend`, `Take a legend`, J.some((e) => e.g?.legend) ? 1 : 0]].filter(([k]) => R[k]).map(([k, text, have]) => ({ text, have, need: R[k], ok: have >= R[k] }));
 };
 var rankOf = (s) => X(s.rank | 0, 0, RANKS.length - 1), rankName = (s) => RANKS[rankOf(s)].name;
@@ -57,7 +57,7 @@ var cashFor = (v) => Math.round(v / 10) * 10;
 function makeJobs(s, key, weekly, count, skip = []) {
   let r = new n0(hashOf(key + s.created + (weekly ? `w` : `d`))), regs = openRegions(s), lv = Math.min(16, r4(s.xp)), base = 90 + lv * 14, out = [], used = new Set(skip);
   let add = (k, o, pay) => { let id = k + (o.sp || o.w || ``); if (used.has(k) || used.has(id)) return !1; used.add(k); out.push({ id: `${key}:${id}`, k, need: 1, got: 0, ...o, pay: cashFor(pay), xp: Math.round(pay * 0.7), rep: weekly ? 8 : 2 }); return !0; };
-  let prey = (reg) => Tv[reg].species.filter((k) => !gv[k].photo && k !== `buffalo` && (!gv[k].waterfowl || hasKind(s, `shotgun`))), any = (reg) => Tv[reg].species.filter((k) => !gv[k].photo || reg === `bushveld`);
+  let prey = (reg) => Tv[reg].species.filter((k) => !gv[k].photo && !gv[k].danger && k !== `croc` && (!(gv[k].waterfowl || k === `guinea`) || hasKind(s, `shotgun`))), any = (reg) => Tv[reg].species.filter((k) => !gv[k].photo || Tv[reg].safari);
   let take = () => { let reg = r.pick(regs), sp = r.pick(prey(reg)), n = gv[sp].value > 250 ? r.int(1, 2) : r.int(2, 3); return add(`take`, { sp, reg, need: weekly ? n + 2 : n }, base * 0.6 + gv[sp].value * 0.55 * (weekly ? n + 2 : n) + (weekly ? 350 : 0)); };
   let photo = () => { let reg = r.pick(regs), sp = r.pick(any(reg)), min = r.pick([55, 65, 75]); return add(`photo`, { sp, reg, min }, base + (min - 50) * 4 + (gv[sp].photo ? 160 : gv[sp].value * 0.15)); };
   let look = [photo, photo, () => add(`ident`, { need: r.int(3, 4) }, base), () => add(`act`, { w: r.pick([`feed`, `rest`]), need: 3 }, base), () => add(`photos`, { need: 3, min: 45 }, base * 1.25), () => add(`walk`, { need: 4 }, base * 0.9), () => add(`sign`, { need: 5 }, base * 0.75)];

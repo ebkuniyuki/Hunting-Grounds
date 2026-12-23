@@ -106,7 +106,7 @@ var d0 = class {
       ((this.n = Math.round(this.size / c0) + 1), (this.h = new Float32Array(this.n * this.n)));
       for (let e = 0; e < this.n; e++)
         for (let t = 0; t < this.n; t++) this.h[e * this.n + t] = this.compute(t * c0 - this.half, e * c0 - this.half);
-      this.flood !== null && MARSH.water(this);
+      this.flood !== null && landOf(this).water(this);
       plan || ((this.group = new ci()), this.buildTextures(), this.buildMesh(), this.buildWater());
     }
     creekZ(e) {
@@ -121,7 +121,7 @@ var d0 = class {
       return Math.abs(n) / Math.sqrt(1 + r * r);
     }
     hillBase(e, t) {
-      if (this.flood !== null) return MARSH.base(this, e, t);
+      if (this.flood !== null) return landOf(this).base(this, e, t);
       let n = this.seed,
         r = this.creekDist(e, t),
         i =
@@ -129,11 +129,12 @@ var d0 = class {
           (a0(e * 0.045, t * 0.045, n + 5, 2) - 0.5) * 1.1,
         a = -1.5 + Q(2.5, 9.5, r) * 2.5,
         o = Q(this.half - 45, this.half + 130, Math.max(Math.abs(e), Math.abs(t))) * (this.region.peaks ? this.region.ring * (0.25 + 0.95 * (1 - Math.abs(2 * a0(e * 0.0045, t * 0.0045, n + 9, 4) - 1)) ** 2) * (0.45 + 0.55 * Q(this.half - 45, this.half + 260, Math.max(Math.abs(e), Math.abs(t)))) : 34 * a0(e * 0.004, t * 0.004, n + 9, 3));
-      return a + i * Q(7, 95, r) + o;
+      let y = a + i * Q(7, 95, r) + o;
+      return this.region.carve ? this.region.carve(this, e, t, y, r) : y;
     }
     compute(e, t) {
       let n = this.hillBase(e, t);
-      if (this.flood !== null) return MARSH.finish(this, e, t, n);
+      if (this.flood !== null) return landOf(this).finish(this, e, t, n);
       for (let r of this.ponds) {
         let i = Math.hypot(e - r.x, t - r.z) * (1 + (i0(e * 0.09, t * 0.09, 3) - 0.5) * 0.25);
         i < r.r * 2.6 &&
@@ -184,16 +185,16 @@ var d0 = class {
       return !this.region.creek.dry && this.creekDist(e, t) < 12 ? Math.max(0, l0 - n) : 0;
     }
     woods(e, t) {
-      if (this.flood !== null) return MARSH.woods(this, e, t);
+      if (this.flood !== null) return landOf(this).woods(this, e, t);
       let n = a0(e * 0.013 + 7, t * 0.013 + 3, this.seed + 21, 3),
         r = 1 - Q(10, 46, this.creekDist(e, t));
       let R = this.region;
-      return X(Q(0.5, 0.64, n + (R.woodBias || 0)) + r * 0.75 * Q(0.35, 0.6, a0(e * 0.03, t * 0.03, 88, 2))) * (R.clears ? this.keep(e, t) : 1);
+      return X(Q(0.5, 0.64, n + (R.woodBias || 0)) + r * 0.75 * Q(0.35, 0.6, a0(e * 0.03, t * 0.03, 88, 2))) * (R.clears ? this.keep(e, t) : R.thin ? R.thin(e, t) : 1);
     }
     brush(e, t) {
-      if (this.flood !== null) return MARSH.brush(this, e, t);
+      if (this.flood !== null) return landOf(this).brush(this, e, t);
       let R = this.region;
-      return Q(0.44, 0.66, a0(e * 0.02 + 90, t * 0.02 + 60, this.seed + 33, 3) + (R.brushBias || 0)) * (R.clears ? this.keep(e, t) : 1);
+      return Q(0.44, 0.66, a0(e * 0.02 + 90, t * 0.02 + 60, this.seed + 33, 3) + (R.brushBias || 0)) * (R.clears ? this.keep(e, t) : R.thin ? R.thin(e, t) : 1);
     }
     surface(e, t) {
       return this.waterDepth(e, t) > 0.04
@@ -257,6 +258,7 @@ var d0 = class {
             let n = u0([[t.x1, t.z1], [t.x2, t.z2]], o, s);
             n < t.w / 2 + 1.6 && ((p = i(p, e.dirt, Q(t.w / 2 + 1.6, t.w / 2 + 0.4, n) * 0.8)), (m *= Q(t.w / 2 + 0.2, t.w / 2 + 1.5, n)));
           }
+          this.region.tint && ([p, m] = this.region.tint(this, o, s, p, m, i, f));
           for (let t of this.region.landmarks) {
             let n = Math.hypot(o - t.x, s - t.z),
               r = t.bare ?? (t.type === `camp` ? 13 : t.type === `feeder` ? 8 : 4.5),
@@ -386,7 +388,7 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
         let F = this.region.far, a = Q(0.45, 0.62, a0(t * 0.012, n * 0.012, 21, 3)),
           o = 0.85 + a0(t * 0.05, n * 0.05, 4, 2) * 0.3;
         let rgb = F ? m0(m0(F[0], F[1], a), F[2], Q(0.62, 0.75, a0(t * 0.02, n * 0.02, 5, 2))).map((v) => v * o) : [Z(0.5, 0.24, a) * o, Z(0.46, 0.28, a) * o, Z(0.27, 0.15, a) * o];
-        if (this.region.peaks && !i) {
+        if (this.region.peaks && !i && !this.region.noSnow) {
           let y = s.getY(e) + (a0(t * 0.03, n * 0.03, 8, 2) - 0.5) * 40;
           rgb = m0(m0([0.2 * o, 0.27 * o, 0.19 * o], [0.47 * o, 0.45 * o, 0.44 * o], Q(62, 92, y)), [0.93, 0.95, 0.98], Q(92, 122, y));
         }
@@ -983,6 +985,7 @@ var C0 = {
       }
     }
     add(e, t, n, r, i) {
+      if (!this.kinds[e] && !(e = { rock: [`redrock`, `granite`, `sandstone`, `termite`] }[e]?.find((k) => this.kinds[k]))) return;
       let a = C0[e],
         o = (a.float ? this.t.flood : this.t.heightAt(t, n)) - 0.04,
         s = {
@@ -1008,7 +1011,7 @@ var C0 = {
       (l || this.grid.set(c, (l = [])), l.push(s));
     }
     place() {
-      if (this.t.flood !== null) return MARSH.plant(this);
+      if (this.t.flood !== null) return landOf(this.t).plant(this);
       let e = this.t,
         t = new n0(e.seed + 1),
         n = e.half + 26,
@@ -1086,7 +1089,7 @@ var C0 = {
         for (let r of [-1, 1])
           if (t.chance(0.3)) {
             let i = e.creekZ(n) + r * t.range(7, 11);
-            Math.abs(i) < e.half && (!e.region.clears || e.keep(n, i) > 0.6) && this.add(e.region.kinds?.includes(`redrock`) ? `redrock` : `rock`, n, i, t.range(0.3, 0.8), t);
+            Math.abs(i) < e.half && (!e.region.clears || e.keep(n, i) > 0.6) && this.add([`redrock`, `granite`, `sandstone`].find((k) => e.region.kinds?.includes(k)) || (e.region.kinds?.includes(`termite`) ? `termite` : `rock`), n, i, t.range(0.3, 0.8), t);
           }
     }
     near(e, t, n, r) {
@@ -2204,11 +2207,11 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         this.scene.add(this.headlamp),
         (this.bridges = []),
         (this.fences = []),
-        e.flood !== void 0 && MARSH.dress(this),
+        e.flood !== void 0 && landOf(this.terrain).dress(this),
         e.ranch && this.dressRanch());
     }
     voice(e, t, n = 1) {
-      ((e.pos.distanceTo(this.camera.position) < 280 || t === `gobble` || t === `bugle` || t === `bray`) &&
+      ((e.pos.distanceTo(this.camera.position) < 280 || t === `gobble` || t === `bugle` || t === `bray` || FARVOICE.has(t)) &&
         this.audio?.voice(t, e.pos.x, e.pos.z, e.g.size / Math.max(0.4, n)),
         this.onVoice?.(e, t));
     }
@@ -4763,7 +4766,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         b = this.baseY - r.bed * (d - n.body[3][3] * 0.85) + y * l,
         x = r.pitch,
         S = 0;
-      ((b += h * (1 - m) * _(p * g * 2) * d * 0.016 + v * (a.gait === `bound` ? 0.3 : 0.16) * d * Math.max(0, _(p * g + 0.6))),
+      ((b += h * (1 - m) * _(p * g * 2) * d * 0.016 + v * (a.gait === `bound` ? 0.3 * (n.pronk || 1) : 0.16) * d * Math.max(0, _(p * g + 0.6))),
         (x += v * _(p * g) * (a.gait === `bound` ? 0.2 : 0.16)),
         (b -= n.tailUp ? r.graze * 0.11 * (1 - h) * l : 0),
         (b = Z(b, n.deadY ?? n.body[2][2] * 0.92, c)),
@@ -4957,7 +4960,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       let u = t.noise * (n.hearing / 70) * r.w.hear;
       (o < u && ((s += (1 - o / u) * 0.75), (c ||= `sound`)),
         t.stance === `blind` && (s *= t.blind?.hide ?? 0.3),
-        (s *= this.wary),
+        (s *= this.wary * (t.ride && this.S.africa ? 0.62 : 1)),
         (this.why = c || this.why));
       let d = this.state === `investigate` ? 0.5 : 1;
       this.susp = s > 0.02 ? Math.min(1.4, this.susp + s * d * e) : Math.max(0, this.susp - e * (0.075 + this.bold * 0.05));
@@ -5119,9 +5122,10 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
                 ? ((this.pause -= e), (o = 0), (l = 0.7))
                 : this.r.chance(e * 0.05) && ((this.pause = this.r.range(1.5, 4.5)), (this.look = this.r.range(-1.1, 1.1))));
           else if (((this.state = t.type), t.type === `rest`))
-            ((c = 1),
+            ((c = i.upright || r.waterDepth(this.pos.x, this.pos.z) > 0.03 ? 0 : 1),
               this.lookAround(e, 0.12),
-              !this.bedded &&
+              c &&
+                !this.bedded &&
                 !i.bird &&
                 ((this.bedded = !0), n.tracks.add(`bed`, this, this.pos.x, this.pos.z, this.yaw, n.time)));
           else {
@@ -5144,6 +5148,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
                 : e > 0.7 && t.type === `feed` && ((f = t.x + this.slot[0]), (p = t.z + this.slot[1]), (o = i.walk * 0.45)),
               i.bird &&
                 !i.waterfowl &&
+                !i.plain &&
                 this.g.sex === `m` &&
                 this.g.age > 1.5 &&
                 n.sky.hour < 11 &&
@@ -5306,6 +5311,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           i.noise !== `growl` &&
           i.noise !== `bark` &&
           (i.noise !== `yip` || n.sky.daylight < 0.6) &&
+          (!i.vocal || i.vocal(n.sky, this)) &&
           (i.noise !== `gobble` || (this.g.sex === `m` && n.sky.hour < 12)) &&
           (i.noise !== `bugle` || (this.g.sex === `m` && this.g.age > 2 && n.sky.w.activity > 0.5 && (n.sky.hour < 10.5 || n.sky.hour > 16))) &&
           this.state !== `flee` &&
@@ -5421,6 +5427,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             g =
               (c === `rest` ? f * h.woods * 1.2 + p * h.brush : f * h.woods * 0.6 + p * h.brush * 0.6 + m * h.pasture) +
               t.range(0, 0.35);
+          for (let q = 1; q < 6; q++) o.waterDepth(Z(a[0], u, q / 6), Z(a[1], d, q / 6)) > 0.7 && (g -= 0.3);
           (Math.hypot(u - o.region.landmarks[0].x, d - o.region.landmarks[0].z) < 45 && (g -= 0.6), g > e && ((e = g), (l = [u, d])));
         }
       }
@@ -5721,7 +5728,7 @@ function l4(e, t, n = {}) {
     s = i.chance(0.45) ? `m` : `f`,
     c = n.sex || a?.sex || s,
     kid = n.age !== void 0 && n.age < 1,
-    l = { whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13, impala: 9, kudu: 11, nyala: 10, sable: 12, gnu: 12, zebra: 15, waterbuck: 11, eland: 14, warthog: 10, duiker: 7, buffalo: 15, rhino: 28 }[e] || 10,
+    l = { whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13, impala: 9, kudu: 11, nyala: 10, sable: 12, gnu: 12, zebra: 15, waterbuck: 11, eland: 14, warthog: 10, duiker: 7, buffalo: 15, rhino: 28 }[e] || r.old || 10,
     u = n.age ?? (o.age || Math.round((1.5 + i.next() ** 1.7 * (l - 1.5)) * 2) / 2),
     d = n.quality || o.quality || X(i.normal(1, 0.13), 0.68, 1.42),
     [f, p] = r.weight[c],
@@ -7595,7 +7602,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``);
       (this.show(
         `board`,
-        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><div class="where" role="group" aria-label="Where to hunt">${Object.entries(Tv).map(([k, v]) => `<button data-do="travel:${k}" aria-pressed="${k === rid}" ${t < (v.level || 1) ? `disabled` : ``}>${v.tab}${t < (v.level || 1) ? `<small>Level ${v.level}</small>` : tripPaid(e, k) ? `` : `<small>${t6(v.price)} trip</small>`}</button>`).join(``)}</div><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.open && n.safari ? `No list and no clock. Themba finds the tracks, you decide what is worth taking.` : r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
+        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><button class="wherebtn" data-do="where"><b>${n.tab || n.name}</b><span>Change map</span></button><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.open && n.safari ? `No list and no clock. Themba finds the tracks, you decide what is worth taking.` : r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
       ),
         (this.el.querySelector(`.missions`).scrollTop = o),
         E3(this.el.querySelector(`canvas`), this.topo(), n, { known: e.landmarks }));

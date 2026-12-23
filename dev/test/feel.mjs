@@ -1,6 +1,6 @@
 // Plays a safari mission like a person: walks after Themba, looks around, reacts late, and logs what would feel wrong. node test/feel.mjs mission [walk|run|wander] [seconds]
 import { start, shot, report, RICH } from './lib.mjs';
-const id = process.argv[2] || 'sf_first', style = process.argv[3] || 'walk', max = +(process.argv[4] || 600), { b, g } = await start({ save: RICH({ region: 'bushveld', africa: { paid: true }, xp: 90000 }) });
+const id = process.argv[2] || 'sf_first', style = process.argv[3] || 'walk', max = +(process.argv[4] || 600), { b, g } = await start({ save: RICH({ region: { sv: 'savanna', be: 'berg', mi: 'miombo', de: 'delta', lu: 'luangwa' }[id.split('_')[0]] || 'bushveld', africa: { paid: true, trips: { savanna: 1, berg: 1, miombo: 1, delta: 1, luangwa: 1 } }, xp: 90000 }) });
 const out = await g.evaluate(([id, style, max]) => {
   const M = HG.missions[id] || HG.missions[Object.keys(HG.missions).find((k) => k.startsWith('sf_'))]; HG.startHunt({ mission: HG.missions[id] ? id : Object.keys(HG.missions).find((k) => k.startsWith('sf_')), weapon: M.lend || 'bolt308', hour: M.start }); const h = HG.hunt, p = HG.player, w = HG.world, G = h.guide, inp = HG.input; inp.poll = () => {}; const r = HG.renderer, o = r.render; r.render = () => {};
   const log = [], cnt = {}, bump = (k) => (cnt[k] = (cnt[k] || 0) + 1); let t = 0, step = '', say = '', sayT = 0, tp = {}, still = 0, lastP = p.pos.clone(), wait = 0; const toast = HG.hud.toast; HG.hud.toast = function (m, ...a) { log.push([t | 0, 'TOAST ' + m]); return toast.call(this, m, ...a); };

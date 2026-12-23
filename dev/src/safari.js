@@ -138,7 +138,7 @@ var SafariGuide = class {
   findSpot(a, loose) {
     let sk = this.w.sky, me = this.p.pos, long = !!this.goalFor(a)?.minDist, best = null, bs = loose ? -99 : long ? -4 : -1.4, lim = this.w.terrain.bound - 8;
     for (let r of this.ring()) for (let k = 0; k < 20; k++) {
-      let an = k * 0.31416 + r, x = a.pos.x + Math.sin(an) * r, z = a.pos.z + Math.cos(an) * r; if (Math.abs(x) > lim || Math.abs(z) > lim || this.w.terrain.waterDepth(x, z) > 0.03) continue;
+      let an = k * 0.31416 + r, x = a.pos.x + Math.sin(an) * r, z = a.pos.z + Math.cos(an) * r; if (Math.abs(x) > lim || Math.abs(z) > lim || this.w.terrain.waterDepth(x, z) > (this.w.terrain.flood === null ? 0.03 : 0.6)) continue;
       let down = Math.sin(an) * sk.windX + Math.cos(an) * sk.windZ, s = down * 1.3 - Math.hypot(x - me.x, z - me.z) / (long ? 160 : 75); if (down < -0.35) s -= 2.2; if (s < bs) continue; 
       for (let o of this.herd.members) o !== a && !o.dead && Math.hypot(o.pos.x - x, o.pos.z - z) < 26 && (s -= 1.5);
       let sb = this.sees(a, x, z); if (sb > (loose ? 0.8 : 0.5)) continue; s += this.w.veg.coverAt(x, z) * 0.5 - sb * 1.5; this.w.veg.near(x, z, 1.4, (e) => { e.r && (s -= 2); }); s > bs && ((bs = s), (best = { x, z, ax: a.pos.x, az: a.pos.z, down }));
@@ -307,7 +307,7 @@ var SafariGuide = class {
     let p = this.p, eye = p.pos, d = gap(eye, a.pos), sb = this.w.veg.sightBlock(eye.x, p.eyeY, eye.z, a.pos.x, a.midY, a.pos.z), line = angTo(eye, a.pos), rel = s0(line, a.yaw), side = Math.abs(Math.sin(rel)), low = a.S.short.toLowerCase(), g = this.goalFor(a), him = a.g.sex === `m` ? `him` : `her`, He = a.g.sex === `m` ? `He` : `She`;
     if (sb >= 0.75) return [`hid`, `Wait. ${He} is behind the bush.`]; if (d > 175 && !g?.minDist) return [`far`, `Too far. Let ${him} come, or we move.`];
     if (g?.minDist && d * p4 < g.minDist) return [`near`, `Too close for this one. We need ${g.minDist} yards.`];
-    if (a.state === `alert` || a.susp > 0.42) return [`look`, `Do not move. ${He} is looking at us.`]; if (a.pose.bed > 0.5) return [`bed`, `${He} is lying down. Wait for ${him} to stand.`];
+    if (a.state === `alert` || a.susp > 0.42) return [`look`, `Do not move. ${He} is looking at us.`]; if (a.pose.bed > 0.5 && !this.photoJob(a)) return [`bed`, `${He} is lying down. Wait for ${him} to stand.`];
     if (this.photoJob(a)) return p.mode === `binos` ? [`photo`, `Now. Take the picture.`, 1] : [`glass`, `Leave the rifle. Binoculars up, and the camera button takes the picture.`, 1];
     let ux = Math.sin(line), uz = Math.cos(line); for (let o of this.w.animals) { if (o === a || o.dead) continue; let x = o.pos.x - eye.x, z = o.pos.z - eye.z, f = x * ux + z * uz, off = Math.abs(x * uz - z * ux); if (off < 0.75 + o.body.scale * 0.4 && f < d + 28 && f > 4) return f < d ? [`front`, `Wait. There is another one in front of ${him}.`] : [`back`, `Not yet. There is another one right behind ${him}.`]; }
     if (a.speed > 1.4) return [`walk`, `${He} is walking. Wait until ${a.g.sex === `m` ? `he` : `she`} stops.`]; if (side < 0.62) return Math.cos(rel) < 0 ? [`face`, `${He} is facing us. Wait for ${him} to turn.`] : [`tail`, `${He} is walking away. No shot from here.`];
