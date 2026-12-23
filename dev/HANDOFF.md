@@ -4,7 +4,7 @@
 
 
 
-## Wilderness Expansion, stage 2 (branch `wilderness`, 2026-12-23, not live)
+## Wilderness Expansion, stage 2 (built on `wilderness`, live 2026-12-23 at 8a2ae05)
 New file `career.js`, loaded last. Screen: `do_work(tab)` with jobs, rank, study, photo, place.
 - **Contracts:** `JOBS` holds the kinds. Everything moves through `workEvent(hunt, event, data, animal)`. Nothing counts on the player's own ranch.
 - **Rotation:** `jobsOf(save)` refills by local date. It is called from menus and at hunt start, never mid-hunt.

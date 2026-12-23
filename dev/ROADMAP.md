@@ -13,7 +13,7 @@ Branch `wilderness`, checkpoint tag `before-wilderness`.
 | 7E, 10 Vehicles | 5 vehicles, 4 upgrades each, paint. Same driving model as before | `src/outfit.js` |
 | 5 My Ranch | 8 properties (2 in Africa), several at once, 14 kinds of stock, planting, cabins, barn, parking, lights, guest income | `src/estate.js`, `src/ranch.js` |
 
-## Stage 2: contracts and career (built 2026-12-23)
+## Stage 2: contracts and career (live 2026-12-23)
 | Brief | What exists now | File |
 |---|---|---|
 | 6 Ranks | Seven ranks with checklists, one-time cash and real perks | `src/career.js` |
@@ -25,7 +25,7 @@ Branch `wilderness`, checkpoint tag `before-wilderness`.
 
 Left for later: hidden trails and habitats as discoveries, focus and exposure controls (photo safari stage), seasonal challenges.
 
-## Stage 3: Africa
+## Stage 3: Africa (next)
 Species still missing: lesser kudu, gemsbok, springbok, roan, black wildebeest, red hartebeest, blesbok, tsessebe, bushbuck, lion, leopard, elephant, white rhino, hippo, Nile crocodile, hyena, baboon, jackal, ostrich, guinea fowl, vultures. Each needs its own body, gait and behaviour.
 Environments still missing: open savannah, dense woodland, wetlands, rocky mountains, river valley. Bushveld exists.
 
