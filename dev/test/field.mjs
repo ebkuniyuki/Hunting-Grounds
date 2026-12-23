@@ -1,0 +1,27 @@
+// Rifles, charges, camera, protected animals, missions and screens. node test/field.mjs
+import { start, shot, report, RICH } from './lib.mjs';
+const { b, g } = await start({ save: RICH({ region: 'bushveld', africa: { paid: true }, rep: 200, xp: 60000 }) });
+const ev = (f, a) => g.evaluate(f, a), log = (...a) => console.log(...a);
+await ev(() => {
+  HG.settings.killcam = false;
+  window.hunt = (goals, weapon = 'bolt308', id = 'test', extra = {}) => { if (HG.hunt) HG.endHunt(); HG.missions.test = { region: 'bushveld', name: 'Test', brief: '', difficulty: 1, level: 1, goals, pay: 0, xp: 0, ...extra }; HG.save.owned.includes(weapon) || HG.save.owned.push(weapon); HG.save.weapon = weapon; HG.startHunt({ mission: id, weapon, hour: 8 }); HG.input.poll = () => {}; step(4); };
+  window.animal = (sp) => HG.hunt.w.animals.find((a) => a.g.species === sp && !a.dead && a.g.age > 1);
+  window.near = (a, d) => { const p = HG.player; for (let k = 0; k < 40; k++) { const an = k * 0.4, x = a.pos.x + Math.sin(an) * d, z = a.pos.z + Math.cos(an) * d; if (a.w.veg.sightBlock(x, a.w.terrain.heightAt(x, z) + 1.6, z, a.pos.x, a.midY, a.pos.z) < 0.2 && a.w.terrain.waterDepth(x, z) < 0.02) { p.spawn(x, z, an + Math.PI); break; } } p.cam.yaw = p.yaw = Math.atan2(a.pos.x - p.pos.x, a.pos.z - p.pos.z); p.pitch = Math.atan2(a.midY - p.pos.y - 1.6, Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z)); };
+});
+log('MISSIONS', await ev(() => Object.entries(HG.missions).filter(([k]) => k.startsWith('sf_')).map(([k, m]) => k + ' after ' + m.after).join(', ')));
+// time from a heart and lung hit to down
+for (const [w, sp] of [['bolt308', 'impala'], ['bolt308', 'kudu'], ['r375', 'kudu'], ['bolt308', 'buffalo'], ['r375', 'buffalo'], ['r416', 'buffalo'], ['dbl470', 'buffalo']]) log('DOWN', w, sp, await ev(([w, sp]) => { const out = []; for (let n = 0; n < 4; n++) { hunt([{ type: 'harvest', species: sp, count: 1, text: sp }], w); HG.hunt.w.onCharge = null; const a = animal(sp); HG.hunt.land({ id: n + 1, w: HG.player.weapon, weaponId: w, dist: 60 }, { animal: a, zone: 'vital', point: a.pos.clone() }); let t = 0; while (!a.dead && t < 90) { step(1); t += 0.05; } out.push(a.dead ? t.toFixed(1) : 'alive'); } return out.join(' '); }, [w, sp]));
+// charge outcomes
+for (const stand of [0, 1]) log('CHARGE', stand ? 'player shoots' : 'player freezes', await ev((sh) => { const n = {}; for (let i = 0; i < 10; i++) { hunt([{ type: 'harvest', species: 'buffalo', count: 1, text: 'b' }], 'r375'); const a = animal('buffalo'); near(a, 60); a.wounded = true; a.mock = false; a.charge(); let t = 0, m0 = HG.save.money, shots = 0; const h = HG.hunt; while (t < 25 && a.state === 'charge') { step(1); t += 0.05; if (sh && t > 1.5 + shots * 2) { shots++; h.land({ id: 90 + shots, w: HG.player.weapon, weaponId: 'r375', dist: 30 }, { animal: a, zone: shots > 1 ? 'vital' : 'body', point: a.pos.clone() }); } } const k = a.dead ? (a.backup ? 'riaan shot it' : 'player shot it') : h.run.failed ? 'reached player, failed, bill ' + (m0 - HG.save.money) : a.state; n[k] = (n[k] || 0) + 1; } return n; }, stand));
+log('SAFE AFTER', await ev(() => { hunt([{ type: 'harvest', species: 'buffalo', count: 1, text: 'b' }], 'r375'); const a = animal('buffalo'); near(a, 40); a.charge(); step(20); const p = HG.player; HG.hunt.trampled(a); step(40); return [HG.state, HG.hunt.run.failed, p.mode, HG.hunt.guide.step, a.state].join(' | '); }));
+await ev(() => document.querySelectorAll('.trip').forEach((e) => e.remove()));
+// picture of a charge
+await ev(() => { hunt([{ type: 'harvest', species: 'buffalo', count: 1, text: 'b' }], 'r375'); const a = animal('buffalo'); near(a, 45); a.mock = false; a.charge(); step(45); near(a, 14); }); await shot(g, 'f_charge', false);
+await ev(() => document.querySelectorAll('.trip').forEach((e) => e.remove()));
+// camera
+for (const [sp, d] of [['painted', 45], ['rhino', 50]]) { log('PHOTO', sp, await ev(([sp, d]) => { hunt([{ type: 'photo', species: sp, min: 45, count: 1, text: 'Photo' }]); const a = animal(sp); near(a, d); const p = HG.player; p.setMode ? p.setMode('binos') : 0; step(30, 0.03); near2(a); HG.hunt.fire(); return [p.mode, p.aimT, JSON.stringify((HG.save.photos || []).map((q) => [q.species, q.s, q.src.length])), 'done', HG.hunt.run.done].join(' '); function near2(a) { p.cam.yaw = p.yaw = Math.atan2(a.pos.x - p.pos.x, a.pos.z - p.pos.z); p.pitch = Math.atan2(a.midY - p.eyeY, Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z)); step(1, 0.01); } }, [sp, d])); await shot(g, 'f_photo_' + sp, false); }
+// protected animal
+log('POACH', await ev(() => { hunt([{ type: 'photo', species: 'painted', min: 45, count: 1, text: 'Photo' }]); const s = HG.save, a = animal('painted'), b0 = [s.money, s.rep, s.xp, s.journal.length]; HG.hunt.land({ id: 5, w: HG.player.weapon, weaponId: 'bolt308', dist: 40 }, { animal: a, zone: 'vital', point: a.pos.clone() }); step(200); const p = HG.player; p.pos.copy(a.pos); step(4); const act = HG.hunt.action?.text; HG.hunt.use(); step(4); const st = HG.state; return [b0, [s.money, s.rep, s.xp], a.dead, act, st, JSON.stringify(s.unethical)].join(' | '); }));
+await shot(g, 'f_poach', false);
+log('AFTER CARD', await ev(() => { if (HG.state === 'card') HG.cardDone(); const s = HG.save, j = s.journal.at(-1) || s.journal[0]; HG.endHunt(); return [s.money, s.rep, s.xp, s.journal.length, JSON.stringify(s.journal.find((q) => q.species === 'painted'))].join(' | '); }));
+report(); await b.close();

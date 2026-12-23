@@ -1,6 +1,6 @@
 # Handoff: Africa and graphics build (work in progress)
 
-Branch `africa-wip`. `main` is the live game and is untouched by this work. Do not merge until the "Not built" list is done and tested.
+Branch `africa-wip`. `main` is the live game and is untouched by this work. Stage 1 is now built. Do not merge until the player says so.
 
 ## What the player chose
 - Work in stages, each finished and playable. Never trade smoothness for looks. Keep every existing map, mission, vehicle, save and the ranch.
@@ -14,29 +14,30 @@ Branch `africa-wip`. `main` is the live game and is untouched by this work. Do n
 
 ## Built and seen working (screenshots, no page errors)
 - `src/safari_animals.js`: `quad()` makes a body from real proportions. 13 species with own bodies, horns, coats, scoring, behaviour numbers: impala, kudu, nyala, sable, gnu (wildebeest), zebra, waterbuck, eland, warthog, duiker, buffalo, rhino, painted (wild dog). Fine coat patterns are drawn in the shader (`COATS`).
-- `src/safari_land.js`: trees, termite mounds, baobabs, koppies, safari camp, and `Tv.bushveld` (dry riverbed, three pans, roads). `dress` (khaki clothes) and `utv.truck` are set there but nothing reads them yet.
+- `src/safari_land.js`: trees, termite mounds, baobabs, koppies, safari camp, and `Tv.bushveld` (dry riverbed, three pans, roads).
 - `src/look.js` plus edits in `src/game.js` and one in `src/vendor.js` (fog): new water, sun glow in haze, backlit leaves and grass, ground relief, dust, motes, fireflies, hit puffs, terrain in chunks (about 120,000 fewer triangles in view), animal turn lean, drinking pose, kneeling warthogs, body shape by age.
 - Trophy ranks renamed Bronze, Silver, Gold, Diamond, Legendary (`o4`).
 
-## Built but not checked
-- Last tweaks to necks, kudu horns, wild dog patches and warthog mane.
-- The new graphics on Texas, Colorado and the ranch. Ground relief looked slightly grainy: try 0.07 in place of 0.11 in the `gRel` lines.
-- All older missions, saves, offline load and frame cost since the graphics edits.
+- `src/safari.js`: trip card and one-time payment (`save.africa.paid`), shooting sticks stance, `Companion` (a walking person) and `SafariGuide` (Themba and Riaan). Guide steps: start, find, read, follow, stalk, shoot, settle, blood, rest.
+- `src/safari_field.js`: .375, .416 and .470 double, 1-6x scope, big-bore silencer, `heavyHit` (uses `minPower`), charges, camera and `photo` goals, protected animals, African sounds, young animals, the 12 missions (`sf_*`, opened in turn with `after`), the open truck and the field guide.
+- Every safari herd has a male, and a mission always has an animal that can finish it (`fitting`, and the `restock` wrapper).
 
-## Not built (planned as `src/safari.js`)
-1. **Travel gate:** the board still labels every map except Texas "Colorado", and Africa opens at level 6 without paying. Use `Tv[k].tab`, `.trip`, `.price`; store `save.africa = {paid}`; send an unpaid save in `bushveld` back to Texas in `py()`.
-2. **Guide:** tracker Themba leads, professional hunter Riaan walks beside you (`r2` bodies in khaki). Steps: lead to real tracks, read them, follow to a downwind spot with a clear view, set up shooting sticks, coach the shot (which animal, broadside or not, another animal behind it, too far), follow blood, tag. Re-track if the herd spooks. They ride in the truck.
-3. **Shooting sticks:** new stance `sticks` in `i2` and `h3`, about eye 1.55, sway 0.3, ends when you walk.
-4. **Rifles:** .375, .416 and .470 double, a 1-6x scope, scope and silencer fits. `minPower` on species is already set; apply it in `u3.land()`. Scale power on heavy animals so a buffalo does not drop in one second.
-5. **Charges:** `danger: 1` is set on buffalo and rhino. Add a `charge` state in `C2.update`, stop `perceive` and `flee` overriding it, let Riaan back you up, and a safe result if it reaches you (mission fails, medical bill, back to camp).
-6. **Camera:** shutter in binocular mode, scored on framing, light and distance; `photo` goal type; keep about 10 small pictures in the save.
-7. **Protected animals:** `photo: 1` is set. Reputation loss, fine, failed mission, status on the menu, record and journal. No pay or XP.
-8. **Missions:** about 12, in order: impala, warthog, zebra and wildebeest, wild dog photo, kudu, three antelope, rhino photo, nyala without a sound, sable, long shot, buffalo with a loan .375, one legendary kudu. Add `after: n` so they unlock in turn.
-9. **Screens:** field guide with 3D portraits, medals by species, safari colours, travel card, compare with your best on the harvest card.
-10. **Other:** open safari truck body, African sounds (`bark`, `bray`, `gnu`, `twitter` are named on species but have no sound yet), young animals in herds.
+## Checked (simulated phone, Chrome on a PC)
+- A bot plays guided hunts and all 12 missions: `node test/guide.mjs sf_kudu 3 x`. A run has a time limit, so now and then one ends without a shot.
+- Heart and lung hit on a buffalo: about 3 to 4 seconds with the big rifles, 12 to 19 with the .308.
+- Old saves, unpaid saves left in the bushveld, new games, all older missions, the ranch, offline load, phone screens both ways up.
+- Frame cost at medium: Texas 8.6 ms, Colorado 8.6 ms, bushveld 9.3 ms.
+
+## Not checked
+- A real phone: speed, heat, touch feel and sound.
+- How hard it is for a person. The bot aims perfectly.
+
+## Ideas left for later
+- Other herds still wind the party fairly often. It costs nothing but Riaan mentions it.
+- Later stages 2 to 4 above.
 
 ## Build and test
-- `cd dev && npm i esbuild && python3 build.py` writes `../index.html` and `../sw.js`. Do not commit `node_modules`.
-- New `var` names in addon files can silently replace short names in the compiled code. Run `python3 test/coll.py src/yourfile.js` from `dev/` after adding any.
-- `test/` holds Playwright scripts. `h.py` is the harness. They write pictures to `/tmp/w` and a few still point there, so create that folder and run them from it or adjust the paths. `a1.py impala,kudu` shows animals, `l1.py` shows the bushveld, `t*.py` and `q*.py` cover older missions, saves, offline and the ranch.
-- Everything so far was tested in a simulated phone browser, not on a real phone.
+- `cd dev && npm i esbuild playwright-core`, then `node build.mjs` (or `python3 build.py`). Both write `../index.html` and `../sw.js`. The list of addon files lives in `build.py`.
+- New `var` names in addon files can silently replace short names in the compiled code. Run `node test/coll.mjs src/yourfile.js` after adding any.
+- Node tests use the installed Chrome and write pictures to `test/out/` (not committed): `guide.mjs` (bot), `field.mjs` (rifles, charges, camera, protected animals), `screens.mjs`, `shop.mjs`, `more.mjs` (ranch, offline, sounds), `old.mjs` (older maps and saves), `view.mjs` (map pictures and frame time), `sheet.mjs` (joins pictures).
+- The older Python scripts still work where Python is installed.

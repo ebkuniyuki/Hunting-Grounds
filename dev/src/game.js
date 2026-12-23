@@ -999,6 +999,7 @@ var C0 = {
         i = e.region.landmarks,
         a = { pan: 0, koppie: 11, camp: e.region.safari ? 19 : 15, feeder: 15, blind: 6, windmill: 6, ruin: 8, cairn: 6 },
         o = (t, n, r) => {
+          if (e.region.safari && Math.hypot(t - e.region.spawn.x, n - e.region.spawn.z + 6) < 13 + r) return !1;
           if (e.roadDist(t, n) < 3.4 + r || e.waterDepth(t, n) > 0 || (e.region.clears && e.keep(t, n) < 0.6)) return !1;
           for (let i of e.ponds) if (Math.hypot(t - i.x, n - i.z) < i.r * 1.25 + r) return !1;
           for (let e of i) if (Math.hypot(t - e.x, n - e.z) < (a[e.type] ?? 5) + r) return !1;
@@ -2189,7 +2190,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         e.ranch && this.dressRanch());
     }
     voice(e, t, n = 1) {
-      ((e.pos.distanceTo(this.camera.position) < 280 || t === `gobble` || t === `bugle`) &&
+      ((e.pos.distanceTo(this.camera.position) < 280 || t === `gobble` || t === `bugle` || t === `bray`) &&
         this.audio?.voice(t, e.pos.x, e.pos.z, e.g.size / Math.max(0.4, n)),
         this.onVoice?.(e, t));
     }
@@ -2847,6 +2848,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
     }
     update(e, t, n) {
       if (!this.ok) return;
+      this.africa = !!t.region.safari;
       let r = this.L,
         i = t.sky,
         a = this.ctx.currentTime,
@@ -3203,7 +3205,7 @@ function e2(e, scId, can) {
       );
     r([0.02, 0, -0.1], [0.02, 0, 0.55], 0.005, [0.2, 0.2, 0.2]);
   } else {
-    let i = t.look === `lever` || (t.look === `bolt` && e === `bolt243`) ? wy : Ty;
+    let i = t.wood || t.look === `lever` || (t.look === `bolt` && e === `bolt243`) ? wy : Ty;
     if (
       (n.tube(
         [
@@ -3230,9 +3232,9 @@ function e2(e, scId, can) {
         ),
           r([e * 0.27, 0.02, 0.26], [0, 0.03, 0.04], 0.003, [0.8, 0.8, 0.7]));
     } else {
-      let e = t.look === `pump` ? 0.78 : t.look === `lever` ? 0.62 : 0.78;
-      (r([0, 0.035, 0.1], [0, 0.035, e], 0.0125, Cy, 0.0095),
-        t.look !== `bolt` && r([0, 0.008, 0.1], [0, 0.008, e - 0.08], 0.011, Cy),
+      let e = t.look === `pump` ? 0.78 : t.look === `lever` || t.look === `double` ? 0.62 : 0.78;
+      (t.look === `double` ? (r([0.0135, 0.034, 0.08], [0.012, 0.034, e], 0.0145, Cy, 0.0125), r([-0.0135, 0.034, 0.08], [-0.012, 0.034, e], 0.0145, Cy, 0.0125), n.box([0, 0.054, 0.16], [0.014, 0.014, 0.008], Cy), n.box([0, 0.054, e - 0.02], [0.004, 0.014, 0.008], [0.8, 0.78, 0.7]), n.box([0, 0.012, 0.02], [0.04, 0.05, 0.13], [0.42, 0.41, 0.39])) : r([0, 0.035, 0.1], [0, 0.035, e], t.power > 2 ? 0.0145 : 0.0125, Cy, 0.0095),
+        t.look !== `bolt` && t.look !== `double` && r([0, 0.008, 0.1], [0, 0.008, e - 0.08], 0.011, Cy),
         t.look === `pump` && r([0, 0.004, 0.3], [0, 0.004, 0.5], 0.025, i),
         t.look === `lever` &&
           n.tube(
@@ -3257,7 +3259,7 @@ function e2(e, scId, can) {
     } else if (sc) {
       let k = sc.zoom[1] > 20 ? 1.4 : sc.zoom[1] > 12 ? 1.2 : 1;
       n.tube([{ p: [0, 0.09, -0.12 * k], rx: 0.024 }, { p: [0, 0.09, -0.06], rx: 0.023 }, { p: [0, 0.09, -0.03], rx: 0.0155 }, { p: [0, 0.09, 0.02], rx: 0.024 }, { p: [0, 0.09, 0.05], rx: 0.0155 }, { p: [0, 0.09, 0.14 * k], rx: 0.0155 }, { p: [0, 0.09, 0.18 * k], rx: 0.025 + 0.009 * (k - 0.8) }, { p: [0, 0.09, 0.27 * k], rx: 0.027 + 0.009 * (k - 0.8) }], { radial: 12, sub: 1, color: ({ u: e }) => (e === 0 || e === 1 ? [0.2, 0.26, 0.42] : [0.09, 0.09, 0.1]) });
-    } else t.kind !== `shotgun` &&
+    } else t.kind !== `shotgun` && t.look !== `double` &&
       n.tube(
         [
           { p: [0, 0.085, -0.1], rx: 0.022 },
@@ -4880,7 +4882,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         c = null;
       if (n.smell) {
         let e = (-i * r.windX - a * r.windZ) / o,
-          l = n.smell * t.mod.smell * X(0.55 + r.wind * 0.16, 0.5, 1.25) * (1 - r.w.rain * 0.45);
+          l = n.smell * t.mod.smell * (t.guided ? 0.72 : 1) * X(0.55 + r.wind * 0.16, 0.5, 1.25) * (1 - r.w.rain * 0.45);
         if (e > 0.8 && o < l) {
           let t = Q(0.8, 0.97, e) * (1 - o / l);
           t > 0.04 && ((s += t * 1.5 + 0.08), (c = `smell`));
@@ -4930,7 +4932,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         ((i += (e % 2 ? 1 : -1) * (e + 1) * 0.5), (s = this.pos.x + Math.sin(i) * a), (c = this.pos.z + Math.cos(i) * a));
       if (((this.target = [X(s, -o, o), X(c, -o, o)]), this.go(`flee`, this.r.range(9, 15)), (this.susp = 1.2), r !== `flee`)) {
         (n !== `shot` && n !== `herd` && this.w.onSpook?.(this, n),
-          (this.S.noise === `snort` || this.S.noise === `growl`) && this.w.voice(this, this.S.noise),
+          (this.S.noise === `snort` || this.S.noise === `growl` || this.S.noise === `bark`) && this.w.voice(this, this.S.noise),
           this.S.bird && this.r.chance(0.65) && (this.flyT = this.r.range(3.5, 6)));
         for (let n of this.herd.members)
           if (n !== this && !n.dead && n.state !== `flee`) {
@@ -5022,7 +5024,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       if (
         !t &&
         (this.tick -= e) < 0 &&
-        (this.perceive(0.25), (this.tick = 0.25), this.state !== `flee` && this.state !== `wounded`)
+        (this.perceive(0.25), (this.tick = 0.25), this.state !== `flee` && this.state !== `wounded` && this.state !== `charge`)
       ) {
         let e = n.player.pos;
         this.susp > 1
@@ -5117,6 +5119,12 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
               (this.yaw += X(this.look, -1, 1) * e * 0.6),
               this.timer > 18 && (this.timer = 18)),
             this.timer < 0 && (this.go(`travel`), (m.goal = null)));
+          break;
+        }
+        case `charge`: {
+          if (!this.chargeStep(e)) break;
+          let t = n.player.pos;
+          ((f = t.x), (p = t.z), (o = i.run), (l = 0.5));
           break;
         }
         case `flee`: {
@@ -5238,6 +5246,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         i.noise &&
           i.noise !== `snort` &&
           i.noise !== `growl` &&
+          i.noise !== `bark` &&
           (i.noise !== `yip` || n.sky.daylight < 0.6) &&
           (i.noise !== `gobble` || (this.g.sex === `m` && n.sky.hour < 12)) &&
           (i.noise !== `bugle` || (this.g.sex === `m` && this.g.age > 2 && n.sky.w.activity > 0.5 && (n.sky.hour < 10.5 || n.sky.hour > 16))) &&
@@ -5785,6 +5794,7 @@ var u4 = (e) => ({ species: e.species, seed: e.seed, sex: e.sex, legend: e.legen
   f4 = { head: `Head`, neck: `Neck`, vital: `Heart and lungs`, gut: `Gut`, body: `Body`, leg: `Leg` },
   p4 = 1.09361;
 function m4(e, t, n) {
+  if (gv[e.species].photo) return { money: 0, xp: 0, rep: 0, bonus: [] };
   let r = gv[e.species],
     i = ry[t.weapon].kind,
     a = n.includes(`pack`) ? 1.25 : 1,
@@ -5826,6 +5836,7 @@ function h4(e, t, n, r) {
       dist: Math.round(n.dist * p4),
       zone: n.zone,
       shots: n.shots,
+      ...(gv[t.species].photo ? { poached: !0 } : {}),
     },
     o = e.best[t.species],
     s = !o || t.score > o.score;
@@ -5841,7 +5852,7 @@ function h4(e, t, n, r) {
     { ...i, entry: a, isBest: s, prev: o, levels: [c, r4(e.xp)] }
   );
 }
-var g4 = (e, t) => r4(t.xp) >= e.level && t.rep >= (e.rep || 0);
+var g4 = (e, t) => r4(t.xp) >= e.level && t.rep >= (e.rep || 0) && (!e.after || !!t.missions[e.after]?.done);
 function _4(e, t) {
   let n = ay[t];
   return !n || e.owned.includes(t) || e.money < n.price || r4(e.xp) < n.level
@@ -5853,7 +5864,7 @@ var v4 = (e, t) => [
       .filter((n) => n.level > e && n.level <= t)
       .map((e) => e.name),
     ...Object.values(T2)
-      .filter((n) => n.level > e && n.level <= t && !n.open)
+      .filter((n) => n.level > e && n.level <= t && !n.open && !n.after)
       .map((e) => `Mission: ${e.name}`),
   ],
   y4 = class {
@@ -5874,8 +5885,8 @@ var v4 = (e, t) => [
         ? ((this.time = 0), this.fail(`Out of time`))
         : !1;
     }
-    spook() {
-      return this.m.noAlert ? this.fail(`An animal caught you`) : !1;
+    spook(e) {
+      return this.m.noAlert && (!this.m.quiet || this.m.quiet === e) ? this.fail(`An animal caught you`) : !1;
     }
     sign(e) {
       let t = !1;
@@ -6089,6 +6100,7 @@ var s3 = 24 / 3600,
           !0,
         ),
         (a.onSpook = (e, t) => this.spooked(e, t)),
+        (a.onCharge = o.safari ? (e, t, n) => this.charging(e, t, n) : null),
         (a.onVoice = (e, t) => {
           t === `gobble` &&
             this.note(`gobble`, `A tom gobbles to the ${l3(e.pos.x - this.p.pos.x, e.pos.z - this.p.pos.z)}.`, 45);
@@ -6162,7 +6174,7 @@ var s3 = 24 / 3600,
         for (let e = 0; e < gv[t].herds; e++) {
           let n = e === 0 && (t === `whitetail` || t === `muley` || this.m.goals.some((e) => e.species === t)),
             [r, i] = this.spot(t, n ? (this.w.region.safari ? 150 : 85) : t === `rabbit` ? 25 : 70, n ? (this.w.region.safari ? 235 : 165) : 600);
-          this.addHerd(t, r, i, this.herdOf(t, e));
+          this.addHerd(t, r, i, addYoung(this, this.herdOf(t, e), t));
         }
       if (this.m.legend) {
         let e = E2[this.m.legend],
@@ -6230,7 +6242,7 @@ var s3 = 24 / 3600,
         10,
         `bad`,
       ),
-        this.run.spook() && this.hud.banner(`Mission failed`, this.run.failed, `bad`));
+        this.run.spook(e.g.species) && this.hud.banner(`Mission failed`, this.run.failed, `bad`));
     }
     update(e) {
       let t = this.w,
@@ -6288,6 +6300,7 @@ var s3 = 24 / 3600,
     fire() {
       let e = this.p,
         t = e.weapon;
+      if (this.guide && e.mode === `binos` && !this.cine && !this.ended && !this.fly) return this.snap();
       if (this.cine || this.ended || e.mode === `binos` || this.fly) return;
       if (e.ride) return this.note(`rideshot`, `Get out before you shoot.`, 4);
       if (e.mode !== `aim`) {
@@ -6310,10 +6323,10 @@ var s3 = 24 / 3600,
       a.forEach((n) => {
         ((n.id = o), (n.weaponId = e.weaponId), (n.bow = t.kind === `bow`));
       });
-      for (let e of this.w.animals) e.calm = e.susp < 0.42 && ![`flee`, `wounded`].includes(e.state);
+      for (let e of this.w.animals) e.calm = e.susp < 0.42 && !isRun(e);
       (this.bullets.push(...a),
         a[0].bow && this.bullets.forEach((e) => this.arrow(e)),
-        (e.kick = t.kind === `bow` ? 0.004 : (0.028 / Math.sqrt(e.scopeZoom) + 0.006) * (t.can?.kick || 1)),
+        (e.kick = t.kind === `bow` ? 0.004 : (0.028 / Math.sqrt(e.scopeZoom) + 0.006) * (t.can?.kick || 1) * X(t.power / 1.5, 1, 2)),
         this.hud.flash(t.kind));
       let s = this.w.audio;
       (s?.shot(t.kind, void 0, void 0, !!t.can), this.queue.push({ t: t.kind === `bow` ? 0.6 : 0.42, f: () => s?.action(t.kind) }));
@@ -6393,7 +6406,8 @@ var s3 = 24 / 3600,
         (r.info = { ...r.info, dist: e.dist, zone: r.bestZone(t.zone), weapon: e.weaponId, shots: r.shotsOn }));
       let o = r.dead;
       this.guide?.hit(r, t.zone);
-      (r.hit(t.zone, i.power * a, this.p.pos),
+      (r.S.photo && this.poach(r),
+        r.hit(r.S.minPower && [`head`, `neck`].includes(t.zone) && i.power < r.S.minPower * 0.5 ? `body` : t.zone, heavyHit(r.S, i.power * a), this.p.pos),
         (e.id !== this.lastMsg || (r.dead && !o)) &&
           ((this.lastMsg = e.id),
           this.hud.hit(
@@ -6671,7 +6685,7 @@ var s3 = 24 / 3600,
         (this.p.body.group.visible = !1),
         (this.p.mode = `walk`),
         (this.p.aimT = 0),
-        (this.w.onSpook = this.w.onVoice = null),
+        (this.w.onSpook = this.w.onVoice = this.w.onCharge = null),
         this.game.persist(),
         { lost: e, haul: this.haul, stat: this.stat, payout: this.payout, run: this.run, lvl0: this.lvl0 }
       );
@@ -6787,7 +6801,7 @@ var f3 = (e, t = ``) =>
         if ((t.preventDefault(), t.stopPropagation(), n.id === `prompt`)) return r.emit(`use`);
         if (n.dataset.call) return ((this.q(`#calls`).hidden = !0), e.hunt?.call(n.dataset.call));
         let i = n.dataset.act;
-        if (i === `aim`) return e.player.mode === `aim` ? r.emit(`fire`) : r.emit(`aim`);
+        if (i === `aim`) return e.player.mode === `aim` || (e.player.mode === `binos` && e.hunt?.guide) ? r.emit(`fire`) : r.emit(`aim`);
         let hk = { up: `rise`, down: `sink` }[i];
         if (hk) {
           (r.hold.add(hk), n.classList.add(`on`));
@@ -6948,7 +6962,7 @@ var f3 = (e, t = ``) =>
         p.innerHTML !== e && (p.innerHTML = e);
       }
       let h = this.q(`.pad .main`),
-        g = n.mode === `aim` ? `fire` : `aim`;
+        g = n.mode === `aim` ? `fire` : n.mode === `binos` && t.guide ? `shutter` : `aim`;
       (this.mainI !== g && ((this.mainI = g), (h.innerHTML = p3[g])),
         this.q(`.pad .a1`).innerHTML !== `` && this.q(`.pad .a1`).classList.toggle(`on`, n.mode === `binos`),
         (this.q(`.pad .a4`).hidden = !o),
@@ -7076,7 +7090,7 @@ var f3 = (e, t = ``) =>
             continue;
           }
           if (!(e.tagged > 0)) continue;
-          let i = e.state === `flee` || e.state === `wounded` ? `run` : e.state === `alert` || e.susp > 0.42 ? `alert` : ``,
+          let i = isRun(e) ? `run` : e.state === `alert` || e.susp > 0.42 ? `alert` : ``,
             a = e.known && (n < 130 || t.binos.zoom > 8),
             o = e.g;
           c(
@@ -7158,7 +7172,7 @@ var f3 = (e, t = ``) =>
         return;
       }
       if (e.weapon.sc) return drawReticle(s, { c, l, u, i, a, f, mask: p }, e.weapon);
-      if (d === `rifle`) {
+      if (d === `rifle` && e.weapon.look !== `double`) {
         let t = u * 0.49;
         (p([[c, t]]), (s.strokeStyle = `#0a0d0b`), (s.lineCap = `butt`));
         let n = (e, t, n, r, i) => {
@@ -7405,7 +7419,7 @@ function E3(
   if (car) {
     let x = h(car.x), y = h(car.z);
     ((f.fillStyle = `#5a1616`), (f.strokeStyle = `#fff`), (f.lineWidth = 2 * p), f.beginPath(), f.rect(x - 9 * p, y - 6 * p, 18 * p, 12 * p), f.fill(), f.stroke());
-    ((f.font = `700 ${14 * p}px 'National Park Variable', sans-serif`), (f.textAlign = `left`), (f.lineWidth = 4 * p), (f.strokeStyle = y3), f.strokeText(`Side-by-side`, x + 13 * p, y - 6 * p), (f.fillStyle = v3), f.fillText(`Side-by-side`, x + 13 * p, y - 6 * p));
+    ((f.font = `700 ${14 * p}px 'National Park Variable', sans-serif`), (f.textAlign = `left`), (f.lineWidth = 4 * p), (f.strokeStyle = y3), f.strokeText(n.safari ? `Truck` : `Side-by-side`, x + 13 * p, y - 6 * p), (f.fillStyle = v3), f.fillText(n.safari ? `Truck` : `Side-by-side`, x + 13 * p, y - 6 * p));
   }
   if (o) {
     ((f.strokeStyle = C3), (f.lineWidth = 4 * p));
@@ -7488,7 +7502,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       let i = (e, t) => `<button data-do="${e}">${t}</button>`;
       this.show(
         `menu`,
-        `<div class="menu"><div><h1>Hunting<br>Grounds</h1><nav><button class="go" data-do="board">Go hunting</button>${i(`shop:weapon`, `Outfitter`)}${i(`journal`, `Hunting journal`)}${i(`record`, `Career record`)}${i(`ranch`, e.ranch ? `My ranch` : `Build your own ranch`)}${i(`saves`, `Saved careers`)}${i(`settings`, `Settings`)}</nav></div><div class="who"><b>${e6(e.name)}</b><span>${t4(t)}, level ${t}</span><span class="bar" role="img" aria-label="${e.xp - n} of ${r - n} XP to the next level"><i style="width:${((e.xp - n) / (r - n)) * 100}%"></i></span><span>${t6(e.money)}</span><span>Reputation ${e.rep}</span></div></div>`,
+        `<div class="menu"><div><h1>Hunting<br>Grounds</h1><nav><button class="go" data-do="board">Go hunting</button>${i(`shop:weapon`, `Outfitter`)}${i(`journal`, `Hunting journal`)}${i(`guide`, `Field guide`)}${i(`record`, `Career record`)}${i(`ranch`, e.ranch ? `My ranch` : `Build your own ranch`)}${i(`saves`, `Saved careers`)}${i(`settings`, `Settings`)}</nav></div><div class="who"><b>${e6(e.name)}</b><span>${t4(t)}, level ${t}</span><span class="bar" role="img" aria-label="${e.xp - n} of ${r - n} XP to the next level"><i style="width:${((e.xp - n) / (r - n)) * 100}%"></i></span><span>${t6(e.money)}</span><span>Reputation ${e.rep}</span>${e.unethical ? `<span class="shame">Unethical hunter</span>` : ``}</div></div>`,
       );
     }
     do_board() {
@@ -7508,12 +7522,12 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .map(([n, r]) => {
             let i = g4(r, e),
               a = e.missions[n]?.done;
-            return `<button class="mis ${n === this.sel ? `sel` : ``} ${i ? `` : `lock`}" ${i ? `data-do="pick:${n}"` : `disabled`}><b>${r.name}</b><span class="pay">${r.open ? `Free hunt` : t6(r.pay * (a ? 0.4 : 1))}</span><small>${i ? (r.open ? `Any species, any time` : r.goals.map((e) => e.text).join(`, `) + (r.time ? `, ${r.time / 60} min` : ``)) : t < r.level ? `Opens at level ${r.level}` : `Needs ${r.rep} reputation`}</small><span class="lv">${a ? `Done ${a > 1 ? a + `x` : ``}` : r6(r.difficulty)}</span></button>`;
+            return `<button class="mis ${n === this.sel ? `sel` : ``} ${i ? `` : `lock`}" ${i ? `data-do="pick:${n}"` : `disabled`}><b>${r.name}</b><span class="pay">${r.open ? `Free hunt` : t6(r.pay * (a ? 0.4 : 1))}</span><small>${i ? (r.open ? `Any species, any time` : r.goals.map((e) => e.text).join(`, `) + (r.time ? `, ${r.time / 60} min` : ``)) : t < r.level ? `Opens at level ${r.level}` : r.after && !e.missions[r.after]?.done ? `Finish ${T2[r.after].name} first` : `Needs ${r.rep} reputation`}</small><span class="lv">${a ? `Done ${a > 1 ? a + `x` : ``}` : r6(r.difficulty)}</span></button>`;
           })
           .join(``);
       (this.show(
         `board`,
-        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><div class="where" role="group" aria-label="Where to hunt">${Object.entries(Tv).map(([k, v]) => `<button data-do="travel:${k}" aria-pressed="${k === rid}" ${t < (v.level || 1) ? `disabled` : ``}>${v.tab}${t < (v.level || 1) ? `<small>Level ${v.level}</small>` : tripPaid(e, k) ? `` : `<small>${t6(v.price)} trip</small>`}</button>`).join(``)}</div><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
+        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><div class="where" role="group" aria-label="Where to hunt">${Object.entries(Tv).map(([k, v]) => `<button data-do="travel:${k}" aria-pressed="${k === rid}" ${t < (v.level || 1) ? `disabled` : ``}>${v.tab}${t < (v.level || 1) ? `<small>Level ${v.level}</small>` : tripPaid(e, k) ? `` : `<small>${t6(v.price)} trip</small>`}</button>`).join(``)}</div><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.open && n.safari ? `No list and no clock. Themba finds the tracks, you decide what is worth taking.` : r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
       ),
         (this.el.querySelector(`.missions`).scrollTop = o),
         E3(this.el.querySelector(`canvas`), this.topo(), n, { known: e.landmarks }));
@@ -7572,7 +7586,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .map(([e, r]) => {
             let i = t.owned.includes(e),
               o = r.slot === `weapon`;
-            return `<article class="good-i">${o ? `<div class="pic"><img alt="" src="${this.g.weaponShot(e)}"></div>` : ``}<h3>${r.name}</h3>${o ? `<span class="muted">${r.cal}, ${r.mag} in the ${r.kind === `bow` ? `quiver` : `magazine`}</span><div class="bars">${a(`Power`, (r.power * (r.pellets ? 3 : 1)) / 1.35)}${a(`Reach`, r.kind === `rifle` ? r.zero / 190 : r.zero / 120)}${a(`Accuracy`, r.kind === `shotgun` ? 0.3 : 1.15 - r.moa / 6)}${a(`Quiet`, 1 - (r.noise * (CANS[t.cans[e]]?.quiet || 1)) / 400)}</div>` : ``}${r.slot === `scope` ? `<span class="muted">${r.zoom[0]}-${r.zoom[1]}x. Fits: ${r.fits.map((k) => ry[k].name.toLowerCase()).join(`, `)}</span>` : ``}${r.slot === `muzzle` ? `<span class="muted">Heard ${Math.round((1 - r.quiet) * 100)}% less far, ${Math.round((1 - r.kick) * 100)}% less kick. Fits: ${r.fits.map((k) => ry[k].name.toLowerCase()).join(`, `)}</span>` : ``}<p>${r.desc}</p>${r.slot === `muzzle` && i ? `<div class="seg" role="group" aria-label="Mount on">${r.fits.filter((k) => t.owned.includes(k)).map((k) => `<button data-do="can:${t.cans[k] === e ? `` : e}:${k}" aria-pressed="${t.cans[k] === e}">${t.cans[k] === e ? `On the ` : `Put on `}${ry[k].name.toLowerCase()}</button>`).join(``) || `<span class="muted">You do not own a gun it fits yet.</span>`}</div>` : ``}${r.slot === `scope` && i ? `<div class="seg" role="group" aria-label="Mount on">${r.fits.filter((k) => t.owned.includes(k)).map((k) => `<button data-do="mount:${t.scopes[k] === e ? `` : e}:${k}" aria-pressed="${t.scopes[k] === e}">${t.scopes[k] === e ? `On the ` : `Put on `}${ry[k].name.toLowerCase()}</button>`).join(``) || `<span class="muted">You do not own a gun it fits yet.</span>`}</div>` : ``}<div class="row"><span class="price">${r.price ? t6(r.price) : `Yours`}</span>${i ? (o ? (t.weapon === e ? `<span class="good"><b>Carrying</b></span>` : `<button class="btn alt sm" data-do="equip:${e}">Carry this</button>`) : `<span class="good"><b>Owned</b></span>`) : r.needs && !t.owned.includes(r.needs) ? `<span class="muted">Needs the ${iy[r.needs].name.toLowerCase()}</span>` : n < r.level ? `<span class="muted">Opens at level ${r.level}</span>` : t.money < r.price ? `<span class="muted">${t6(r.price - t.money)} short</span>` : `<button class="btn sm" data-do="buy:${e}">Buy</button>`}</div></article>`;
+            return `<article class="good-i">${o ? `<div class="pic"><img alt="" src="${this.g.weaponShot(e)}"></div>` : ``}<h3>${r.name}</h3>${o ? `<span class="muted">${r.cal}, ${r.mag} in the ${r.kind === `bow` ? `quiver` : `magazine`}</span><div class="bars">${a(`Power`, Math.sqrt((r.power * (r.pellets ? 3 : 1)) / 3.3))}${a(`Reach`, r.kind === `rifle` ? r.zero / 190 : r.zero / 120)}${a(`Accuracy`, r.kind === `shotgun` ? 0.3 : 1.15 - r.moa / 6)}${a(`Quiet`, 1 - (r.noise * (CANS[t.cans[e]]?.quiet || 1)) / 400)}</div>` : ``}${r.slot === `scope` ? `<span class="muted">${r.zoom[0]}-${r.zoom[1]}x. Fits: ${r.fits.map((k) => ry[k].name.toLowerCase()).join(`, `)}</span>` : ``}${r.slot === `muzzle` ? `<span class="muted">Heard ${Math.round((1 - r.quiet) * 100)}% less far, ${Math.round((1 - r.kick) * 100)}% less kick. Fits: ${r.fits.map((k) => ry[k].name.toLowerCase()).join(`, `)}</span>` : ``}<p>${r.desc}</p>${r.slot === `muzzle` && i ? `<div class="seg" role="group" aria-label="Mount on">${r.fits.filter((k) => t.owned.includes(k)).map((k) => `<button data-do="can:${t.cans[k] === e ? `` : e}:${k}" aria-pressed="${t.cans[k] === e}">${t.cans[k] === e ? `On the ` : `Put on `}${ry[k].name.toLowerCase()}</button>`).join(``) || `<span class="muted">You do not own a gun it fits yet.</span>`}</div>` : ``}${r.slot === `scope` && i ? `<div class="seg" role="group" aria-label="Mount on">${r.fits.filter((k) => t.owned.includes(k)).map((k) => `<button data-do="mount:${t.scopes[k] === e ? `` : e}:${k}" aria-pressed="${t.scopes[k] === e}">${t.scopes[k] === e ? `On the ` : `Put on `}${ry[k].name.toLowerCase()}</button>`).join(``) || `<span class="muted">You do not own a gun it fits yet.</span>`}</div>` : ``}<div class="row"><span class="price">${r.price ? t6(r.price) : `Yours`}</span>${i ? (o ? (t.weapon === e ? `<span class="good"><b>Carrying</b></span>` : `<button class="btn alt sm" data-do="equip:${e}">Carry this</button>`) : `<span class="good"><b>Owned</b></span>`) : r.needs && !t.owned.includes(r.needs) ? `<span class="muted">Needs the ${iy[r.needs].name.toLowerCase()}</span>` : n < r.level ? `<span class="muted">Opens at level ${r.level}</span>` : t.money < r.price ? `<span class="muted">${t6(r.price - t.money)} short</span>` : `<button class="btn sm" data-do="buy:${e}">Buy</button>`}</div></article>`;
           })
           .join(``);
       this.show(
@@ -7615,6 +7629,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           [`Shot`, `${n.dist} yd`],
           [`Weapon`, ry[n.weapon]?.cal || n.weapon],
           [`Date`, n6(n.date)],
+          ...(n.poached ? [[`Status`, `Protected, taken illegally`]] : []),
         ]
           .map(([e, t]) => `<div><dt>${e}</dt><dd>${e6(t)}</dd></div>`)
           .join(
@@ -7646,6 +7661,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           [`Miles walked`, (t.walked / 1609).toFixed(1)],
           [`Animals spooked`, t.spooked],
           [`Wounded or left behind`, t.lost],
+          ...(e.unethical ? [[`Protected animals shot`, e.unethical.n]] : []),
           [`Missions completed`, Object.values(e.missions).reduce((e, t) => e + t.done, 0)],
         ]
           .map(([e, t]) => `<div class="ln"><span>${e}</span><b>${t}</b></div>`)
@@ -7803,7 +7819,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         i = e.tier;
       this.show(
         `harvest`,
-        `<section class="tag"><i class="hole"></i><div><h2>${e6(e.name || r.name)}</h2><p>${e.detail}, ${e.age} years old, ${e.morphName.toLowerCase()}</p></div><div><div class="score">${e.scoreText}</div><p class="tier t${i}">${o4[i][0]}, rated ${e.rating} of 100</p></div>${t.isBest ? `<div class="best">${t.prev ? `Personal best, was ${t.prev.text}` : `First ${r.short.toLowerCase()} in the book`}</div>` : ``}<dl class="facts">${[
+        `<section class="tag"><i class="hole"></i><div><h2>${e6(e.name || r.name)}</h2><p>${e.detail}, ${e.age} years old, ${e.morphName.toLowerCase()}</p></div><div><div class="score">${e.scoreText}</div><p class="tier t${i}">${o4[i][0]}, rated ${e.rating} of 100</p></div>${t.isBest ? `<div class="best">${t.prev ? `Personal best, was ${t.prev.text}` : `First ${r.short.toLowerCase()} in the book`}</div>` : t.prev ? `<div class="muted">Your best is ${t.prev.text}</div>` : ``}${r.photo ? `<p class="bad"><b>Protected animal. This goes on your record, and it earns nothing.</b></p>` : ``}<dl class="facts">${[
           [`Weight`, `${e.weight < 10 ? e.weight.toFixed(1) : Math.round(e.weight)} lb`],
           [`Distance`, `${Math.round(n.dist * p4)} yd`],
           [`Placement`, f4[n.zone]],
@@ -8063,6 +8079,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     }
     menuScene() {
       let e = this.world;
+      e.onCharge = null;
       (e.clearAnimals(),
         (e.time = 5),
         (e.player = { active: !1, pos: new U(999, 0, 999) }),

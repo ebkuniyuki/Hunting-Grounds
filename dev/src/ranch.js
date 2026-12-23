@@ -34,7 +34,7 @@ function scoreExotic(v, rng, age, quality, force, mean) {
 var SCORED = { axis: scoreExotic, blackbuck: scoreExotic, oryx: scoreExotic };
 function youngster(v) {
   v.rack = null; v.horn = 0; v.score = v.weight; v.scoreText = `${Math.round(v.weight)} lb`; v.rating = 5;
-  v.detail = v.species === `oryx` ? `Calf` : `Fawn`;
+  v.detail = YOUNG[v.species] || (v.species === `oryx` ? `Calf` : `Fawn`);
 }
 function hornTubes(b, g, big) {
   let k = m2 / big, L = g.horn * k, dark = ({ u, s }) => m0([0.2, 0.17, 0.14], [0.07, 0.06, 0.06], X(u * 1.4)).map((e) => e * (Math.sin(u * 70) > 0.1 ? 1.25 : 0.85));

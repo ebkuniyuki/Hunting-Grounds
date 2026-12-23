@@ -179,13 +179,13 @@ var SideBySide = class {
     for (let z of [0.26, -0.56]) dv(b, [-0.56, 1.9, z], [0.56, 1.9, z], 0.028, dk);
     b.box([0, 1.94, -0.15], [1.2, 0.045, 0.9], dk); b.box([0, 0.9, -1.08], [1.26, 0.07, 0.98], dk); b.box([0, 1.05, -1.55], [1.26, 0.24, 0.05], red); b.box([0, 1.05, -0.62], [1.26, 0.24, 0.05], dk);
     b.tube([{ p: [0.31, 1.13, 0.4], rx: 0.17 }, { p: [0.31, 1.15, 0.38], rx: 0.17 }], { radial: 12, sub: 1, color: () => dk, ref: [1, 0, 0] });
-    this.body = lv(b); warm(this.body.material, 0.18); this.group = new ci(); this.group.add(this.body); this.group.rotation.order = `YXZ`;
+    this.seats = spot.truck ? truckSeats : null; this.body = lv(spot.truck ? truckBody() : b); warm(this.body.material, 0.18); this.group = new ci(); this.group.add(this.body); this.group.rotation.order = `YXZ`;
     this.wheels = [];
-    for (let [x, z] of [[0.66, 0.98], [-0.66, 0.98], [0.66, -0.98], [-0.66, -0.98]]) {
+    let tk = spot.truck; for (let [x, z] of tk ? [[0.8, 1.32], [-0.8, 1.32], [0.8, -1.25], [-0.8, -1.25]] : [[0.66, 0.98], [-0.66, 0.98], [0.66, -0.98], [-0.66, -0.98]]) {
       let t = new p0();
       t.tube([{ p: [-0.13, 0, 0], rx: 0.33 }, { p: [-0.1, 0, 0], rx: 0.37 }, { p: [0.1, 0, 0], rx: 0.37 }, { p: [0.13, 0, 0], rx: 0.33 }],
         { radial: 16, sub: 1, ref: [0, 1, 0], color: ({ c: q, s, u: k }) => ((k === 0 || k === 1) && Math.hypot(q, s) < 0.1 ? [0.55, 0.56, 0.58] : [0.1, 0.1, 0.1].map((v) => v * (Math.sin(Math.atan2(s, q) * 8) > 0 ? 1.5 : 1))) });
-      let m = lv(t), h = new ci(); h.add(m); h.position.set(x, 0.37, z); this.group.add(h); this.wheels.push({ h, m, front: z > 0 });
+      let m = lv(t), h = new ci(); h.add(m); h.position.set(x, tk ? 0.44 : 0.37, z); tk && m.scale.setScalar(1.2); this.group.add(h); this.wheels.push({ h, m, front: z > 0 });
     }
     this.lamp = w.headlamp; w.scene.add(this.group); this.place(0);
   }
@@ -230,7 +230,7 @@ o2.prototype.driveUpdate = function (e, t) {
   c.drive(e, n);
   let v = Math.abs(c.v), g = c.group; this.pos.copy(c.pos); this.yaw = c.yaw; this.speed = v; this.moved += 0;
   this.surface = this.w.terrain.surface(c.pos.x, c.pos.z); this.sprinting = !1; this.cover = 0; this.visible = 1; this.noise = 48 + v * 8; this.winded = Math.max(0, this.winded - e / 9);
-  let b = this.body.group, o = new U(0.31, 0.12, -0.14).applyEuler(g.rotation); b.position.copy(c.pos).add(o); b.rotation.order = `YXZ`; b.rotation.copy(g.rotation);
+  let b = this.body.group, o = new U(...(c.seats?.D || [0.31, 0.12, -0.14])).applyEuler(g.rotation); b.position.copy(c.pos).add(o); b.rotation.order = `YXZ`; b.rotation.copy(g.rotation);
   this.body.animate(e, { speed: 0, stance: `blind`, aim: !1, sprint: !1, use: !1 }); this.body.gun.visible = !1;
   let L = this.w.headlamp, dark = 1 - this.w.sky.daylight; L.intensity = dark > 0.3 ? 90 * dark : 0; L.position.set(c.pos.x + Math.sin(c.yaw) * 5, c.pos.y + 2.2, c.pos.z + Math.cos(c.yaw) * 5);
   this.w.audio?.motor(`utv`, 0.35 + X(v / 14) * 0.4, 46 + v * 7 + Math.abs(n.my) * 14);
