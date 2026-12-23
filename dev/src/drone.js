@@ -139,7 +139,7 @@ Object.assign(u3.prototype, {
   P.populate = function (region) {
     pop.call(this, region); let key = regionKey(region), n = 0; if (region.ranch) return;
     for (let r of (this.save.regulars || []).filter((e) => e.region === key)) {
-      if (n > 1 || !this.r.chance(0.65)) continue; let herds = this.w.herds.filter((h) => h.sp === r.species || h.members[0]?.g.species === r.species), best = null;
+      if (n > (r.collar ? 2 : 1) || (!r.collar && !this.r.chance(0.65))) continue; let herds = this.w.herds.filter((h) => h.sp === r.species || h.members[0]?.g.species === r.species), best = null;
       for (let h of herds) for (let a of h.members) a.g.sex === r.sex && !plain(a.g) && a.g.rating <= r.rating && (!best || a.g.rating < best.g.rating) && (best = a); if (!best) continue;
       let h = best.herd, g = born(r); g.name = r.name; best.remove(); h.members.splice(h.members.indexOf(best), 1); this.w.animals.splice(this.w.animals.indexOf(best), 1);
       let a = new C2(this.w, g, h, h.x + this.r.range(-4, 4), h.z + this.r.range(-4, 4)); a.regular = r; h.members.push(a); this.w.animals.push(a); n++;
@@ -149,11 +149,11 @@ Object.assign(u3.prototype, {
     let S = this.save, L = (S.regulars ||= []), key = regionKey(this.w.region), t = this.w.time;
     if (!this.w.region.ranch) for (let a of this.w.animals) {
       let g = a.g, old = a.regular; if (a.dead) { old && L.splice(L.indexOf(old), 1); continue; } if (!a.known || a.gone || plain(g)) continue;
-      if (old) { old.seen++; old.date = new Date().toISOString(); old.x = Math.round(a.pos.x); old.z = Math.round(a.pos.z); continue; }
-      if (!this.isMarked(a) && g.rating < 62) continue; let r = { region: key, species: g.species, seed: g.seed, sex: g.sex, ...(g.ro ? { ro: g.ro } : {}), rating: Math.round(g.rating), text: g.scoreText, detail: g.detail, seen: 1, date: new Date().toISOString(), x: Math.round(a.pos.x), z: Math.round(a.pos.z) };
-      if (born(r).scoreText !== g.scoreText || L.some((e) => e.seed === r.seed)) continue; r.name = `${first[g.seed % 12]} ${last[Math.floor(g.seed / 12) % 12]}`; L.push(r);
+      if (old) { a.collar && (old.collar = 1); old.seen++; old.date = new Date().toISOString(); old.x = Math.round(a.pos.x); old.z = Math.round(a.pos.z); continue; }
+      if (!this.isMarked(a) && !a.collar && g.rating < 62) continue; let r = { region: key, species: g.species, seed: g.seed, sex: g.sex, ...(g.ro ? { ro: g.ro } : {}), rating: Math.round(g.rating), text: g.scoreText, detail: g.detail, seen: 1, date: new Date().toISOString(), x: Math.round(a.pos.x), z: Math.round(a.pos.z) };
+      if (born(r).scoreText !== g.scoreText || L.some((e) => e.seed === r.seed)) continue; a.collar && (r.collar = 1); r.name = `${first[g.seed % 12]} ${last[Math.floor(g.seed / 12) % 12]}`; L.push(r);
     }
-    L.sort((a, b) => b.rating - a.rating); L.length > 24 && (L.length = 24); return end.call(this);
+    L.sort((a, b) => (b.collar || 0) - (a.collar || 0) || b.rating - a.rating); L.length > 24 && (L.length = 24); return end.call(this);
   };
 }
 
@@ -188,7 +188,7 @@ Object.assign(o6.prototype, {
     let L = this.g.save.regulars || [], r = L.find((e) => e.seed === Number(seed)) || L[0], T = (e) => Tv[e.region]?.name || ``;
     if (!r) return this.show(`journal`, `<section class="sheet center">${i6(`Animals you know`)}<div class="body stack"><p>Nobody in here yet. Mark an animal with the drone or binoculars, or get a good look at a really big one. If you leave it alive, it is still out there on your next hunt.</p><button class="btn" data-do="board">Go hunting</button></div></section>`);
     let top = this.el.querySelector(`.list`)?.scrollTop || 0, g = l4(r.species, r.seed, { sex: r.sex, ...(r.ro || {}) }); this.g.showcase(u4(g));
-    this.show(`journal`, `<section class="sheet side">${i6(`Animals you know`)}<div class="plaque"><h3>${e6(r.name)}</h3><p><b>${e6(r.text)}</b>, rated ${r.rating}</p><dl class="facts">${[[`Kind`, `${gv[r.species].name}, ${r.detail.toLowerCase()}`], [`Age`, `${g.age} yr`], [`Coat`, g.morphName], [`Seen`, `${r.seen} time${r.seen > 1 ? `s` : ``}`], [`Last seen`, n6(r.date)], [`Where`, T(r)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${e6(v)}</dd></div>`).join(``)}</dl></div><div class="tabs"><button aria-selected="false" data-do="journal">Tagged</button><button aria-selected="true" data-do="known">Still out there</button></div><div class="list body" style="padding:0">${L.map((e) => `<button class="entry ${e === r ? `sel` : ``}" data-do="known:${e.seed}"><b>${e6(e.name)}</b><span class="tier">${e.rating}</span><small>${gv[e.species].short}, ${T(e)}</small></button>`).join(``)}</div></section>`);
+    this.show(`journal`, `<section class="sheet side">${i6(`Animals you know`)}<div class="plaque"><h3>${e6(r.name)}</h3><p><b>${e6(r.text)}</b>, rated ${r.rating}</p><dl class="facts">${[[`Kind`, `${gv[r.species].name}, ${r.detail.toLowerCase()}`], [`Age`, `${g.age} yr`], [`Coat`, g.morphName], [`Seen`, `${r.seen} time${r.seen > 1 ? `s` : ``}`], [`Last seen`, n6(r.date)], [`Where`, T(r)], ...(r.collar ? [[`Research tag`, `Yes, shows on your map`]] : [])].map(([k, v]) => `<div><dt>${k}</dt><dd>${e6(v)}</dd></div>`).join(``)}</dl></div><div class="tabs"><button aria-selected="false" data-do="journal">Tagged</button><button aria-selected="true" data-do="known">Still out there</button></div><div class="list body" style="padding:0">${L.map((e) => `<button class="entry ${e === r ? `sel` : ``}" data-do="known:${e.seed}"><b>${e6(e.name)}</b><span class="tier">${e.rating}</span><small>${gv[e.species].short}, ${T(e)}</small></button>`).join(``)}</div></section>`);
     this.el.querySelector(`.list`).scrollTop = top;
   },
 });

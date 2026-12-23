@@ -3161,6 +3161,11 @@ function py(e) {
     (n.garage.up && typeof n.garage.up == `object`) || (n.garage.up = {}),
     (n.garage.paint && typeof n.garage.paint == `object`) || (n.garage.paint = {}),
     (n.cams = (Array.isArray(n.cams) ? n.cams : []).filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && Array.isArray(c.pics) && Array.isArray(c.seen))),
+    (n.rank = Math.min(6, Math.max(0, n.rank | 0))),
+    (n.jobs && typeof n.jobs == `object` && [`daily`, `weekly`].every((k) => Array.isArray(n.jobs[k]) && n.jobs[k].every((j) => j && JOBS[j.k] && (!j.sp || gv[j.sp]) && (!j.reg || Tv[j.reg])))) || (n.jobs = null),
+    n.jobs && ((n.jobs.n = n.jobs.n | 0), (n.jobs.client && gv[n.jobs.client.sp] && Tv[n.jobs.client.reg]) || (n.jobs.client = null)),
+    [`field`, `photoSales`, `darts`, `places`].forEach((k) => (n[k] && typeof n[k] == `object` && !Array.isArray(n[k])) || (n[k] = {})),
+    (n.photoRep = +n.photoRep || 0),
     (n.v = cy), n);
 }
 var my = (e) => {
@@ -5381,7 +5386,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
       t.chance(i) &&
         (c = t.weighted([
           [`feed`, 3],
-          [`drink`, n.water * 0.8],
+          [`drink`, n.water * 1.5],
           [`roam`, 0.9],
         ]));
       let l = null;
@@ -6355,7 +6360,7 @@ var s3 = 24 / 3600,
     fire() {
       let e = this.p,
         t = e.weapon;
-      if (this.guide && e.mode === `binos` && !this.cine && !this.ended && !this.fly) return this.snap();
+      if (e.mode === `binos` && !this.cine && !this.ended && !this.fly) return this.snap();
       if (this.cine || this.ended || e.mode === `binos` || this.fly) return;
       if (e.ride) return this.note(`rideshot`, `Get out before you shoot.`, 4);
       if (e.mode !== `aim`) {
@@ -7016,7 +7021,7 @@ var f3 = (e, t = ``) =>
         p.innerHTML !== e && (p.innerHTML = e);
       }
       let h = this.q(`.pad .main`),
-        g = n.mode === `aim` ? `fire` : n.mode === `binos` && t.guide ? `shutter` : `aim`;
+        g = n.mode === `aim` ? `fire` : n.mode === `binos` ? `shutter` : `aim`;
       (this.mainI !== g && ((this.mainI = g), (h.innerHTML = p3[g])),
         this.q(`.pad .a1`).innerHTML !== `` && this.q(`.pad .a1`).classList.toggle(`on`, n.mode === `binos`),
         (this.q(`.pad .a4`).hidden = !o),
@@ -7565,7 +7570,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       let i = (e, t) => `<button data-do="${e}">${t}</button>`;
       this.show(
         `menu`,
-        `<div class="menu"><div><h1>Hunting<br>Grounds</h1><nav><button class="go" data-do="board">Go hunting</button>${i(`shop:weapon`, `Outfitter`)}${i(`journal`, `Hunting journal`)}${i(`guide`, `Field guide`)}${i(`record`, `Career record`)}${i(`ranch`, e.ranch ? `My ranch` : `Build your own ranch`)}${i(`saves`, `Saved careers`)}${i(`settings`, `Settings`)}</nav></div><div class="who"><b>${e6(e.name)}</b><span>${t4(t)}, level ${t}</span><span class="bar" role="img" aria-label="${e.xp - n} of ${r - n} XP to the next level"><i style="width:${((e.xp - n) / (r - n)) * 100}%"></i></span><span>${t6(e.money)}</span><span>Reputation ${e.rep}</span>${e.unethical ? `<span class="shame">Unethical hunter</span>` : ``}</div></div>`,
+        `<div class="menu"><div><h1>Hunting<br>Grounds</h1><nav><button class="go" data-do="board">Go hunting</button>${i(`shop:weapon`, `Outfitter`)}${i(`journal`, `Hunting journal`)}${i(`guide`, `Field guide`)}${i(`record`, `Career record`)}${i(`ranch`, e.ranch ? `My ranch` : `Build your own ranch`)}${i(`saves`, `Saved careers`)}${i(`settings`, `Settings`)}</nav></div><div class="who"><b>${e6(e.name)}</b><span>${rankName(e)}, level ${t}</span><span class="bar" role="img" aria-label="${e.xp - n} of ${r - n} XP to the next level"><i style="width:${((e.xp - n) / (r - n)) * 100}%"></i></span><span>${t6(e.money)}</span><span>Reputation ${e.rep}</span>${e.unethical ? `<span class="shame">Unethical hunter</span>` : ``}</div></div>`,
       );
     }
     do_board() {
@@ -7713,7 +7718,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         r = (e, t) => `<div><b>${t}</b><span>${e}</span></div>`;
       this.show(
         `record`,
-        `<section class="sheet">${i6(`Career record`, t6(e.money))}<div class="body"><div class="figs">${r(`${t4(n)}, ${(n4(n + 1) - e.xp).toLocaleString()} XP to go`, `Level ${n}`)}${r(`Reputation`, e.rep)}${r(`Animals tagged`, e.journal.length)}${r(`Hunts`, t.hunts)}${r(`Shots on target`, t.shots ? Math.min(100, Math.round((t.hits / t.shots) * 100)) + `%` : `None yet`)}${r(`One-shot kills`, t.clean)}${r(`Longest shot`, t.longest ? `${t.longest} yd` : `None yet`)}${r(`Earned`, t6(t.earned))}</div><div class="cols"><div><h3>Personal bests</h3>${Object.entries(
+        `<section class="sheet">${i6(`Career record`, t6(e.money))}<div class="body"><div class="figs">${r(`${rankName(e)}, ${(n4(n + 1) - e.xp).toLocaleString()} XP to go`, `Level ${n}`)}${r(`Reputation`, e.rep)}${r(`Animals tagged`, e.journal.length)}${r(`Hunts`, t.hunts)}${r(`Shots on target`, t.shots ? Math.min(100, Math.round((t.hits / t.shots) * 100)) + `%` : `None yet`)}${r(`One-shot kills`, t.clean)}${r(`Longest shot`, t.longest ? `${t.longest} yd` : `None yet`)}${r(`Earned`, t6(t.earned))}</div><div class="cols"><div><h3>Personal bests</h3>${Object.entries(
           gv,
         )
           .map(
@@ -7742,7 +7747,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
               return `<div class="slot"><b>Career ${e}, empty</b><button class="btn alt sm" data-do="new:${e}" style="justify-self:start">Start here</button></div>`;
             let r = r4(n.xp),
               i = this.del === String(e);
-            return `<div class="slot"><div><b>${e6(n.name)}</b>${e === t ? ` <span class="good">(playing)</span>` : ``}<br><span class="muted">${t4(r)}, level ${r}, ${t6(n.money)}, ${n.journal.length} tagged</span></div><div class="row">${e === t ? `<button class="btn alt sm" data-do="copy">Copy save code</button>` : `<button class="btn sm" data-do="load:${e}">Play</button>`}<button class="btn alt sm" data-do="del:${e}">${i ? `Tap again to delete for good` : `Delete`}</button></div></div>`;
+            return `<div class="slot"><div><b>${e6(n.name)}</b>${e === t ? ` <span class="good">(playing)</span>` : ``}<br><span class="muted">${rankName(n)}, level ${r}, ${t6(n.money)}, ${n.journal.length} tagged</span></div><div class="row">${e === t ? `<button class="btn alt sm" data-do="copy">Copy save code</button>` : `<button class="btn sm" data-do="load:${e}">Play</button>`}<button class="btn alt sm" data-do="del:${e}">${i ? `Tap again to delete for good` : `Delete`}</button></div></div>`;
           })
           .join(``);
       (this.show(
@@ -7915,7 +7920,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .map(([e, t]) => `<div><b>${t}</b><span>${e}</span></div>`)
           .join(
             ``,
-          )}</div>${n > e.lvl0 ? `<p class="good"><b>You reached level ${n}, ${t4(n)}.</b>${r.length ? `<br>Now open: ${r.join(`, `)}` : ``}</p>` : ``}${e.run.failed ? `<p class="bad">${e.run.m.name} failed: ${e.run.failed.toLowerCase()}.</p>` : ``}${e.lost ? `<p class="bad">${e.lost} animal${e.lost > 1 ? `s` : ``} hit and not recovered. That cost you ${e.lost * 3} reputation.</p>` : ``}<div>${e.haul.length ? e.haul.map((e) => `<div class="ln"><span><b>${e6(e.name || gv[e.species].name)}</b><br><span class="muted">${e.text}</span></span><b>${e.rating}</b></div>`).join(``) : `<p class="muted">Nothing tagged this trip.</p>`}</div>${this.ranchNews()}<div class="row">${this.g.world.region.ranch ? `<button class="btn" data-do="ranch:office">Ranch office</button>` : `<button class="btn" data-do="board">Hunt again</button>${t.ranch ? `<button class="btn alt" data-do="ranch:office">My ranch</button>` : ``}`}<button class="btn alt" data-do="shop:weapon">Outfitter</button><button class="btn alt" data-do="menu">Lodge</button></div></div></section>`,
+          )}</div>${n > e.lvl0 ? `<p class="good"><b>You reached level ${n}.</b>${r.length ? `<br>Now open: ${r.join(`, `)}` : ``}</p>` : ``}${e.run.failed ? `<p class="bad">${e.run.m.name} failed: ${e.run.failed.toLowerCase()}.</p>` : ``}${e.lost ? `<p class="bad">${e.lost} animal${e.lost > 1 ? `s` : ``} hit and not recovered. That cost you ${e.lost * 3} reputation.</p>` : ``}<div>${e.haul.length ? e.haul.map((e) => `<div class="ln"><span><b>${e6(e.name || gv[e.species].name)}</b><br><span class="muted">${e.text}</span></span><b>${e.rating}</b></div>`).join(``) : `<p class="muted">Nothing tagged this trip.</p>`}</div>${this.ranchNews()}<div class="row">${this.g.world.region.ranch ? `<button class="btn" data-do="ranch:office">Ranch office</button>` : `<button class="btn" data-do="board">Hunt again</button>${t.ranch ? `<button class="btn alt" data-do="ranch:office">My ranch</button>` : ``}`}<button class="btn alt" data-do="shop:weapon">Outfitter</button><button class="btn alt" data-do="menu">Lodge</button></div></div></section>`,
       );
     }
   },
@@ -8288,7 +8293,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       t > e &&
         setTimeout(
           () => {
-            (this.hud.banner(`Level ${t}`, `${t4(t)}. New gear and missions are open back at the lodge.`, ``),
+            (this.hud.banner(`Level ${t}`, `New gear and missions are open back at the lodge.`, ``),
               this.audio.ui(`good`));
           },
           this.hunt?.payout ? 4800 : 300,

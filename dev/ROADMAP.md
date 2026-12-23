@@ -13,8 +13,17 @@ Branch `wilderness`, checkpoint tag `before-wilderness`.
 | 7E, 10 Vehicles | 5 vehicles, 4 upgrades each, paint. Same driving model as before | `src/outfit.js` |
 | 5 My Ranch | 8 properties (2 in Africa), several at once, 14 kinds of stock, planting, cabins, barn, parking, lights, guest income | `src/estate.js`, `src/ranch.js` |
 
-## Stage 2: contracts and career (next)
-Daily and weekly contracts, seven named ranks, photography pay on every map, research assignments, guided contracts, exploration journal, notifications for new contracts.
+## Stage 2: contracts and career (built 2026-12-23)
+| Brief | What exists now | File |
+|---|---|---|
+| 6 Ranks | Seven ranks with checklists, one-time cash and real perks | `src/career.js` |
+| 6 Contracts | 3-4 daily, 2-3 weekly, 17 kinds, one swap a day, rotate on the local date | `src/career.js` |
+| 8 Client jobs | One a day from rank 3, run as a real mission | `src/career.js` |
+| 8 Photography | Photos on every map, sold on the spot, bonuses for behaviour and light, five photographer levels, collection | `src/career.js`, `src/safari_field.js` |
+| 8 Research | Up to seven things to learn per animal, dart rifle, tagged animals show on later hunts | `src/career.js` |
+| 8 Exploration | Places tab with hints and a bonus per map | `src/career.js` |
+
+Left for later: hidden trails and habitats as discoveries, focus and exposure controls (photo safari stage), seasonal challenges.
 
 ## Stage 3: Africa
 Species still missing: lesser kudu, gemsbok, springbok, roan, black wildebeest, red hartebeest, blesbok, tsessebe, bushbuck, lion, leopard, elephant, white rhino, hippo, Nile crocodile, hyena, baboon, jackal, ostrich, guinea fowl, vultures. Each needs its own body, gait and behaviour.

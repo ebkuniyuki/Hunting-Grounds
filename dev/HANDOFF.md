@@ -3,6 +3,18 @@
 `main` is the live game. Africa stage 1 went live there on 2026-12-22 and the Southern Wetlands on 2026-12-23. Do not merge new work until the player says so.
 
 
+
+## Wilderness Expansion, stage 2 (branch `wilderness`, 2026-12-23, not live)
+New file `career.js`, loaded last. Screen: `do_work(tab)` with jobs, rank, study, photo, place.
+- **Contracts:** `JOBS` holds the kinds. Everything moves through `workEvent(hunt, event, data, animal)`. Nothing counts on the player's own ranch.
+- **Rotation:** `jobsOf(save)` refills by local date. It is called from menus and at hunt start, never mid-hunt.
+- **Client job:** `T2.client` is a hidden (non-enumerable) mission rebuilt by `setClient`. Its reward never uses the repeat penalty.
+- **Dart rifle:** `ry.dart` has `dart: true`; `land()` returns before any damage. Tagged animals are `regulars` with `collar`, and are kept first in that list.
+- **Money limits:** each photo subject sells once a hunt, and each repeat sale of a kind pays 35% less until hunts pass. Study lines pay once.
+- **Behaviour change:** animals go to water about twice as often as before (game.js, herd `plan`).
+- **Save fields added:** `rank`, `jobs`, `field`, `photoSales`, `photoRep`, `darts`, `places`. All repaired in `py()`.
+- **Tests:** `career.mjs screens|field|client|gen [p]`, `career2.mjs rules|new|broken|seen:<region>`.
+
 ## Wilderness Expansion, stage 1 (built on `wilderness`, live 2026-12-23 at fd46a3b)
 Read `ROADMAP.md` for what is built and what is next. New files, loaded after the wetlands in this order: `drone.js`, `outfit.js`, `estate.js`.
 - **Overrides:** these files wrap existing methods (`equip`, `update`, `end`, `populate`, `ranch_office`...). Keep the call to the original. `ranchRegion`, `buyLand`, `ranchTick`, `upkeep`, `mapSide` and `mapExtra` are reassigned, so they must stay `var`/`let`, not `function`.

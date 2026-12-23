@@ -55,3 +55,14 @@ body.nv #view{filter:brightness(var(--nv,1.5)) contrast(1.05) saturate(.25) sepi
 .gst{align-items:center;gap:12px}.gst>.muted{max-width:45%;text-align:right}
 @media (max-width:760px) and (orientation:portrait){.tabs[role=tablist]{flex-wrap:wrap;gap:0 2px;overflow:visible;padding:0 8px}.tabs[role=tablist] button{min-height:44px;padding:9px 10px;font-size:15px}}
 @media (max-width:760px) and (orientation:portrait){#air .rd,#air .idc{top:calc(212px + var(--st))}}
+
+/* Contracts and career */
+.nw{font-style:normal;font-size:.6em;font-weight:700;background:var(--orange);color:#fff;border-radius:3px;padding:3px 7px;vertical-align:middle}
+.jb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.jb small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}.jb .pay{font-weight:700;font-size:18px}.jb .act{display:flex;gap:8px}.jb.dn b,.jb.dn .pay{opacity:.55}
+.mt{display:block;height:6px;background:var(--paper2);border-radius:3px;overflow:hidden;margin-top:7px;max-width:260px}.mt i{display:block;height:100%;background:var(--good)}
+.tk{list-style:none;margin:4px 0 8px;padding:0}.tk li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}.tk li.ok{color:var(--good)}.tk b{white-space:nowrap}
+.stu{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 26px;align-items:start;margin-top:8px}.stu summary{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;min-height:48px;padding:8px 0;cursor:pointer;border-bottom:1px solid var(--line);list-style:none}.stu summary .mt{grid-column:1/-1;max-width:none;width:100%}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.gal figure{margin:0}.gal img{width:100%;display:block;border:5px solid #fff;box-shadow:0 2px 8px #0003}.gal figcaption{font-size:14px;margin-top:5px}
+.mj{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:8px}.mj span{font-size:14px;line-height:1.3}
+@media (max-width:760px) and (orientation:portrait){.jb{grid-template-columns:minmax(0,1fr) auto}.jb .act{grid-column:1/-1}}
+.menu nav button:has(.nw){white-space:nowrap;text-align:left}.rk{margin:0 0 10px;font-size:28px;line-height:1.1}.sheet .body>p+h3,.sheet .body>.ln+h3,.sheet .body>.jb+h3{margin-top:18px}.sheet .body>p+.seg{margin-top:10px}
