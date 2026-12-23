@@ -8,7 +8,7 @@ Branch `wilderness`, checkpoint tag `before-wilderness`.
 |---|---|---|
 | 4 Drone | 3 models, waypoints and fly-there, signal, battery time, automatic return, thermal, night camera, zoom lens, photos, spare battery, animal ID card, marks (up to 3) that go vague when out of sight | `src/drone.js` |
 | 3 Identity | Good or marked animals left alive are saved, named and can turn up again (`save.regulars`, 24 at most). They do not age yet | `src/drone.js` |
-| 7A Clothing | 40 pieces in 9 slots, 5 camo patterns matched to maps, 10 colours, all with real stats or marked "Looks only" | `src/outfit.js` |
+| 7A Clothing | 31 pieces to buy in 9 slots, 5 camo patterns matched to maps, 10 colours, all with real stats or marked "Looks only" | `src/outfit.js` |
 | 7C Field gear | Bipod, tripod, scent kit, trail cameras | `src/outfit.js` |
 | 7E, 10 Vehicles | 5 vehicles, 4 upgrades each, paint. Same driving model as before | `src/outfit.js` |
 | 5 My Ranch | 8 properties (2 in Africa), several at once, 14 kinds of stock, planting, cabins, barn, parking, lights, guest income | `src/estate.js`, `src/ranch.js` |
