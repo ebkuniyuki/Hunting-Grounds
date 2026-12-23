@@ -70,7 +70,7 @@ Object.assign(u3.prototype, {
   // ----- Camera -----
   snap() {
     let p = this.p, g = this.game, w = this.w, F = this.fly, at = F ? F.pos : p.pos, ey = F ? F.pos.y : p.eyeY; if ((!F && p.aimT < 0.8) || (this.snapT || 0) > w.time) return; this.snapT = w.time + 1.1;
-    let cam = w.camera, tan = Math.tan((cam.fov * Math.PI) / 360), best = null, light = X(w.sky.daylight * 1.1 - w.sky.w.fog * 0.35 - w.sky.w.rain * 0.2), v = new U();
+    let cam = w.camera, tan = Math.tan((cam.fov * Math.PI) / 360), best = null, lum = (w.sky.daylight * 1.1 - w.sky.w.fog * 0.35 - w.sky.w.rain * 0.2) * 1.32 ** (this.expo || 0), light = X(lum > 1.45 ? 1 - (lum - 1.45) * 0.9 : lum), v = new U();
     for (let a of w.animals) {
       if (a.dead || a.gone) continue; let d = a.pos.distanceTo(at); if (d > 260) continue; v.set(a.pos.x, a.midY, a.pos.z).project(cam); if (v.z > 1) continue; let off = Math.hypot(v.x * cam.aspect, v.y); if (off > 1) continue;
       let sb = w.veg.sightBlock(at.x, ey, at.z, a.pos.x, a.midY, a.pos.z); if (sb >= 0.95) continue; let big = (a.body.plan.height * a.body.scale) / d / (2 * tan), size = big > 0.8 ? X(1.7 - big) : X(big / X(0.1 + a.body.plan.height * a.body.scale * 0.15, 0.15, 0.34)), frame = X(1.15 - off * 1.3), side = Math.abs(Math.sin(s0(angTo(at, a.pos), a.yaw)));
@@ -80,7 +80,7 @@ Object.assign(u3.prototype, {
     let r = g.renderer, cv2 = document.createElement(`canvas`), el = r.domElement, H = Math.min(el.height, el.width / 1.6) * 0.86, W = H * 1.6; cv2.width = 288; cv2.height = 180; r.render(w.scene, cam); cv2.getContext(`2d`).drawImage(el, (el.width - W) / 2, (el.height - H) / 2, W, H, 0, 0, 288, 180);
     if (!best) return this.hud.toast(`No animal in the picture.`);
     let { a, s } = best, src = cv2.toDataURL(`image/jpeg`, 0.72), P = (this.save.photos ||= []), old = P.find((e) => e.species === a.g.species), keep = !old || s > old.s; keep && (old && P.splice(P.indexOf(old), 1), P.push({ species: a.g.species, s, src, date: new Date().toISOString(), detail: a.g.detail }), P.sort((e, t) => t.s - e.s), P.length > 24 && P.pop());
-    let tip = best.sb > 0.4 ? `Something is in the way.` : best.size < 0.6 ? `Get closer or zoom in.` : best.frame < 0.6 ? `Put it in the middle.` : best.light < 0.5 ? `Better light would help.` : s >= 75 ? `That one is worth framing.` : `Good.`;
+    let tip = best.sb > 0.4 ? `Something is in the way.` : best.size < 0.6 ? `Get closer or zoom in.` : best.frame < 0.6 ? `Put it in the middle.` : best.light < 0.5 ? (lum > 1 ? `Too bright. Turn the exposure down.` : (this.expo || 0) < 3 ? `Too dark. Turn the exposure up.` : `Better light would help.`) : s >= 75 ? `That one is worth framing.` : `Good.`;
     this.hud.toast(`${a.S.short}: photo ${s} of 100.${this.sellPhoto(a, s, F) || ` ${tip}`}`, s >= 45 ? `good` : ``); if (!(this.shotOf ||= new Set()).has(a.id) && s >= 45) { this.shotOf.add(a.id); let xp = Math.round(20 + s * 0.8); this.save.xp += xp; this.stat.xp += xp; }
     let done = !F && this.run.photo(a.g, s); F || this.guide?.pictured(a, s, done); this.game.persist(); done && this.run.done && this.complete();
   },

@@ -6118,12 +6118,16 @@ var s3 = 24 / 3600,
   c3 = [`south`, `southeast`, `east`, `northeast`, `north`, `northwest`, `west`, `southwest`],
   l3 = (e, t) => c3[((Math.round(Math.atan2(e, t) / (Math.PI / 4)) % 8) + 8) % 8],
   u3 = class {
-    constructor(e, { mission: t = `free`, weapon: n, hour: r, weather: i }) {
+    constructor(e, { mission: t = `free`, weapon: n, hour: r, weather: i, diff: dk, pop: pk, payK: yk, wish: wi }) {
       ((this.game = e),
+        (this.diffK = dk || 1),
+        (this.popK = pk || 1),
+        (this.payK = yk || 1),
         (this.w = e.world),
         (this.p = e.player),
         (this.save = e.save),
         (this.run = new y4(t)),
+        (this.run.wish = wi),
         (this.m = T2[t]),
         (this.r = new n0((Math.random() * 2 ** 31) | 0)),
         (this.hud = e.hud),
@@ -6239,7 +6243,7 @@ var s3 = 24 / 3600,
     populate(e) {
       e.ranch && ranchHerds(this);
       for (let t of e.species)
-        for (let e = 0; e < (this.w.region.counts?.[t] ?? gv[t].herds); e++) {
+        for (let e = 0; e < Math.max(1, Math.round((this.w.region.counts?.[t] ?? gv[t].herds) * this.popK)); e++) {
           let n = e === 0 && (t === `whitetail` || t === `muley` || this.m.goals.some((e) => e.species === t)),
             [r, i] = this.spot(t, n ? (this.w.region.safari ? 150 : 85) : t === `rabbit` ? 25 : 70, n ? (this.w.region.safari ? 235 : 165) : 600);
           this.addHerd(t, r, i, addYoung(this, this.herdOf(t, e), t));
@@ -6869,7 +6873,7 @@ var f3 = (e, t = ``) =>
         if ((t.preventDefault(), t.stopPropagation(), n.id === `prompt`)) return r.emit(`use`);
         if (n.dataset.call) return ((this.q(`#calls`).hidden = !0), e.hunt?.call(n.dataset.call));
         let i = n.dataset.act;
-        if (i === `aim`) return e.player.mode === `aim` || (e.player.mode === `binos` && e.hunt?.guide) ? r.emit(`fire`) : r.emit(`aim`);
+        if (i === `aim`) return e.player.mode === `aim` || (e.player.mode === `binos` && (e.hunt?.guide || e.player.photoOnly)) ? r.emit(`fire`) : r.emit(`aim`);
         let hk = { up: `rise`, down: `sink` }[i];
         if (hk) {
           (r.hold.add(hk), n.classList.add(`on`));
@@ -7010,7 +7014,7 @@ var f3 = (e, t = ``) =>
           s.m.time && !s.done && !s.failed
             ? ` ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, `0`)}`
             : ``,
-        u = `<b>${s.m.name}${l}</b>${s.failed ? `<span class="no">Failed: ${s.failed}. You can keep hunting.</span>` : s.goals.map((e) => `<span class="${e.n >= e.count ? `ok` : ``}">${e.text}${e.count > 1 ? ` (${e.n}/${e.count})` : e.n ? `, done` : ``}</span>`).join(`<br>`) || `${t.haul.length} tagged`}`;
+        u = `<b>${s.m.name}${l}</b>${s.failed ? `<span class="no">Failed: ${s.failed}. You can keep hunting.</span>` : (s.wish || s.goals).map((e) => `<span class="${e.n >= e.count ? `ok` : ``}">${e.text}${e.count > 1 ? ` (${e.n}/${e.count})` : e.n ? `, done` : ``}</span>`).join(`<br>`) || `${t.haul.length} tagged`}`;
       u !== this.gh && (c.innerHTML = this.gh = u);
       let d = Math.floor(i.hour),
         f = Math.floor((i.hour % 1) * 60);
@@ -7020,7 +7024,7 @@ var f3 = (e, t = ``) =>
         (this.q(`#sHear`).style.width = X(n.noise / 60) * 100 + `%`),
         (this.q(`#wnd`).textContent = `Wind ${Math.round(i.wind * 2.24)} mph`),
         (this.q(`.gun`).innerHTML =
-          fly ? `` : n.ride ? `<b>${Math.round(Math.abs(n.ride.v) * 2.237)}</b>mph` : o && a ? `` : `<b>${n.ammo}<span style="font-size:17px;opacity:.8"> / ${t.reserve}</span></b>${n.weapon.name}`));
+          fly ? `` : t.m.photoOnly && !n.ride ? `<b>${t.sold || 0}</b>${t.sold === 1 ? `picture` : `pictures`} sold` : n.ride ? `<b>${Math.round(Math.abs(n.ride.v) * 2.237)}</b>mph` : o && a ? `` : `<b>${n.ammo}<span style="font-size:17px;opacity:.8"> / ${t.reserve}</span></b>${n.weapon.name}`));
       let p = this.q(`#prompt`),
         m = t.action;
       if (((p.hidden = !m), m)) {
@@ -8171,7 +8175,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       (e.clearAnimals(),
         (e.time = 5),
         (e.player = { active: !1, pos: new U(999, 0, 999) }),
-        (e.sky.hour = 7.15),
+        (e.sky.hour = menuHour()),
         (e.sky.windAngle = 1.2),
         e.sky.setWeather(`clear`, !0));
       let P = e.terrain.ponds[0] || e.region.menuAt,
@@ -8385,6 +8389,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
             (i = new U(P.x + 6, 0, P.z + 20)),
             (o = { x: P.x - 16, z: P.z + 8 }));
           t.region.view && ([i, o] = MARSH.camera(t, n, this.menuT));
+          t.region.ranch || ([i, o] = homeShot(this, t, n, i, o));
         }
         Object.assign(this.audio.listener, { x: n.position.x, z: n.position.z, yaw: 1.5 });
       }
@@ -8400,7 +8405,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           (o = i = r),
           (c = 1.5));
       }
-      ((this.renderer.toneMappingExposure = 1.04 + 0.6 * (1 - Math.min(1, Math.max(0, (t.sky.elev + 0.12) / 0.5)))),
+      ((this.renderer.toneMappingExposure = (1.04 + 0.6 * (1 - Math.min(1, Math.max(0, (t.sky.elev + 0.12) / 0.5)))) * (this.hunt?.expo && (r2o(this) || this.hunt.fly) ? 1.32 ** this.hunt.expo : 1)),
         t.render(this.state === `paused` ? 0 : e, i, a, o, s, c),
         this.audio.update(e, t, this.state !== `menu`),
         thermalNow(this) ? THERMAL.render(this) : this.renderer.render(t.scene, n),
