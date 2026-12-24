@@ -1,8 +1,8 @@
 # Handoff: Hunting Grounds
 
-`main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands and Wilderness stages 1 to 3 with the 2.0 brief on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs` and `live4.mjs`.
+`main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands, Wilderness stages 1 to 3 with the 2.0 brief, and the wildlife stage on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs`, `live4.mjs` and `live5.mjs`.
 
-## Wildlife behaviour (built on `wilderness`, not live yet)
+## Wildlife behaviour (built on `wilderness`, live 2026-12-23 at 6966610)
 New file `wild.js`, before `dev.js`. It wraps `w2` (herd) and `C2` (animal) from game.js.
 - **Places:** `groundOf(T)` samples the land once, `sitesOf(T, species)` picks bedding and feeding sites from it. Both come from the map seed, so they are the same on every hunt. `herd.home()` settles a herd on one or two beds and three feeding grounds near where it was placed.
 - **The day:** `moodOf(species, region, hour, weather, secondsSinceRain)` against `REST_AT` decides resting or feeding. `herd.thirst` and `drinkTime()` decide drinking (morning and late afternoon). The field guide reads the same functions, so its hours are always true. Swimmers (`S.swim`) keep their own `wetPlan`.

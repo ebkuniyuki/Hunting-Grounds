@@ -35,7 +35,7 @@ Left for later: hidden trails and habitats as discoveries, focus and exposure co
 | 17 Menus | Home screen, display layouts | `src/home.js`, `src/hud.js` |
 | 2.0 brief | Shop, bundles, outfits, loadouts, test store, developer mode, effects, app groundwork | `store.js`, `kit.js`, `dev.js`, `fx.js`, `app.js` |
 
-## Wildlife behaviour (built, not live yet)
+## Wildlife behaviour (live 2026-12-23)
 | Brief | What exists now | File |
 |---|---|---|
 | 3 Behaviour | Bedding, feeding and drinking places, a daily routine, storms, heat and cold, shared alarm, regrouping, lookouts, warnings about cats, trucks against people | `src/wild.js` |
