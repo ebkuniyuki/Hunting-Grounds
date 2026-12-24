@@ -9,6 +9,9 @@ The original source was not saved, only the compiled page. `src/game.js` is that
 - `src/safari_animals.js`, `src/safari_land.js`: Africa, animals and map
 - `src/safari.js`: the paid trip, the two guides, shooting sticks
 - `src/safari_field.js`: big rifles, charges, camera, missions, field guide, truck, sounds. See `HANDOFF.md`
+- `src/wetlands_land.js`, `src/wetlands.js`, `src/drone.js`, `src/outfit.js`, `src/estate.js`, `src/career.js`: wetlands, drone, clothes and vehicles, more land, contracts
+- `src/safari_beasts.js`, `src/safari_lands.js`, `src/safari_life.js`: more African animals, maps and missions
+- `src/store.js`, `src/kit.js`, `src/home.js`, `src/hud.js`, `src/lodge.js`, `src/fx.js`, `src/app.js`, `src/dev.js`: shop, loadouts, home screen, display, trophy room, effects, app features, developer mode
 - `src/extra.css`: styles for the above
 - `src/vendor.js`: three.js
 

@@ -2,7 +2,25 @@
 
 `main` is the live game. Africa stage 1 went live there on 2026-12-22 and the Southern Wetlands on 2026-12-23. Do not merge new work until the player says so.
 
+## Stage 3 and Hunting Grounds 2.0 (built on `wilderness`, NOT live yet)
+Read `AUDIT.md` for what exists and what is missing, `APP_PLAN.md` for the app route, `ROADMAP.md` for what is next.
+New files, in load order after `career.js`:
+- `safari_beasts.js`, `safari_lands.js`, `safari_life.js`: 20 African animals, five maps (`savanna`, `berg`, `miombo`, `delta`, `luangwa`), 33 missions, the map picker (`MAPS`), trip fees (`save.africa.trips`), predators that hunt, vultures and egrets.
+- `store.js`: departments (`DEPTS`), product page (`do_item`), compare, locker, `BUNDLES`, weekly sale, seasons, daily box, and the test store (`gold`, `GOLDPACKS`). Nothing talks to a payment service.
+- `kit.js`: ready outfits (`OUTFITS`), saved outfits, ready loadouts (`PLANS`), saved loadouts, warmth, the preparation screen and its warnings.
+- `home.js`: home screen, free hunt setup (`save.free`), photo safari and album.
+- `hud.js`: five display layouts and the editor. Kept in settings, so it belongs to the device, not the career.
+- `lodge.js`: the trophy room. It has its own scene; the frame loop in game.js returns early while it is open.
+- `fx.js`: water rings, spray, prints, breath, wheel springs, reload motion, camera glides. World gets `fx2`.
+- `app.js`: install button, full screen, save files, new-version notice.
+- `dev.js` must stay last. It plays in its own slot (`hg_save_dev`), so real careers are never written. Files that add things to unlock push a function with `(DEVUNLOCK ||= []).push(fn)`. The code is `DEV_CODE`, and can be changed inside the Debug page.
 
+**Save fields added:** `gold`, `finish`, `extra`, `daily`, `outfits`, `loads`, `recent`, `last`, `free`, `wishes`, `lodge`, `africa.trips`. Journal entries also keep weather and hour. All repaired in `py()`, so old saves load as they are.
+
+**Name clashes:** two files that declare the same name overwrite each other silently. This once broke three.js's shader counter, and rain was invisible for two stages. `build.mjs` now runs `test/names.mjs` and stops with a message.
+
+**Tests** (four at a time is fine): `beasts`, `lands <map>`, `life ui|start|live <map>`, `dev ui|play|spawn|safe`, `store looks|buy|field`, `kit looks|use`, `home looks|use|regions`, `hud`, `lodge looks|use`, `fx`, `app` (runs a small web server: offline, install, save file, update), `light <map>` (eight hours and weathers), `names`. Most take `w h touch`, for example `390 844 1`. Set `HG_PAGE` to test an older `index.html`.
+Test careers need `africa: { paid: true, trips: { savanna: 1, ... } }`, or the African maps quietly fall back to Texas.
 
 ## Wilderness Expansion, stage 2 (built on `wilderness`, live 2026-12-23 at 8a2ae05)
 New file `career.js`, loaded last. Screen: `do_work(tab)` with jobs, rank, study, photo, place.

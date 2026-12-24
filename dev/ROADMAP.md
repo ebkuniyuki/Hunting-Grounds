@@ -25,21 +25,27 @@ Branch `wilderness`, checkpoint tag `before-wilderness`.
 
 Left for later: hidden trails and habitats as discoveries, focus and exposure controls (photo safari stage), seasonal challenges.
 
-## Stage 3: Africa (next)
-Species still missing: lesser kudu, gemsbok, springbok, roan, black wildebeest, red hartebeest, blesbok, tsessebe, bushbuck, lion, leopard, elephant, white rhino, hippo, Nile crocodile, hyena, baboon, jackal, ostrich, guinea fowl, vultures. Each needs its own body, gait and behaviour.
-Environments still missing: open savannah, dense woodland, wetlands, rocky mountains, river valley. Bushveld exists.
+## Stage 3: Africa, and Hunting Grounds 2.0 (built, waiting for the player's OK to go live)
+| Brief | What exists now | File |
+|---|---|---|
+| 2 African animals | 20 more, 33 in all. Lion, leopard, elephant, white rhino, hippo, Nile crocodile, hyena, jackal, baboon, ostrich and guineafowl included | `src/safari_beasts.js` |
+| 2 African maps | Savannah, mountains, woodland, delta wetlands and river valley, beside the bushveld | `src/safari_lands.js` |
+| 9 Trophy room | 3D lodge with mounts, plaques, rack, pictures and décor | `src/lodge.js` |
+| 14, 15 Photo safari and free hunt | Exposure, challenges, album. Map, time, weather, vehicle, difficulty, animal numbers | `src/home.js` |
+| 17 Menus | Home screen, display layouts | `src/home.js`, `src/hud.js` |
+| 2.0 brief | Shop, bundles, outfits, loadouts, test store, developer mode, effects, app groundwork | `store.js`, `kit.js`, `dev.js`, `fx.js`, `app.js` |
 
-## Stage 4: wildlife behaviour
-Set bedding, feeding and water routines, weather reactions, other-species alarm, regrouping, returning animals that age.
+## Next: wildlife behaviour
+Set bedding, feeding and water routines, weather reactions, regrouping, returning animals that age.
 
-## Stage 5: lodge, photo safari, free hunt
-Trophy room with mounts and furniture. Photo safari mode. Free hunt with weather, vehicle, difficulty and animal numbers (time of day exists).
+## Next: weather, seasons, camping, vehicles
+Morning mist, seasons that change the land, camp cooking and supplies, mud that slows vehicles, winch and racks. Special holiday events.
 
-## Stage 6: weather, seasons, camping, sound
-Mist and thunder, seasons for the player (ranch already has a calendar), camps and sleeping, more regional and directional sound, vehicle mud and suspension.
+## Shop and ranch leftovers
+Ammunition as an item, more bows, weapon stocks, food and water, GPS. Fallow deer and aoudad (need new bodies).
 
-## Ranch and shop leftovers
-Fallow deer and aoudad (need new bodies), more bows and weapon stocks, headlamps, food and water, winch and racks.
+## App
+Follow `APP_PLAN.md`: test on real phones, then a store build, then Capacitor for Android. Controller support and cloud saves.
 
 ## Later
 Multiplayer (keep state in the save object and changes in small functions), competitions, trading, leaderboards.
