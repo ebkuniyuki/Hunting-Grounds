@@ -9,7 +9,7 @@ Read against Apple's App Review Guidelines as updated 16 October 2026. "Checked"
 | Tracking | No |
 | Privacy policy address | Required. Draft: `privacy.html` in the project |
 
-Why "No" is true: the app has no web requests, no analytics or ad code, no account and no permissions. A test fails if the page asks for any web address. The privacy manifest `PrivacyInfo.xcprivacy` says the same.
+Why "No" is true: the app itself makes no web requests and has no analytics or ad code, no account and no permissions. Purchases go through Apple, on the device. Nothing about them is sent to you or anyone else by the app. A test fails if the page asks for any web address. The privacy manifest `PrivacyInfo.xcprivacy` says the same.
 
 **What you must do for the policy.** It has to be on the web before you submit.
 1. Read `privacy.html` and change anything you do not agree with. It is a draft, not legal advice.
@@ -28,7 +28,8 @@ Why "No" is true: the app has no web requests, no analytics or ad code, no accou
 | 2.5.1 Public APIs | Only Apple's public functions | Fine by reading the code. Apple's upload check has the last word |
 | 2.5.2 Self-contained | No downloaded code | Fine. The whole game is in the app |
 | 2.5.19 Nothing hidden | No hidden or undocumented features | Developer mode and the practice store are **cut out** of the app, not hidden. The build stops if any trace is left |
-| 3.1.1 Purchases | Digital goods only through Apple | Nothing is sold. The practice store is not in the app. Its items cost money earned in the game |
+| 3.1.1 Purchases | Digital goods only through Apple, a way to restore them, bought credits never run out | Apple's StoreKit is the only way to pay. Tokens never expire. "Restore purchases" brings packs back. No random boxes. The practice store is not in the app. **Not checked with a real purchase** |
+| 2.3.2 Honest about purchases | Say in the description that some things cost extra | Done in `APP_STORE_METADATA.md` |
 | 4.2 More than a website | Must feel like an app | Works offline, own save files, share sheet, vibration, reacts to heat and Low Power Mode, screen stays on in a hunt, iPad and both directions. **Still a reviewer's judgment** |
 | 5.1.1 Privacy policy | In App Store Connect and inside the app | In Settings > About this game. Needs the page to be live |
 | 5.2 Other people's rights | Only content you may use | **Open: the name.** Everything else is in the licensing audit |
@@ -39,6 +40,6 @@ Why "No" is true: the app has no web requests, no analytics or ad code, no accou
 - A minimum of Xcode 26 applies to uploads since 28 April 2026. Other sites say a newer one comes in April 2027. This project uses Xcode 27.
 
 ## Left for you
-1. Sign the current agreements in App Store Connect. A free app needs only the free apps agreement.
-2. For the European Union: say whether you are a "trader". If yes, Apple shows an address and phone number publicly.
+1. Sign the **Paid Apps Agreement** in App Store Connect > Business, and fill in your bank and tax details there yourself. Apple needs it active before purchases can be submitted or sold.
+2. For the European Union: say whether you are a "trader". Selling things makes this more likely. If yes, Apple shows your address or P.O. box, phone number and email publicly there. If you leave the EU out of the countries list, read what Apple still asks for.
 3. Countries: check the hunting and weapon content rules before choosing every country. Starting with the US keeps it simple.

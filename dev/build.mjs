@@ -9,7 +9,7 @@ const need = (d) => { try { return createRequire(new URL(d, import.meta.url))('e
 const MODE = process.argv[2] || 'web', APP = MODE !== 'web';
 const r = (p) => rf(new URL(p, import.meta.url), 'utf8');
 const ADDONS = rf(new URL('build.py', import.meta.url), 'utf8').match(/r\('src\/(?!game|vendor|extra)[a-z_]+\.js'\)/g).map((s) => s.slice(3, -2));
-if (APP) ADDONS.splice(ADDONS.indexOf('src/dev.js'), 1, 'src/host.js');
+if (APP) ADDONS.splice(ADDONS.indexOf('src/dev.js'), 1, 'src/host.js', 'src/packs.js');
 const info = APP ? JSON.parse(rf(new URL('../app/app.json', import.meta.url), 'utf8')) : null;
 const once = (t, a, b) => { if (t.split(a).length !== 2) throw new Error('expected once: ' + a); return t.replace(a, () => b); };
 let full = r('src/vendor.js') + r('src/game.js').replace('/*ADDONS*/', () => ADDONS.map(r).join(''));

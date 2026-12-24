@@ -20,6 +20,8 @@
 		4847B00302600000000A1000 /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A1000 /* GameViewController.swift */; };
 		4847B00302600000000A2000 /* GameHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A2000 /* GameHost.swift */; };
 		4847B00302600000000A3000 /* CareerFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A3000 /* CareerFiles.swift */; };
+		4847B00302600000000A7000 /* Wallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A7000 /* Wallet.swift */; };
+		4847B00302600000000A6000 /* Purchases.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A6000 /* Purchases.swift */; };
 		4847B00302600000000A4000 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A4000 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
@@ -38,6 +40,8 @@
 		4847F00302600000000A1000 /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
 		4847F00302600000000A2000 /* GameHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHost.swift; sourceTree = "<group>"; };
 		4847F00302600000000A3000 /* CareerFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareerFiles.swift; sourceTree = "<group>"; };
+		4847F00302600000000A7000 /* Wallet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wallet.swift; sourceTree = "<group>"; };
+		4847F00302600000000A6000 /* Purchases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Purchases.swift; sourceTree = "<group>"; };
 		4847F00302600000000A4000 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4847F00302600000000A5000 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -78,6 +82,8 @@
 				4847F00302600000000A1000 /* GameViewController.swift */,
 				4847F00302600000000A2000 /* GameHost.swift */,
 				4847F00302600000000A3000 /* CareerFiles.swift */,
+				4847F00302600000000A6000 /* Purchases.swift */,
+				4847F00302600000000A7000 /* Wallet.swift */,
 				4847F00302600000000A4000 /* PrivacyInfo.xcprivacy */,
 				9575E844302683A6004C1ED7 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -180,6 +186,8 @@
 				4847B00302600000000A1000 /* GameViewController.swift in Sources */,
 				4847B00302600000000A2000 /* GameHost.swift in Sources */,
 				4847B00302600000000A3000 /* CareerFiles.swift in Sources */,
+				4847B00302600000000A6000 /* Purchases.swift in Sources */,
+				4847B00302600000000A7000 /* Wallet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

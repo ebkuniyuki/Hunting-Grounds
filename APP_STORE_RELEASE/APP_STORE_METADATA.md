@@ -41,7 +41,8 @@ Photo Safari has no hunting at all. Take pictures, fill your album and learn the
 MADE FOR PHONE AND TABLET
 Play upright or sideways. Move the buttons where you want them. Three careers, saved on your device with backup copies.
 
-No ads. No purchases. No account. No data collected.
+No ads. No account. No data collected.
+Optional purchases: tokens to trade for game money, and packs that only change how things look. Everything tokens pay for can be earned by playing.
 ```
 ## Keywords (100 at most, commas and no spaces)
 ```
@@ -54,7 +55,7 @@ Not asked for on a first version. For the next one, start from `RELEASE_NOTES.md
 Games. First: Simulation. Second: Adventure.
 
 ## Price
-Free. No purchases inside. Changing this later means building Apple's purchase system first.
+Free, with purchases inside: three sizes of tokens and three packs of looks. IDs, names, prices and pictures to enter are in `PURCHASES.md`.
 
 ## Age rating answers
 Apple works out the number from your answers. Answer what is true:
@@ -72,7 +73,8 @@ Expect 13+ or higher. Set the higher one if in doubt.
 ```
 Hunting Grounds is a complete offline game. No account or connection is needed.
 Hunting is shown without gore: an animal lies down, and a trail is small marks on the ground. Protected animals cannot be hunted, only photographed. Photo safari on the main menu has no hunting at all.
-Nothing is sold in the app. All money shown is earned by playing.
+Purchases: main menu > Shop > Tokens and looks (the last tab). Tokens trade for game money. Packs only change looks. "Restore purchases" is on the same page.
+Dollar amounts elsewhere in the game are game money.
 To see the main parts quickly: on the main menu, tap New hunt for a mission, Photo safari for photography, and Buy a ranch to look at land. African maps need a trip paid with money earned in the game.
 ```
 ## Addresses

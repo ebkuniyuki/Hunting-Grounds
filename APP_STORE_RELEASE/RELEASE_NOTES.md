@@ -10,10 +10,11 @@ First version for iPhone and iPad. The game inside is the web game 2.1.
 - Vibration when you fire and when a hunt goes well. It can be switched off.
 - The screen stays on during a hunt. The game pauses and saves when you leave it.
 - Eases off when the device gets hot or is in Low Power Mode.
+- Optional purchases through Apple: tokens to trade for game money, and three packs that only change how things look. See `PURCHASES.md`.
 
 **Different from the website**
 - No developer mode, no practice store, no install or update buttons.
-- The camo patterns and gun finishes from the practice store cost money earned in the game, from level 3.
+- The camo patterns and gun finishes from the practice store cost game money, from level 3.
 - Ten outfit and loadout slots instead of four.
 
 **In both versions**
@@ -25,7 +26,8 @@ First version for iPhone and iPad. The game inside is the web game 2.1.
 
 **Known limits**
 - No controller support, no cloud saves, no multiplayer.
-- Never run on a real device yet.
+- Never run on a real device yet, and no real purchase has been made.
+- Bought tokens stay on the device and in its backup. They do not move between two devices in use.
 
 ## Changes to saves
 Old careers open unchanged. New in a career: a time stamp, and the renamed calibers. New beside it: a second copy with earlier versions, and a short note about an open hunt. An older version of the game can still read a new career, but it will not know the renamed special rounds.

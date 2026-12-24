@@ -2,7 +2,8 @@ import UIKit
 import Capacitor
 
 /// What the game asks of the device: career files, the share sheet, vibration, a screen that stays on,
-/// and word of heat, low power, low memory and leaving the screen. It uses no network and collects nothing.
+/// word of heat, low power, low memory and leaving the screen, and purchases through the App Store (Purchases.swift).
+/// It collects nothing. Only the App Store itself uses the network.
 @objc(GameHost)
 final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
     let identifier = "GameHost"
@@ -17,13 +18,20 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "tap", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "awake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "state", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "saved", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "saved", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "spend", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "spent", returnType: CAPPluginReturnPromise)
     ]
 
     private let disk = DispatchQueue(label: "careers", qos: .userInitiated)
     private lazy var careers = Result { try CareerFiles() }
     private var watching: [NSObjectProtocol] = []
     private var leaving = UIBackgroundTaskIdentifier.invalid
+    private var sales: Task<Void, Never>?
 
     // MARK: - Watching the device
 
@@ -38,9 +46,13 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         watch(.NSProcessInfoPowerStateDidChange) { $0.notifyListeners("state", data: $0.deviceState()) }
         watch(UIApplication.didReceiveMemoryWarningNotification) { $0.notifyListeners("memory", data: [:]) }
         watch(UIApplication.willResignActiveNotification) { $0.leaveScreen() }
+        sales = Purchases.watch { [weak self] now in
+            DispatchQueue.main.async { self?.notifyListeners("purchases", data: now) }
+        }
     }
 
     deinit {
+        sales?.cancel()
         watching.forEach { NotificationCenter.default.removeObserver($0) }
     }
 
@@ -159,6 +171,76 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             UIApplication.shared.open(url)
             call.resolve()
+        }
+    }
+
+    // MARK: - Purchases
+
+    @objc func products(_ call: CAPPluginCall) {
+        let ids = call.getArray("ids", String.self) ?? []
+        Task {
+            do {
+                let items = try await Purchases.prices(ids)
+                call.resolve(["allowed": Purchases.allowed, "items": items])
+            } catch {
+                call.reject("The App Store did not answer")
+            }
+        }
+    }
+
+    @objc func buy(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty else { return call.reject("No product") }
+        Task { @MainActor in
+            var answer = "failed"
+            do {
+                answer = try await Purchases.buy(id)
+            } catch {
+                answer = "failed"
+            }
+            var now = await Purchases.state()
+            now["state"] = answer
+            call.resolve(now)
+        }
+    }
+
+    @objc func owned(_ call: CAPPluginCall) {
+        Task {
+            call.resolve(await Purchases.state())
+        }
+    }
+
+    @objc func restore(_ call: CAPPluginCall) {
+        Task {
+            var done = true
+            do {
+                try await Purchases.restore()
+            } catch {
+                done = false
+            }
+            var now = await Purchases.state()
+            now["done"] = done
+            call.resolve(now)
+        }
+    }
+
+    /// Takes tokens for a trade. The same trade can be asked for twice and is only taken once.
+    @objc func spend(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty, let count = call.getInt("tokens") else { return call.reject("No trade") }
+        Task {
+            do {
+                let done = try await Wallet.shared.spend(count, for: id)
+                call.resolve(["done": done, "tokens": await Wallet.shared.tokens()])
+            } catch {
+                call.reject("The tokens could not be taken")
+            }
+        }
+    }
+
+    /// Was this trade taken? Asked after the game was closed in the middle of one.
+    @objc func spent(_ call: CAPPluginCall) {
+        guard let id = call.getString("id") else { return call.reject("No trade") }
+        Task {
+            call.resolve(["done": await Wallet.shared.knows(id), "tokens": await Wallet.shared.tokens()])
         }
     }
 

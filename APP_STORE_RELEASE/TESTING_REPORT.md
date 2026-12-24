@@ -9,6 +9,7 @@
 | Replay of the areas the last fixes touched | 48 of 48 |
 | All 72 missions, played by bots with real shots and photographs | Every one finished at least once on this branch: 10 Texas, 8 Colorado, 9 wetlands, 45 Africa. Some needed more than one try (see Known limits) |
 | **The app's own page** with a stand-in for the phone: files, share sheet, leaving the app, heat, low power, low memory, a hunt cut short, files that fail | 24 checks, on 4 screen sizes from phone to iPad |
+| **Purchases, with a stand-in for the App Store**: packs and tokens, cancelling, approval by someone else, refunds, restoring, no connection, quick double taps, the game closed in the middle of a trade, forged careers | 86 checks. The token part on three screen sizes, the packs on two |
 | Nothing left over from the website, and no web requests | Checked at every build and in the test |
 | Saves: damaged, missing, older, full storage, three careers, moving over from the website | 17 checks |
 | Going back to a hunt that was cut short | 9 checks |
@@ -31,6 +32,7 @@
 
 ## Not performed
 - **Compiling the iPhone app.** The project files were checked for structure only: every reference exists, brackets match, the XML files are well formed.
+- **A real purchase.** The stand-in answers the way the Swift code is meant to. Apple's own part, and the wallet in the keychain, have never run.
 - The native Swift code has never run. It was read against Capacitor's source.
 - Screen readers beyond button names. Languages other than English.
 

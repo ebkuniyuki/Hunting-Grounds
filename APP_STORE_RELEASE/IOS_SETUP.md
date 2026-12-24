@@ -15,10 +15,10 @@ This Windows PC can change the game and test its page. It cannot build or sign a
 Everything is in `app/app.json`:
 ```json
 { "name": "Hunting Grounds", "version": "1.0.0", "build": 1,
-  "bundleId": "io.github.ebkuniyuki.huntinggrounds", "privacyUrl": "...", "supportUrl": "..." }
+  "bundleId": "io.github.ebkuniyuki.outdoors", "privacyUrl": "...", "supportUrl": "..." }
 ```
 - **name**: on hold until the trademark question is answered. Changing it here changes it in the whole app.
-- **bundleId**: a placeholder. It can **never** be changed after the first upload, and it is visible to others. If you rename the game or own a web domain, change it first, for example `com.yourdomain.gamename`.
+- **bundleId**: chosen on 24 December 2026. It leaves the game's name out on purpose, so the name can still change. The ID can **never** be changed after the first upload.
 
 ## What Apple needs from you
 Keep these in your own accounts. Never paste them into a chat.
@@ -51,10 +51,12 @@ The recipe is `.github/workflows/ios.yml`.
 | `GameViewController.swift` | Shows the game. No bounce, no zoom, no back swipe. Asks for a second swipe at the top and bottom edges |
 | `GameHost.swift` | Share sheet, vibration, screen stays on in a hunt, news of heat, Low Power Mode and low memory, extra seconds to save when the app is left |
 | `CareerFiles.swift` | Careers as files in Application Support, written whole or not at all, with three earlier copies |
+| `Purchases.swift` | Prices, buying, restoring and refunds through Apple's StoreKit. Believes only purchases with Apple's signature |
+| `Wallet.swift` | Tokens that were paid for, kept in a file and in the keychain. Each purchase and each trade counts once |
 | `PrivacyInfo.xcprivacy` | Says that nothing is collected |
 
 No permission questions are ever shown, because the app uses none.
 
 ## Room for later
 - **iCloud:** every career is one text with its own time stamp, and the newest wins. A sync only has to move that text.
-- **Purchases, leaderboards, multiplayer:** each would be another function in `GameHost`. None is started.
+- **Leaderboards, multiplayer:** each would be another function in `GameHost`. None is started.

@@ -3,11 +3,13 @@
 In order. Steps marked **Stop** need a decision that only you can make.
 
 ## Before the first upload
-- [ ] **Stop: the name.** Read `LEGAL_CLEARANCE_REPORT.md`. Rename it, or ask a trademark attorney. The bundle ID cannot be changed after the first upload, so settle this first.
-- [ ] **Stop: the bundle ID** in `app/app.json`.
-- [ ] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.
-- [ ] developer.apple.com: accept any new agreement, then register the App ID (`IOS_SETUP.md`).
+- [ ] **Stop: the name.** Read `LEGAL_CLEARANCE_REPORT.md`. Rename it, or ask a trademark attorney. You can test on TestFlight by yourself before this is settled. Nobody else should see the app until it is.
+- [x] The bundle ID: `io.github.ebkuniyuki.outdoors`, without the game's name in it.
+- [x] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.
+- [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities. Apple turns In-App Purchase on by itself, and the app uses it.
 - [ ] App Store Connect > Apps > + > New App. Apple tells you here whether the name is free.
+- [ ] **Stop: Paid Apps Agreement.** App Store Connect > Business. Sign it, then enter your bank and tax details yourself. Never send them to anyone in chat.
+- [ ] Make the six purchases with the values in `PURCHASES.md`. Product IDs can never be changed or used again.
 
 ## TestFlight, on your own phone
 - [ ] Set up way A or B in `IOS_SETUP.md` and send the first build.
@@ -26,6 +28,7 @@ Nobody has been able to test these yet.
 - [ ] Settings > Saved careers > Save to a file, then load that file.
 - [ ] Bring your career from the website: copy its save code there, paste it here.
 - [ ] Turn on Airplane Mode and play.
+- [ ] Shop > Tokens and looks. Purchases are free in TestFlight. Buy each one, trade tokens, delete the game, install it again: are the tokens still there, and does Restore bring the packs back?
 - [ ] Turn the phone while playing. Try an iPad if you can borrow one.
 
 ## Before you submit
@@ -36,7 +39,7 @@ Nobody has been able to test these yet.
 - [ ] Pricing and Availability: free, and the countries you want.
 - [ ] Paste the texts from `APP_STORE_METADATA.md`.
 - [ ] Upload the screenshots from `APP_STORE_ASSETS/`. Compare them with your phone first.
-- [ ] Choose the build that you tested. Add the review note.
+- [ ] Choose the build that you tested. Add the review note. Add all six purchases to this first version, because Apple reviews the first ones together with the app.
 - [ ] Set "Version Release" to **Manually release this version**, so that nothing goes public by itself.
 - [ ] **Stop: Add for Review, then Submit.** Only you press this.
 

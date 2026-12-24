@@ -1,0 +1,19 @@
+// Play the current web build on a phone or tablet on the same Wi-Fi: node ipad.mjs [port]
+// Hands out only the files listed here, only to devices on the home network. The page tells this PC how fast it runs and any error, in test/out/ipad.log.
+import http from 'node:http'; import { readFileSync, appendFileSync, mkdirSync } from 'node:fs'; import { networkInterfaces } from 'node:os'; import { fileURLToPath } from 'node:url';
+const port = +(process.argv[2] || 8788), root = fileURLToPath(new URL('../', import.meta.url)), log = fileURLToPath(new URL('./test/out/ipad.log', import.meta.url)); mkdirSync(fileURLToPath(new URL('./test/out/', import.meta.url)), { recursive: true });
+const FILES = { '/': ['index.html', 'text/html; charset=utf-8'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'], '/icon-180.png': ['icon-180.png', 'image/png'], '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'], '/privacy.html': ['privacy.html', 'text/html; charset=utf-8'] };
+const home = (a = '') => /^(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1$|^fe80:/i.test(a);
+const probe = `<script>(()=>{const send=(o)=>{try{fetch('/report',{method:'POST',body:JSON.stringify(o)}).catch(()=>{})}catch{}};
+addEventListener('error',(e)=>send({error:String(e.message),at:e.lineno+':'+e.colno,stack:String(e.error&&e.error.stack||'').slice(0,600)}));addEventListener('unhandledrejection',(e)=>send({error:'promise '+String(e.reason&&e.reason.stack||e.reason).slice(0,600)}));
+document.addEventListener('visibilitychange',()=>send({page:document.visibilityState}));
+let n=0,slow=0,worst=0,last=performance.now(),t0=last,first=1;const tick=(t)=>{const d=t-last;last=t;if(d<2000){n++;if(d>40)slow++;if(d>worst)worst=d}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+setInterval(()=>{if(document.hidden)return;const G=window.HG,now=performance.now(),o={fps:+(n/((now-t0)/1000)).toFixed(1),worst:Math.round(worst),slow};n=slow=worst=0;t0=now;if(G){o.state=G.state;o.map=G.world&&G.world.region&&G.world.region.name;try{const r=G.renderer;o.sharp=+r.getPixelRatio().toFixed(2);o.draws=r.info.render.calls;o.tris=r.info.render.triangles;o.quality=G.settings.quality}catch{}
+if(first){first=0;let gpu='';try{const c=G.renderer.getContext();gpu=c.getParameter(c.RENDERER)}catch{}o.device=navigator.userAgent;o.touch=navigator.maxTouchPoints;o.gpu=gpu;o.dpr=devicePixelRatio;o.db=!!window.indexedDB}}o.size=innerWidth+'x'+innerHeight;send(o)},10000)})()</script>`;
+http.createServer((q, a) => {
+  const from = q.socket.remoteAddress; if (!home(from)) { a.writeHead(403).end(); return; } const path = q.url.split('?')[0];
+  if (q.method === 'POST' && path === '/report') { let s = ''; q.on('data', (d) => { s += d; if (s.length > 4000) q.destroy(); }); q.on('end', () => { try { appendFileSync(log, new Date().toTimeString().slice(0, 8) + ' ' + from.replace('::ffff:', '') + ' ' + JSON.stringify(JSON.parse(s)) + '\n'); } catch {} a.writeHead(204).end(); }); return; }
+  const f = q.method === 'GET' && Object.hasOwn(FILES, path) ? FILES[path] : null; if (!f) { a.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not here'); return; }
+  let b = readFileSync(root + f[0]); if (path === '/') { const t = b.toString('utf8'); b = Buffer.from(t.replace('<head>', () => '<head>' + probe)); console.log(new Date().toTimeString().slice(0, 8), 'opened by', from.replace('::ffff:', '')); }
+  a.writeHead(200, { 'Content-Type': f[1], 'Content-Length': b.length, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).end(b);
+}).listen(port, '0.0.0.0', () => { for (const l of Object.values(networkInterfaces()).flat()) if (l.family === 'IPv4' && !l.internal) console.log(`Open on the tablet: http://${l.address}:${port}`); });

@@ -54,7 +54,7 @@ Size figures come from published comparisons, not from measuring this game.
 ## Store rules to know before starting
 - **Google Play:** a personal developer account made after 13 November 2023 must run a closed test with at least 12 people for 14 days in a row before the app can go public. https://support.google.com/googleplay/android-developer/answer/14151465
 - **Apple:** a plain website in a wrapper is turned down for "minimum functionality". This game plays offline and full screen, which helps, but approval is not certain. https://developer.apple.com/app-store/review/guidelines/
-- **Purchases:** digital items such as gold tags must use Apple's or Google's own payment system in their apps, and they take a share. The test store already separates price, item and ownership, so only the "take payment" step would change.
+- **Purchases (built on 24 December 2026, see `src/packs.js`; the web version keeps its test store):** digital items such as gold tags must use Apple's or Google's own payment system in their apps, and they take a share. The test store already separates price, item and ownership, so only the "take payment" step would change.
 - **Age rating:** both stores ask about violence. Hunting animals with a blood trail will raise the rating.
 - **Capacitor versions move fast.** Version 8 asks for Xcode 26 or newer. Check before installing. https://capacitorjs.com/docs/getting-started/environment-setup
 
