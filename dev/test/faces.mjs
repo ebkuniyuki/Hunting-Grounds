@@ -1,0 +1,4 @@
+// Every skin and shirt color the crew can have. node test/faces.mjs
+import { start, report, RICH, OUT } from './lib.mjs'; const { b, g } = await start({ save: RICH({ money: 900000, xp: 90000 }), w: 1100, h: 640 });
+console.log(await g.evaluate(() => { HG.ui.do_layouts('cedarbend', 'classic', '1'); HG.ui.do_laybuy(); HG.ui.do_laybuy(); const R = HG.save.ranch, seen = {}; let n = 0; for (let i = 0; i < 60; i++) { HG.ui.do_ranch('crew'); for (const k in R.apply) for (const a of R.apply[k]) { n++; const q = a.look.skin.toString(16) + ' ' + a.look.dye; seen[q] = (seen[q] || 0) + 1; } R.apply = {}; HG.r2.tick(R); } return n + ' applicants\n' + Object.entries(seen).map(([k, v]) => k + ' x' + v).join(', '); }));
+await g.evaluate(() => HG.ui.do_ranch('crew')); await g.waitForTimeout(2500); await g.screenshot({ path: OUT + '/fc.png' }); report(); await b.close();

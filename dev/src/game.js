@@ -1334,7 +1334,7 @@ varying vec3 vGC;`,
         (this.weatherId = `clear`),
         (this.w = { ...tv.clear }),
         (this.windAngle = 1),
-        (this.windSpeed = 2.2),
+        (this.windSpeed = this.wind = 2.2),
         (this.flash = 0),
         (this.nextBolt = 6),
         (this.onThunder = null),
@@ -3232,7 +3232,9 @@ function e2(e, scId, can) {
         ],
         { radial: 6, sub: 1, color: () => i, ref: [1, 0, 0] },
       );
-  if (t.look === `bow`) {
+  if (t.look === `bow` && bowMesh(n, e, r, F ? F.stock : wy0)) {
+  } else if (t.look === `bow`) {
+    let dark = t.dark && !F; dark && (Ey = [0.13, 0.15, 0.13]);
     let e = (e) =>
       n.tube(
         [
@@ -3256,7 +3258,7 @@ function e2(e, scId, can) {
   } else {
     let i = t.wood || t.look === `lever` || (t.look === `bolt` && e === `bolt243`) ? wy : Ty;
     if (
-      (n.tube(
+      (stockMesh(n, e, Cy, F) || n.tube(
         [
           { p: [0, -0.055, -0.42], rx: 0.02, ry: 0.062 },
           { p: [0, -0.03, -0.25], rx: 0.02, ry: 0.045 },
@@ -3273,13 +3275,13 @@ function e2(e, scId, can) {
       for (let e of [1, -1])
         (n.tube(
           [
-            { p: [0, 0.02, 0.38], rx: 0.014 },
-            { p: [e * 0.18, 0.02, 0.36], rx: 0.014 },
-            { p: [e * 0.27, 0.02, 0.26], rx: 0.009 },
+            { p: [0, 0.02, t.rev ? 0.24 : 0.38], rx: 0.014 },
+            { p: [e * 0.16, 0.02, t.rev ? 0.31 : 0.36], rx: 0.014 },
+            { p: [e * (t.rev ? 0.22 : 0.27), 0.02, t.rev ? 0.43 : 0.26], rx: 0.009 },
           ],
           { radial: 5, sub: 2, color: () => Ey, ref: [0, 1, 0] },
         ),
-          r([e * 0.27, 0.02, 0.26], [0, 0.03, 0.04], 0.003, [0.8, 0.8, 0.7]));
+          r([e * (t.rev ? 0.22 : 0.27), 0.02, t.rev ? 0.43 : 0.26], [0, 0.03, 0.04], 0.003, [0.8, 0.8, 0.7]));
     } else {
       let e = t.look === `pump` ? 0.78 : t.look === `lever` || t.look === `double` ? 0.62 : 0.78;
       (t.look === `double` ? (r([0.0135, 0.034, 0.08], [0.012, 0.034, e], 0.0145, Cy, 0.0125), r([-0.0135, 0.034, 0.08], [-0.012, 0.034, e], 0.0145, Cy, 0.0125), n.box([0, 0.054, 0.16], [0.014, 0.014, 0.008], Cy), n.box([0, 0.054, e - 0.02], [0.004, 0.014, 0.008], [0.8, 0.78, 0.7]), n.box([0, 0.012, 0.02], [0.04, 0.05, 0.13], [0.42, 0.41, 0.39])) : r([0, 0.035, 0.1], [0, 0.035, e], t.power > 2 ? 0.0145 : 0.0125, Cy, 0.0095),
@@ -3456,7 +3458,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
             ],
             { radial: 8, sub: 2, color: (q) => (q.s < -0.6 ? [0.1, 0.08, 0.07] : K ? K.boot(q) : a), bones: [o > 0 ? 8 : 10] },
           ));
-      t.tube(
+      K?.pack !== null && t.tube(
         [
           { p: [0, K?.big ? 0.94 : 1.02, -0.2], rx: K?.big ? 0.16 : 0.13, ry: K?.big ? 0.11 : 0.085 },
           { p: [0, 1.1, -0.205], rx: 0.15, ry: 0.1 },
@@ -3738,7 +3740,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
         r = this.view,
         i = this.aiming,
         a = this.w.terrain;
-      this.aimT = X(this.aimT + (i ? e : -e) * 4.5);
+      this.aimT = X(this.aimT + (i ? e : -e) * 4.5 * (i && this.mode === `aim` ? this.weapon.raise || 1 : 1));
       let o = this.aimT * this.aimT * (3 - 2 * this.aimT);
       ((r.yaw += s0(r.yaw, n.yaw) * (1 - Math.exp(-(i ? 40 : 18) * e))),
         (r.pitch = o0(r.pitch, n.pitch, 14, e)),
@@ -3752,7 +3754,7 @@ var t2 = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9],
       ((this.breath = X(this.breath + (rest ? (u ? (-e / 7) * (this.mod.lung || 1) : 0) : e / 4))),
         (this.steady = o0(this.steady ?? 1, u ? 0.08 : rest ? 0.4 : 1, 7, e)),
         (this.kick = o0(this.kick, 0, 5, e)));
-      let d = 0.0042 * (this.mode === `aim` ? this.weapon.sc?.sway || 1 : 1) * i2[this.stance].sway * this.hold() * (1 + this.winded * 2.6) * this.steady * (this.speed > 0.2 ? 2.2 : 1) * !!i,
+      let d = 0.0042 * (this.mode === `aim` ? (this.weapon.sc?.sway || 1) * (this.weapon.hold || 1) : 1) * i2[this.stance].sway * this.hold() * (1 + this.winded * 2.6) * this.steady * (this.speed > 0.2 ? 2.2 : 1) * !!i,
         f = this.t,
         p = d * (Math.sin(f * 0.9) + 0.6 * Math.sin(f * 1.7 + 1)),
         m = d * (Math.sin(f * 1.3 + 2) * 0.8 + 0.5 * Math.sin(f * 2.3)) + this.kick,
@@ -6417,7 +6419,7 @@ var s3 = 24 / 3600,
       for (let e of this.w.animals) e.calm = e.susp < 0.42 && !isRun(e);
       (this.bullets.push(...a),
         a[0].bow && this.bullets.forEach((e) => this.arrow(e)),
-        (e.kick = t.kind === `bow` ? 0.004 : (0.028 / Math.sqrt(e.scopeZoom) + 0.006) * (t.can?.kick || 1) * X(t.power / 1.5, 1, 2)),
+        (e.kick = t.kind === `bow` ? 0.004 : (0.028 / Math.sqrt(e.scopeZoom) + 0.006) * (t.can?.kick || 1) * (t.soft || 1) * X(t.power / 1.5, 1, 2)),
         this.hud.flash(t.kind));
       let s = this.w.audio;
       (s?.shot(t.kind, void 0, void 0, !!t.can), this.queue.push({ t: t.kind === `bow` ? 0.6 : 0.42, f: () => s?.action(t.kind) }));
@@ -7044,7 +7046,7 @@ var f3 = (e, t = ``) =>
         (this.q(`#sHear`).style.width = X(n.noise / 60) * 100 + `%`),
         (this.q(`#wnd`).textContent = `Wind ${Math.round(i.wind * 2.24)} mph`),
         (this.q(`.gun`).innerHTML =
-          fly ? `` : t.m.photoOnly && !n.ride ? `<b>${t.sold || 0}</b>${t.sold === 1 ? `picture` : `pictures`} sold` : n.ride ? `<b>${Math.round(Math.abs(n.ride.v) * 2.237)}</b>mph` : o && a ? `` : `<b>${n.ammo}<span style="font-size:17px;opacity:.8"> / ${t.reserve}</span></b>${n.weapon.name}`));
+          fly ? `` : t.m.photoOnly && !n.ride ? `<b>${t.sold || 0}</b>${t.sold === 1 ? `picture` : `pictures`} sold` : n.ride ? `<b>${Math.round(Math.abs(n.ride.v) * 2.237)}</b>mph` : o && a ? `` : `<b>${n.ammo}<span style="font-size:17px;opacity:.8"> / ${t.reserve}</span></b>${n.weapon.label || n.weapon.name}`));
       let p = this.q(`#prompt`),
         m = t.action;
       if (((p.hidden = !m), m)) {
@@ -8256,7 +8258,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
     weaponShot(e) {
       let sid = this.save.scopes?.[e] || ``,
         can = this.save.cans?.[e] || ``,
-        key = e + sid + can + (this.save.finish?.[e] || ``);
+        key = e + sid + can + (this.save.finish?.[e] || ``) + (this.save.stocks?.[e] || ``);
       if (((this.shots ||= {}), this.shots[key])) return this.shots[key];
       let t = new _i(),
         n = e2(e, sid, can);

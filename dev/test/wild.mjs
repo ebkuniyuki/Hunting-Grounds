@@ -56,7 +56,7 @@ if (mode === 'spin') {
 }
 // The player's own land: do the animals still eat, drink and rest inside the fence?   node test/wild.mjs ranch texas
 if (mode === 'ranch') {
-  await g.evaluate(() => { HG.save.money = 9e6; HG.ui.do_ranch(); }); for (let i = 0; i < 2; i++) await g.click('[data-do="land:gamefarm"]', { timeout: 5000 });
+  await g.evaluate(() => { HG.save.money = 9e6; HG.ui.do_layouts('gamefarm', 'custom', '1'); HG.ui.do_laybuy(); HG.ui.do_laybuy(); });
   const r = await g.evaluate(async (wx) => {
     for (const s of ['kudu', 'zebra', 'eland', 'gnu', 'impala']) { HG.ui.do_bsp?.(s); for (let i = 0; i < 6; i++) { HG.ui.do_ranch('buy'); HG.ui.do_bsp(s); const e = document.querySelector('[data-do^="buyani"]'); e && e.click(); } }
     await HG.visitRanch(7); const w = HG.world; const came = w.sky.weatherId; wx && w.sky.setWeather(wx); HG.input.poll = () => {}; HG.player.active = false; HG.hunt && (HG.hunt.weatherT = 1e9); const st = {}, B = w.terrain.bound; let out = 0, n = 0, drinks = 0; const was = new Map(), stuck = new Map();

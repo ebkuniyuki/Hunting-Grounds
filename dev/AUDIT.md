@@ -1,6 +1,6 @@
 # Feature audit
 
-What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Counts come from the running game's own data.
+What the 2.0 brief asked for, against what the game has. Updated 2026-12-24. Counts come from the running game's own data.
 
 ## 1. Already implemented, left alone
 - Texas, Colorado, Southern Wetlands and the bushveld, with their missions, animals and rules
@@ -8,7 +8,7 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Cou
 - Drone: three models, waypoints, marking, thermal and night view, batteries, signal, auto return
 - Tracking, sign reading, wind, scent and sound, 10 calls, trail cameras
 - Contracts, seven ranks, photo sales, research, places
-- My Ranch: eight properties, building, fences, bridges, roads, stock, breeding, guests
+- My Ranch (first version): building, fences, bridges, roads, stock, breeding, guests
 - Offline play, three save slots, save codes, touch controls
 - Moving grass and trees, moon and stars, sunrise and sunset light, water reflections, vehicle dust
 
@@ -36,6 +36,9 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Cou
 - Six holiday events on real dates and a goal for every season (`events.js`)
 - Hunt preparation: 9 ready loadouts by map and animal, own loadouts, checks for gear that does not suit (`kit.js`)
 - Photo safari with challenges, exposure and an album (`home.js`)
+- My Ranch 2.0: ten properties, seven layouts, a ranch hand and staff, wear and repairs, monthly book, camera pulls, goals and rating (`acreage.js`, `stead.js`, `hand.js`, `office.js`)
+- Fallow deer, aoudad, nilgai and longhorn cattle (`exotics.js`)
+- Special ammunition, three more bows, rifle stocks, GPS (`ammo.js`). Plain ammunition stays free
 - Test store with gold tags. No real money and no payment service (`store.js`)
 - Developer mode in its own separate career (`dev.js`)
 - Install button, full screen, save files, new-version notice (`app.js`); plan in `APP_PLAN.md`
@@ -43,8 +46,8 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Cou
 ## 4. Still missing or partial
 | Asked for | State |
 |---|---|
-| Ammunition as something you buy | Not built. Shells are free and refill at camp |
-| Repair kits, water, GPS | Not built. Vehicles do not break, and food covers supplies |
-| Weapon stocks and barrels | Not built. Four gun finishes exist, looks only |
+| Repair kits, water | Not built. Vehicles do not break, and food covers supplies |
+| Barrels | Not built. Stocks, silencers, scopes and four finishes exist |
+| Ranch house interior | Not built. The trophy room lodge is the room you can decorate |
 | Controller support, cloud saves | Not built. See `APP_PLAN.md` |
 | Multiplayer, competitions, trading, leaderboards | Not built |

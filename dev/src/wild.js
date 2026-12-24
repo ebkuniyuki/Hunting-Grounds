@@ -86,7 +86,7 @@ var drinkTime = (hr, off = 0) => (hr > 6.8 + off && hr < 10.8 + off) || (hr > 15
       if (!pt) {
         type = `feed`; stay = r.range(110, 230);
         // Corn feeders and food plots, mostly around the hours the corn is thrown
-        let corn = (hr > 6 && hr < 9) || (hr > 16 && hr < 19.5) ? 0.75 : 0.35; if (S.feeder && r.chance(S.feeder * corn)) { let q = [...w.props.list.filter((e) => e.type === `feeder`), ...(T.region.plots || [])].filter((e) => !this.badPlace(e.x, e.z)).sort((a, b) => Math.hypot(a.x - c[0], a.z - c[1]) - Math.hypot(b.x - c[0], b.z - c[1]))[+!r.chance(0.75)]; q && (w.region.ranch || Math.hypot(q.x - c[0], q.z - c[1]) < 260) && (pt = [q.x + r.range(-4, 4), q.z + r.range(-4, 4)]); }
+        let corn = (hr > 6 && hr < 9) || (hr > 16 && hr < 19.5) ? 0.75 : 0.35; if (S.feeder && r.chance(S.feeder * corn)) { let q = [...w.props.list.filter((e) => e.type === `feeder` && !e.empty), ...(T.region.plots || [])].filter((e) => !this.badPlace(e.x, e.z)).sort((a, b) => Math.hypot(a.x - c[0], a.z - c[1]) - Math.hypot(b.x - c[0], b.z - c[1]))[+!r.chance(0.75)]; q && (w.region.ranch || Math.hypot(q.x - c[0], q.z - c[1]) < 260) && (pt = [q.x + r.range(-4, 4), q.z + r.range(-4, 4)]); }
         let at = this.field; if (!pt && at && ok(at) && Math.hypot(c[0] - at.x, c[1] - at.z) < 60 && r.chance(0.6)) {
           // Feeding, they drift slowly into the wind
           let k = r.range(12, 30), s = r.range(-16, 16), x = X(c[0] - sky.windX * k + sky.windZ * s, -B, B), z = X(c[1] - sky.windZ * k - sky.windX * s, -B, B); Math.hypot(x - at.x, z - at.z) < 58 && T.waterDepth(x, z) <= 0.02 && ((pt = [x, z]), (pt.at = at));

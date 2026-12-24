@@ -14,6 +14,9 @@ The original source was not saved, only the compiled page. `src/game.js` is that
 - `src/store.js`, `src/kit.js`, `src/home.js`, `src/hud.js`, `src/lodge.js`, `src/fx.js`, `src/app.js`, `src/dev.js`: shop, loadouts, home screen, display, trophy room, effects, app features, developer mode
 - `src/wild.js`: animal routines, weather reactions, shared alarm, known animals that age, the whistle
 - `src/season.js`, `src/camp.js`, `src/mud.js`, `src/events.js`: seasons and weather, camping and cooking, soft ground for vehicles, holiday events and season goals
+- `src/acreage.js`, `src/stead.js`, `src/hand.js`, `src/office.js`: My Ranch 2.0. Land, layouts and buildings; how a ranch runs; people you see on it; its screens
+- `src/exotics.js`: fallow deer, aoudad, nilgai and longhorn cattle
+- `src/ammo.js`: special ammunition, more bows, rifle stocks, GPS
 - `src/extra.css`: styles for the above
 - `src/vendor.js`: three.js
 

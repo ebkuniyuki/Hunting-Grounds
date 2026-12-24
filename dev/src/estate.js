@@ -78,9 +78,10 @@ Object.assign(T3, {
     let r = reg(R), P = PLOTS[R.plot], L = P.land; r.plants = R.items.filter((e) => BUILDS[e.t].plant && e.ready <= R.day).map((e) => ({ x: e.x, z: e.z, r: BUILDS[e.t].sizes[e.size][1], k: BUILDS[e.t].plant }));
     if (L) { Object.assign(r, { kinds: L.kinds, palette: { ...r.palette, ...L.palette }, flora: L.flora }); for (let k of [`far`, `sky`, `tall`, `ambience`, `species`]) L[k] && (r[k] = L[k]); } P.africa && (r.dress = Tv.bushveld.dress); return r;
   };
-  // Yard lights and cabin windows glow after dark
+  // Yard lights and windows glow after dark: x, z, strength, height, reach
+  let GLOW = { light: [0.8, 0, 1, 3.9, 3.4], cabin: [-1.4, 2.3, 0.6, 1.5, 2.6], house: [-1.9, 4, 0.7, 2.1, 3.6], lodge: [0, 5.4, 0.85, 3, 4.4], bunk: [0, 2.8, 0.55, 1.8, 3.2], office: [-1.1, 2.6, 0.5, 1.7, 2.4] };
   let dress = wv.prototype.dressRanch;
-  wv.prototype.dressRanch = function () { dress.call(this); for (let l of this.region.landmarks) if (l.type === `light` || l.type === `cabin`) { let g = new ci(), c = Math.cos(l.face || 0), s = Math.sin(l.face || 0), [ox, oz, k] = l.type === `light` ? [0.8, 0, 1] : [-1.4, 2.3, 0.6], x = l.x + ox * c + oz * s, z = l.z - ox * s + oz * c; g.position.set(x, this.terrain.heightAt(l.x, l.z) + 0.22, z); glowAt(g, 0, l.type === `light` ? 3.9 : 1.5, l.type === `light` ? 0 : 0, l.type === `light` ? 3.4 : 2.6, this.sky, k); this.scene.add(g); } };
+  wv.prototype.dressRanch = function () { dress.call(this); for (let l of this.region.landmarks) if (GLOW[l.type]) { let g = new ci(), c = Math.cos(l.face || 0), s = Math.sin(l.face || 0), [ox, oz, k, gy, gr] = GLOW[l.type], x = l.x + ox * c + oz * s, z = l.z - ox * s + oz * c; g.position.set(x, this.terrain.heightAt(l.x, l.z) + 0.22, z); glowAt(g, 0, gy, 0, gr, this.sky, k); this.scene.add(g); } };
 }
 
 // ----- Buying, holding and switching between properties -----
@@ -101,10 +102,10 @@ var GUESTS = {
 function guestReport(R) {
   let has = (...t) => R.items.filter((e) => t.includes(e.t) && e.ready <= R.day).length, old = R.animals.filter((a) => a.x === `m` && ageOf(R, a) > STOCK[a.s].mature + 1.5).map((a) => ({ a, r: genome(R, a).rating })), kinds = new Set(R.animals.map((a) => a.s)).size, well = R.animals.reduce((s, a) => s + a.h, 0) / (R.animals.length || 1);
   let best = old.reduce((m, e) => Math.max(m, e.r), 0), parts = [[`Kinds of animals`, Math.min(30, kinds * 6)], [`Size and health of the herd`, Math.min(24, R.animals.length * 0.8) * well], [`Your best male`, best * 0.14], [`Water`, landReport(R).water ? 6 : 0], [`Roads, trails and bridges`, Math.min(10, has(`road`, `trail`, `ford`, `timber`, `steel`, `stone`) * 3)], [`Gates, lights and blinds to look from`, Math.min(16, has(`entrance`, `stonegate`) * 5 + has(`light`) * 1.5 + has(`box`, `tower`, `ladder`) * 2)]].map(([n, v]) => [n, Math.round(v)]);
-  return { appeal: Math.min(100, parts.reduce((s, e) => s + e[1], 0)), parts, cabins: has(`cabin`), bulls: old, best, has };
+  return { appeal: Math.min(100, parts.reduce((s, e) => s + e[1], 0)), parts, cabins: has(`cabin`), bulls: old.filter((e) => !e.a.k && !gv[e.a.s].livestock), best, has };
 }
 function guestPay(R) {
-  let g = guestReport(R), sum = 0, G = R.guests || {}; for (let k in GUESTS) if (G[k] && !GUESTS[k].need(R, g.has)) { let p = GUESTS[k].pay(R, g); sum += p; if (k === `lease` && p && Math.random() < 0.22) { let t = g.bulls.sort((a, b) => a.r - b.r)[Math.floor(g.bulls.length / 2)].a; R.animals = R.animals.filter((a) => a !== t); note(R, `A lease hunter took ${gv[t.s].short.toLowerCase()} #${t.id}, a fair older male.`); } }
+  let g = guestReport(R), sum = 0, G = R.guests || {}; for (let k in GUESTS) if (G[k] && !GUESTS[k].need(R, g.has)) { let p = GUESTS[k].pay(R, g); sum += p; let take = k === `lease` ? 0.22 : GUESTS[k].take || 0, L = g.bulls.filter((e) => R.animals.includes(e.a)).sort((a, b) => a.r - b.r); if (take && p && L.length && Math.random() < take) { let q = L[k === `lease` ? Math.floor(L.length / 2) : L.length - 1], t = q.a; R.animals = R.animals.filter((a) => a !== t); note(R, k === `lease` ? `A lease hunter took ${gv[t.s].short.toLowerCase()} #${t.id}, a fair older male.` : `Your guide's client took ${gv[t.s].short.toLowerCase()} #${t.id}, rated ${Math.round(q.r)}. Mark a male to keep and no client can have him.`); } }
   if (sum) { R.earned = (R.earned || 0) + sum; R.news = [...(R.news || []), { text: `Guests brought in ${t6(sum)} at ${R.name}.`, kind: `good` }].slice(-12); } return sum;
 }
 {

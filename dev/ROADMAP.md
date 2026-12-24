@@ -53,8 +53,17 @@ Left for later: hidden trails and habitats as discoveries, focus and exposure co
 
 Left for later: tire tracks as something to follow, camping on the ranch.
 
-## Shop and ranch leftovers
-Ammunition as an item, more bows, weapon stocks, GPS. Fallow deer and aoudad (need new bodies).
+## My Ranch 2.0 and the shop leftovers (built, on `wilderness`)
+| Brief | What exists now | File |
+|---|---|---|
+| 1, 2 Land and layouts | Ten properties, inspection, walk before buying, seven layouts that can be changed piece by piece | `src/acreage.js` |
+| 3, 12 People | A ranch hand who drives, works, comes to find you and gives advice; five other jobs to hire for | `src/hand.js`, `src/stead.js` |
+| 4 to 10 Land and wildlife | Herd health and capacity, inner fences and gates, driveable bridges, clearing, feeders that run low, stand history, camera pulls | `src/stead.js`, `src/acreage.js` |
+| 11, 13 to 15 Running it | Monthly book, reports, goals, five-part rating, guests and guided hunts | `src/office.js`, `src/stead.js` |
+| Animals | Fallow, aoudad, nilgai, longhorn cattle | `src/exotics.js` |
+| Shop | Special ammunition, a longbow, a heavier compound, a stronger crossbow, three rifle stocks, GPS | `src/ammo.js` |
+
+Left for later: decorating the inside of the ranch house (the trophy room lodge is the room you can decorate), animal auctions, sickness as its own system.
 
 ## App
 Follow `APP_PLAN.md`: test on real phones, then a store build, then Capacitor for Android. Controller support and cloud saves.

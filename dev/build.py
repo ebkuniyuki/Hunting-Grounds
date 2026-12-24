@@ -3,7 +3,7 @@ import subprocess,hashlib,re,os,tempfile
 r=lambda p:open(p,encoding='utf8').read()
 T=tempfile.mkdtemp()
 game=r('src/game.js')
-full=r('src/vendor.js')+game.replace('/*ADDONS*/',r('src/look.js')+r('src/colorado.js')+r('src/gear.js')+r('src/ranch.js')+r('src/safari_animals.js')+r('src/safari_land.js')+r('src/safari.js')+r('src/safari_field.js')+r('src/wetlands_land.js')+r('src/wetlands.js')+r('src/drone.js')+r('src/outfit.js')+r('src/estate.js')+r('src/career.js')+r('src/safari_beasts.js')+r('src/safari_lands.js')+r('src/safari_life.js')+r('src/store.js')+r('src/kit.js')+r('src/home.js')+r('src/hud.js')+r('src/lodge.js')+r('src/fx.js')+r('src/app.js')+r('src/wild.js')+r('src/season.js')+r('src/camp.js')+r('src/mud.js')+r('src/events.js')+r('src/dev.js'))
+full=r('src/vendor.js')+game.replace('/*ADDONS*/',r('src/look.js')+r('src/colorado.js')+r('src/gear.js')+r('src/ranch.js')+r('src/safari_animals.js')+r('src/safari_land.js')+r('src/safari.js')+r('src/safari_field.js')+r('src/wetlands_land.js')+r('src/wetlands.js')+r('src/drone.js')+r('src/outfit.js')+r('src/estate.js')+r('src/career.js')+r('src/safari_beasts.js')+r('src/safari_lands.js')+r('src/safari_life.js')+r('src/store.js')+r('src/kit.js')+r('src/home.js')+r('src/hud.js')+r('src/lodge.js')+r('src/fx.js')+r('src/app.js')+r('src/wild.js')+r('src/season.js')+r('src/camp.js')+r('src/mud.js')+r('src/events.js')+r('src/acreage.js')+r('src/stead.js')+r('src/exotics.js')+r('src/hand.js')+r('src/office.js')+r('src/ammo.js')+r('src/dev.js'))
 open(T+'/full.js','w').write(full)
 subprocess.run(['npx','esbuild',T+'/full.js','--minify','--charset=utf8','--target=safari15','--outfile='+T+'/min.js','--log-level=error'],check=True)
 js=r(T+'/min.js').replace('</script','<\\/script')

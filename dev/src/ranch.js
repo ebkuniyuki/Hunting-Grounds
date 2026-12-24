@@ -1,6 +1,6 @@
 // ---------- Build Your Own Ranch: exotics, land, time, breeding, building, planner ----------
 // Everything the player owns is in save.ranch. ranchRegion() turns it into a map the engine can load.
-var DAY_STEP = 14, HERD_MAX = 36, ITEM_MAX = 60, RANCH_LEVEL = 4;
+var DAY_STEP = 14, RANCH_LEVEL = 4;
 
 // ----- Exotic species -----
 Object.assign(RACKS, {
@@ -152,27 +152,32 @@ var BUILDS = {
   clear: { cat: `land`, name: `Clear brush`, shape: `circle`, sizes: [[`Small`, 15, 180], [`Medium`, 25, 420], [`Large`, 38, 900]], days: 14, desc: `Takes out every tree and bush in the circle and leaves open grass.` },
   lane: { cat: `land`, name: `Shooting lane`, shape: `line`, w: 8, per: 4, max: 150, days: 14, desc: `A straight cut through cover, so a blind can see what is coming.` },
   plot: { cat: `land`, name: `Food plot`, shape: `circle`, sizes: [[`Small`, 12, 450], [`Medium`, 18, 850], [`Large`, 26, 1600]], days: 28, desc: `Planted green. Feeds more animals and pulls them in at first and last light.` },
-  pond: { cat: `land`, name: `Pond`, shape: `circle`, sizes: [[`Small`, 13, 2200], [`Medium`, 19, 4200], [`Large`, 26, 7500]], days: 42, desc: `Dug and dammed. Water for the whole herd.` },
+  pond: { cat: `water`, name: `Pond`, shape: `circle`, sizes: [[`Small`, 13, 2200], [`Medium`, 19, 4200], [`Large`, 26, 7500]], days: 42, desc: `Dug and dammed. Water for the whole herd.` },
   road: { cat: `land`, name: `Ranch road`, shape: `path`, w: 6, per: 5, days: 14, desc: `Graded dirt. The side-by-side is fastest here. Tap up to 8 points.` },
   trail: { cat: `land`, name: `Trail`, shape: `path`, w: 4.6, per: 1.8, days: 14, desc: `A mowed path wide enough to drive. Tap up to 8 points.` },
   ford: { cat: `bridge`, name: `Low-water crossing`, shape: `bridge`, w: 4.2, per: 45, base: 250, max: 26, days: 14, desc: `A concrete slab just under the water. Cheap, wet and loud.` },
   timber: { cat: `bridge`, name: `Timber bridge`, shape: `bridge`, w: 3.4, per: 85, base: 400, max: 20, rise: 0.25, rail: 1, days: 28, desc: `Planks on cedar posts, with rails.` },
   steel: { cat: `bridge`, name: `Pipe steel bridge`, shape: `bridge`, w: 3.8, per: 170, base: 900, max: 36, rise: 0.35, rail: 1, days: 28, desc: `Welded pipe and a grated deck. The longest reach.` },
   stone: { cat: `bridge`, name: `Limestone arch`, shape: `bridge`, w: 4.4, per: 290, base: 1500, max: 26, rise: 0.8, rail: 1, days: 42, desc: `Cut limestone with low walls. Built to outlast you.` },
-  xlow: { cat: `fence`, name: `Barbed cross fence`, shape: `line`, w: 1.2, per: 4, max: 260, days: 14, desc: `Stops the side-by-side. You and the deer can still cross it.` },
-  xhigh: { cat: `fence`, name: `High cross fence`, shape: `line`, w: 1.2, per: 13, max: 260, days: 28, high: 1, desc: `Eight feet of net wire. Stops everything, so leave a gate.` },
-  gate: { cat: `fence`, name: `Pipe gate`, shape: `spot`, price: 350, days: 14, snap: 1, r: 3, desc: `An open gate you can drive through. Goes on a cross fence.` },
+  xlow: { cat: `fence`, name: `Barbed cross fence`, shape: `path`, fence: 1, w: 1.2, per: 4, max: 700, days: 14, desc: `Stops the side-by-side. You and the deer can still cross it. Tap a corner for each turn.` },
+  xhigh: { cat: `fence`, name: `High cross fence`, shape: `path`, fence: 1, w: 1.2, per: 13, max: 700, days: 28, high: 1, desc: `Eight feet of net wire. Stops everything, so leave a gate. Tap a corner for each turn.` },
+  gate: { cat: `fence`, name: `Pipe gate`, shape: `spot`, price: 350, days: 14, snap: 1, r: 3, desc: `Swings open as you drive up and shuts behind you, so nothing gets out. Goes on a cross fence.` },
   entrance: { cat: `fence`, name: `Pipe entrance`, shape: `spot`, price: 900, days: 14, turn: 1, r: 5, desc: `Tall pipe posts and a sign with your ranch name.` },
   stonegate: { cat: `fence`, name: `Limestone entrance`, shape: `spot`, price: 2800, days: 28, turn: 1, r: 5, desc: `Stone columns, a cedar beam and your ranch name.` },
-  feeder: { cat: `hunt`, name: `Corn feeder`, shape: `spot`, price: 300, days: 14, r: 4, desc: `Brings animals in on a schedule and helps carry the herd.` },
-  trough: { cat: `hunt`, name: `Water trough`, shape: `spot`, price: 250, days: 14, turn: 1, r: 3, desc: `Water anywhere. Animals will make a habit of it.` },
+  feeder: { cat: `hunt`, name: `Spin feeder`, shape: `spot`, price: 300, days: 14, r: 4, feed: { lb: 300, use: 75, food: 0.4, per: 0.16 }, desc: `Brings animals in on a schedule and helps carry the herd.` },
+  trough: { cat: `water`, drink: 1, name: `Water trough`, shape: `spot`, price: 250, days: 14, turn: 1, r: 3, desc: `Water anywhere. Animals will make a habit of it.` },
   ground: { cat: `hunt`, name: `Ground blind`, shape: `spot`, price: 220, days: 14, turn: 1, r: 3, blind: 1, hide: 0.42, desc: `Brushed in at eye level. Cheap, but they can still smell you.` },
   ladder: { cat: `hunt`, name: `Elevated blind`, shape: `spot`, price: 650, days: 14, turn: 1, r: 3, blind: 1, hide: 0.3, type: `blind`, desc: `The classic, about eight feet up.` },
   box: { cat: `hunt`, name: `Box blind`, shape: `spot`, price: 1200, days: 14, turn: 1, r: 3, blind: 1, hide: 0.22, desc: `Insulated walls and small windows. Hides sound, scent and fidgeting.` },
   tower: { cat: `hunt`, name: `Tower blind`, shape: `spot`, price: 2600, days: 28, turn: 1, r: 4, blind: 1, hide: 0.16, desc: `Fifteen feet up. Sees over the brush and carries your scent over their heads.` },
 };
 var FENCES = { none: { name: `Old broken fence`, per: 0, leave: 0.05 }, low: { name: `Low fence`, per: 1.5, days: 28, leave: 0.022 }, high: { name: `High fence`, per: 7, days: 42, leave: 0 } };
-var CATS = { land: `Land`, bridge: `Bridges`, fence: `Fences`, hunt: `Hunting` };
+var CATS = { land: `Land`, water: `Water`, bridge: `Bridges`, fence: `Fences`, hunt: `Hunting` };
+// How many animals and projects a place can hold grows with its size
+var herdMax = (R) => Math.round(X(acres(PLOTS[R.plot]) * 0.5, 36, 72)), itemMax = (R) => Math.round(X(acres(PLOTS[R.plot]) * 1.3, 90, 200));
+var isShape = (...s) => Object.keys(BUILDS).filter((k) => s.includes(BUILDS[k].shape));
+// A building that has fallen apart does nothing until it is fixed. Anything without a condition is new.
+var working = (e) => (e.w ?? 1) > 0.3;
 var perimeter = (R) => 4 * (PLOTS[R.plot].size - 48);
 var segLen = (p) => p.slice(1).reduce((s, e, i) => s + Math.hypot(e[0] - p[i][0], e[1] - p[i][1]), 0);
 function buildCost(it, span) {
@@ -209,11 +214,12 @@ var ranchRegion = (R) => {
   let clears = [{ x: 16, z: cz + 4, r: 24 }];
   for (let e of of(`clear`)) clears.push({ x: e.x, z: e.z, r: BUILDS.clear.sizes[e.size][1] });
   let bare = [];
-  for (let e of of(`lane`, `trail`)) for (let i = 1; i < e.pts.length; i++) clears.push({ x: e.pts[i - 1][0], z: e.pts[i - 1][1], x2: e.pts[i][0], z2: e.pts[i][1], r: BUILDS[e.t].w / 2 + 0.8 });
-  for (let e of of(`xlow`, `xhigh`)) clears.push({ x: e.pts[0][0], z: e.pts[0][1], x2: e.pts[1][0], z2: e.pts[1][1], r: 2 });
-  let bridges = of(`ford`, `timber`, `steel`, `stone`).map((e) => ({ ...e, ...e.span, w: BUILDS[e.t].w }));
+  for (let e of done.filter((q) => BUILDS[q.t].cut || q.t === `lane` || q.t === `trail`)) for (let i = 1; i < e.pts.length; i++) clears.push({ x: e.pts[i - 1][0], z: e.pts[i - 1][1], x2: e.pts[i][0], z2: e.pts[i][1], r: BUILDS[e.t].w / 2 + 0.8 });
+  let fenced = done.filter((e) => BUILDS[e.t].fence); for (let e of fenced) for (let i = 1; i < e.pts.length; i++) clears.push({ x: e.pts[i - 1][0], z: e.pts[i - 1][1], x2: e.pts[i][0], z2: e.pts[i][1], r: 2 });
+  for (let [x, z, r] of R.cut || []) clears.push({ x, z, r });
+  let bridges = done.filter((e) => BUILDS[e.t].shape === `bridge` && e.span).map((e) => ({ ...e, ...e.span, w: BUILDS[e.t].w }));
   for (let e of bridges) { let k = 5 / e.L, dx = (e.x2 - e.x1) * k, dz = (e.z2 - e.z1) * k; clears.push({ x: e.x1 - dx, z: e.z1 - dz, x2: e.x2 + dx, z2: e.z2 + dz, r: e.w / 2 + 1.6 }); bare.push(e); }
-  let marks = done.filter((e) => BUILDS[e.t].shape === `spot`).map((e) => ({ id: `r${e.id}`, type: BUILDS[e.t].type || e.t, name: BUILDS[e.t].name, x: e.x, z: e.z, face: e.a || 0, hide: BUILDS[e.t].hide }));
+  let marks = done.filter((e) => BUILDS[e.t].shape === `spot`).map((e) => ({ id: `r${e.id}`, type: BUILDS[e.t].type || e.t, build: BUILDS[e.t].look, name: e.nm || BUILDS[e.t].name, x: e.x, z: e.z, face: e.a || 0, hide: BUILDS[e.t].hide, item: e, it: e.t, pal: e.pal, empty: !!BUILDS[e.t].feed && !(e.fill ?? 1) }));
   return {
     key: `ranch`, ranch: R, name: R.name, place: `${R.name}, ${P.county}`, seed: P.seed, size: P.size, hills: P.hills, freq: 0.0068, woodBias: P.wood, brushBias: P.brushy,
     creek: P.creek || { offset: 5000, waves: [] },
@@ -222,7 +228,7 @@ var ranchRegion = (R) => {
     pads: [[16, cz + 4, 17]], spawn: { x: 6, z: cz - 6, yaw: 0 }, utv: { x: 11, z: cz - 5, yaw: 3 },
     landmarks: [{ id: `r_camp`, type: `camp`, ...(P.africa ? { build: `safaricamp` } : {}), name: `Camp`, x: 22, z: cz + 8 }, ...marks],
     clears, plots: of(`plot`).map((e) => ({ x: e.x, z: e.z, r: BUILDS.plot.sizes[e.size][1] })), bridges, bare,
-    fences: of(`xlow`, `xhigh`).map((e) => ({ a: e.pts[0], b: e.pts[1], high: !!BUILDS[e.t].high })), gates: of(`gate`), sites: R.items.filter((e) => e.ready > R.day),
+    fences: fenced.flatMap((e) => e.pts.slice(1).map((b, i) => ({ a: e.pts[i], b, kind: BUILDS[e.t].kind || (BUILDS[e.t].high ? `high` : `low`), high: !!BUILDS[e.t].high && working(e), t: e.t, down: !working(e) }))), gates: done.filter((e) => BUILDS[e.t].snap === 1), sites: R.items.filter((e) => e.ready > R.day),
     fence: !1, edge: R.fence, sheds: 0, shed: `whitetail`, rares: [], species: [`hog`, `coyote`, `turkey`, `rabbit`], kinds: Tv.texas.kinds, palette: Tv.texas.palette,
     cellSeed: 1, noLanes: 1, ambience: `ranch`, menuAt: { x: 0, z: cz - 40, r: 20, level: -99 },
   };
@@ -255,7 +261,7 @@ function genome(R, a) {
   let age = ageOf(R, a), rare = a.g.c[0] !== `n` && a.g.c[0] === a.g.c[1] ? a.g.c[0] : null;
   let common = i4[a.s].filter((e) => !e[3]), k = 0, roll = (a.seed % 1000) / 1000 * common.reduce((s, e) => s + e[2], 0);
   for (; k < common.length - 1 && (roll -= common[k][2]) > 0; k++);
-  let g = l4(a.s, a.seed, { sex: a.x, age: age < 1 ? +age.toFixed(2) : +age.toFixed(1), quality: a.g.a, body: a.g.b, morph: rare || common[k][0] });
+  let g = l4(a.s, a.seed, { sex: a.x, age: age < 1 ? +age.toFixed(2) : +age.toFixed(1), quality: a.g.a + (a.n || 0), body: a.g.b, morph: rare || common[k][0] });
   g.rid = a.id;
   return g;
 }
@@ -292,9 +298,9 @@ function planLand(R) {
 }
 function landReport(R) {
   let { T, open } = planLand(R), P = PLOTS[R.plot], has = (t) => R.items.filter((e) => e.t === t && e.ready <= R.day);
-  let cap = acres(P) * 0.045 * (0.72 + open * 0.35) + has(`plot`).reduce((s, e) => s + [0.45, 0.9, 1.7][e.size], 0) + has(`feeder`).length * 0.4;
+  let cap = acres(P) * 0.045 * (0.72 + open * 0.35) + has(`plot`).reduce((s, e) => s + [0.45, 0.9, 1.7][e.size], 0) + R.items.reduce((s, e) => s + (BUILDS[e.t].feed && e.ready <= R.day && working(e) && (e.fill ?? 1) > 0 ? BUILDS[e.t].feed.food * schOf(e)[2] : 0), 0);
   let need = R.animals.reduce((s, a) => s + STOCK[a.s].au * (ageOf(R, a) < 0.7 ? 0.4 : 1), 0);
-  return { T, open, cap, need, food: need ? X(cap / need, 0, 1) : 1, water: T.region.ponds.length > 0 || !!P.creek || has(`trough`).length > 0, fit: (s) => X(1.08 - Math.abs(open - STOCK[s].open) * 1.5, 0.35, 1) };
+  return { T, open, cap, need, food: need ? X(cap / need, 0, 1) : 1, water: T.region.ponds.length > 0 || !!P.creek || R.items.some((e) => BUILDS[e.t].drink && e.ready <= R.day && working(e)), fit: (s) => X(1.08 - Math.abs(open - STOCK[s].open) * 1.5, 0.35, 1) };
 }
 
 // ----- Two weeks pass -----
@@ -305,16 +311,16 @@ var ranchTick = (R) => {
   if (R.fenceJob && R.fenceJob.ready <= R.day) { R.fence = R.fenceJob.k; R.fenceJob = null; say(`${FENCES[R.fence].name} finished around the whole ranch.`, `good`); }
   let L = landReport(R), doy = ranchDoy(R.day), name = (a) => `${gv[a.s].short} #${a.id}`, lost = [], born = [];
   for (let a of R.animals) {
-    let S = STOCK[a.s], age = ageOf(R, a), goal = X(L.food * (L.water ? 1 : a.s === `oryx` ? 0.75 : 0.5) * (0.72 + 0.28 * L.fit(a.s)) + 0.04);
+    let S = STOCK[a.s], age = ageOf(R, a), goal = X(L.food * (L.water ? 1 : S.dry || 0.5) * (0.72 + 0.28 * L.fit(a.s)) + 0.04);
     a.h = +(a.h + (goal - a.h) * 0.22).toFixed(3);
     let die = age > S.life ? 0.05 + (age - S.life) * 0.05 : age < 0.25 ? 0.012 + (R.fence === `high` ? 0 : 0.008) : 0.0012;
-    a.h < 0.5 && (die += (0.5 - a.h) * 0.3);
+    a.h < 0.5 && (die += (0.5 - a.h) * 0.3); crewOf(R, `wild`) && (die *= 0.65); CALM && (die = 0);
     if (r.chance(die)) { lost.push(a); say(`${name(a)} died${age > S.life ? ` of old age` : a.h < 0.5 ? `, and it was in poor shape` : age < 0.25 ? `. Coyotes, most likely` : ``}.`, `bad`); continue; }
-    if (R.fence !== `high` && r.chance(FENCES[R.fence].leave * (a.s === `whitetail` ? 0.6 : 1) * (1.5 - a.h * 0.7))) { lost.push(a); say(`${name(a)} left through the fence and has not come back.`, `bad`); continue; }
+    if (!CALM && ringOf(R) !== `high` && r.chance(FENCES[ringOf(R)].leave * (crewOf(R, `guard`) ? 0.5 : 1) * (S.roam ?? 1) * (1.5 - a.h * 0.7))) { lost.push(a); say(`${name(a)} left through ${R.fence !== ringOf(R) ? `a hole in ` : ``}the fence and has not come back.`, `bad`); continue; }
     if (a.x !== `f`) continue;
     if (a.p && R.day >= a.p.due) {
       let sire = a.p, kids = a.h < 0.35 ? 0 : 1 + (r.chance(S.twins * a.h) ? 1 : 0);
-      for (let i = 0; i < kids && R.animals.length + born.length < HERD_MAX; i++) {
+      for (let i = 0; i < kids && R.animals.length + born.length < herdMax(R); i++) {
         let mix = (k) => +X((a.g[k] + sire.g[k]) / 2 + r.normal(0, 0.055) - (sire.kin ? 0.05 : 0), 0.7, 1.45).toFixed(3);
         let kid = { id: ++R.next, s: a.s, x: r.chance(0.5) ? `m` : `f`, b: a.p.due, seed: r.int(1, 2e9), h: X(a.h, 0.4, 0.95), open: 0, dam: a.id, sire: sire.id, g: { a: mix(`a`), b: mix(`b`), c: [r.pick(a.g.c), r.pick(sire.g.c)] } };
         born.push(kid);
@@ -322,7 +328,7 @@ var ranchTick = (R) => {
         say(`${name(a)} had a ${g.rare ? g.morphName.toLowerCase() + ` ` : ``}${kid.x === `m` ? `male` : `female`} ${S.young}, #${kid.id}.`, `good`);
       }
       a.p = null; a.open = R.day + 45;
-    } else if (!a.p && age > S.mature && age < S.life && a.h > 0.5 && R.day > a.open && (!S.season || (doy >= S.season[0] && doy <= S.season[1])) && r.chance(S.season ? 0.6 : 0.2)) {
+    } else if (!a.p && age > S.mature && age < S.life && a.h > 0.5 && R.day > a.open && (!S.season || (doy >= S.season[0] && doy <= S.season[1])) && r.chance((S.season ? 0.6 : 0.2) * X((L.food - 0.6) / 0.35, 0.04, 1))) {
       let bulls = R.animals.filter((b) => b.s === a.s && b.x === `m` && ageOf(R, b) > S.mature && b.h > 0.45 && !lost.includes(b));
       if (bulls.length) {
         let b = r.weighted(bulls.map((e) => [e, 1 + genome(R, e).rating / 25]));
@@ -332,7 +338,7 @@ var ranchTick = (R) => {
     }
   }
   R.animals = [...R.animals.filter((a) => !lost.includes(a)), ...born];
-  if (!PLOTS[R.plot].africa && R.fence !== `high` && L.food > 0.95 && R.animals.length < HERD_MAX - 4 && R.animals.filter((a) => a.s === `whitetail`).length < 14 && r.chance(0.16)) {
+  if (!PLOTS[R.plot].africa && R.fence !== `high` && R.animals.length < herdMax(R) - 4 && ((n) => (L.food > 0.95 && n < 14) || (L.food > 0.7 && n < 6))(R.animals.filter((a) => a.s === `whitetail`).length) && r.chance(0.16)) {
     let a = newAnimal(R, r, `whitetail`, r.chance(0.5) ? `m` : `f`, r.range(1, 6), 0.98); R.animals.push(a); say(`A whitetail ${a.x === `m` ? `buck` : `doe`} moved in from next door.`, `good`);
   }
   L.food < 0.8 && !R.hungry && say(`There are more mouths than the land can feed. Plant food plots, add feeders or sell some animals.`, `bad`);
@@ -342,7 +348,7 @@ var ranchTick = (R) => {
   stockMarket(R); R.news = [...(R.news || []), ...news].slice(-12);
   return news;
 }
-var upkeep = (R) => Math.round(40 + R.animals.reduce((s, a) => s + STOCK[a.s].au * 55, 0) + R.items.filter((e) => e.t === `feeder`).length * 12);
+var upkeep = (R) => Math.round(40 + R.animals.reduce((s, a) => s + STOCK[a.s].au * 55, 0));
 
 // ----- The living ranch: put the real herd on the land -----
 function ranchHerds(H) {
@@ -370,9 +376,10 @@ Object.assign(wv.prototype, {
     return o ? (o.b.t === `ford` && o.b.top !== null ? Math.max(0, o.b.top - o.top) : 0) : this.terrain.waterDepth(x, z);
   },
   // Bridge rails and cross fences. big = the side-by-side
-  walls(p, ox, oz, r, big) {
+  walls(p, ox, oz, r, big, beast) {
     for (let b of this.bridges) {
       if (b.t === `ford`) continue;
+      if (big && BUILDS[b.t].foot) { let ex = p.x - b.x1, ez = p.z - b.z1, s = ex * b.dx + ez * b.dz, lat = Math.abs(ex * b.dz - ez * b.dx); if (s > -0.6 && s < b.L + 0.6 && lat < b.w / 2 + 0.7) { p.x = ox; p.z = oz; } continue; }
       let ex = p.x - b.x1, ez = p.z - b.z1, s = ex * b.dx + ez * b.dz;
       if (s < 0.2 || s > b.L - 0.2) continue;
       let lat = ex * b.dz - ez * b.dx, was = (ox - b.x1) * b.dz - (oz - b.z1) * b.dx, hw = b.w / 2, top = b.at(s), to = null;
@@ -382,16 +389,16 @@ Object.assign(wv.prototype, {
       if (to !== null) { p.x += (to - lat) * b.dz; p.z -= (to - lat) * b.dx; }
     }
     for (let f of this.fences) {
-      if (!f.high && !big) continue;
+      if (f.down || (!f.high && !big)) continue;
       let dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], L = Math.hypot(dx, dz), nx = dz / L, nz = -dx / L, s = ((p.x - f.a[0]) * dx + (p.z - f.a[1]) * dz) / L;
-      if (s < -0.3 || s > L + 0.3 || f.gaps.some((g) => Math.abs(g - s) < 2.75 - Math.min(r, 0.5))) continue;
+      if (s < -0.3 || s > L + 0.3 || f.gaps.some((g, i) => Math.abs(g - s) < 2.75 - Math.min(r, 0.5) && !(beast && f.doors[i] && (f.doors[i].guard || !(f.doors[i].open > 0.4))))) continue;
       let d = (p.x - f.a[0]) * nx + (p.z - f.a[1]) * nz, was = (ox - f.a[0]) * nx + (oz - f.a[1]) * nz, side = was >= 0 ? 1 : -1;
       if (Math.abs(was) > 4 || d * side >= r) continue;
       p.x += (side * r - d) * nx; p.z += (side * r - d) * nz;
     }
   },
   holdAnimal(a, ox, oz) {
-    let x = a.pos.x, z = a.pos.z; this.walls(a.pos, ox, oz, 0.4, !1);
+    let x = a.pos.x, z = a.pos.z; this.walls(a.pos, ox, oz, 0.4, !1, !0);
     if (Math.hypot(x - a.pos.x, z - a.pos.z) > 0.01) {
       a.speed *= 0.6; a.yaw += 0.12 * (a.id % 2 ? 1 : -1);
       a.fenceT = (a.fenceT || 0) + 1;
@@ -399,7 +406,7 @@ Object.assign(wv.prototype, {
     }
   },
   dressRanch() {
-    let R = this.region, T = this.terrain, S = this.scene, rng = new n0(17);
+    let R = this.region, T = this.terrain, S = this.scene, rng = new n0(17); this.doors = {};
     for (let b of R.bridges) {
       let q = { ...b, dx: (b.x2 - b.x1) / b.L, dz: (b.z2 - b.z1) / b.L }, B = BUILDS[b.t], N = Math.ceil(b.L / 0.4), y1 = T.heightAt(b.x1, b.z1), y2 = T.heightAt(b.x2, b.z2), ys = [];
       for (let i = 0; i <= N; i++) {
@@ -415,15 +422,16 @@ Object.assign(wv.prototype, {
     for (let i = 0; i < 4; i++) S.add(...fenceMesh(T, edge[i], edge[i + 1], R.edge, i === 2 ? door.map((e) => n - 6) : []));
     for (let f of R.fences) {
       let dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], L = Math.hypot(dx, dz);
-      let gaps = R.gates.filter((g) => Math.abs(((g.x - f.a[0]) * dz - (g.z - f.a[1]) * dx) / L) < 1.2).map((g) => ((g.x - f.a[0]) * dx + (g.z - f.a[1]) * dz) / L).filter((s) => s > 0 && s < L);
-      this.fences.push({ ...f, gaps }); S.add(...fenceMesh(T, f.a, f.b, f.high ? `high` : `low`, gaps));
+      let near = R.gates.filter((g) => Math.abs(((g.x - f.a[0]) * dz - (g.z - f.a[1]) * dx) / L) < 1.2).map((g) => ({ g, s: ((g.x - f.a[0]) * dx + (g.z - f.a[1]) * dz) / L })).filter((e) => e.s > 0 && e.s < L), gaps = near.map((e) => e.s), doors = near.map((e) => (this.doors[e.g.id] ||= { id: e.g.id, x: e.g.x, z: e.g.z, open: 0, guard: e.g.t === `guard` }));
+      this.fences.push({ ...f, gaps, doors }); S.add(...fenceMesh(T, f.a, f.b, f.down ? `none` : f.kind, gaps));
     }
     for (let e of R.sites) S.add(siteMesh(e, T, rng));
   },
 });
 function fenceMesh(T, a, b, kind, gaps = []) {
-  let L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 4)), top = kind === `high` ? 2.5 : 1.3, wires = kind === `high` ? [0.12, 0.4, 0.7, 1, 1.35, 1.7, 2.05, 2.4] : kind === `low` ? [0.4, 0.75, 1.1] : [0.5, 1], pts = [], line = [];
-  let post = new p0(), c = kind === `high` ? $(0x6f6a62) : iv;
+  if (kind === `rail`) return [railMesh(T, a, b, gaps)];
+  let L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / (kind === `hot` ? 7 : 4))), top = kind === `high` ? 2.5 : kind === `hot` ? 1.75 : 1.3, wires = kind === `hot` ? [0.35, 0.7, 1.05, 1.4, 1.7] : kind === `high` ? [0.12, 0.4, 0.7, 1, 1.35, 1.7, 2.05, 2.4] : kind === `low` ? [0.4, 0.75, 1.1] : [0.5, 1], pts = [], line = [];
+  let post = new p0(), c = kind === `high` ? $(0x6f6a62) : kind === `hot` ? $(0xd9d6cc) : iv;
   post.tube([{ p: [0, -0.5, 0], rx: 0.05 }, { p: [0.01, top, 0], rx: 0.045 }], { radial: 5, sub: 1, color: ({ y }) => c.map((t) => t * (1 + y * 0.18)) });
   let at = (s) => [a[0] + ((b[0] - a[0]) * s) / L, a[1] + ((b[1] - a[1]) * s) / L], open = (s) => gaps.some((g) => Math.abs(g - s) < 2.75), stops = [];
   for (let i = 0; i <= n; i++) open((i / n) * L) || stops.push((i / n) * L);
@@ -440,10 +448,10 @@ function fenceMesh(T, a, b, kind, gaps = []) {
   pts.forEach((p, i) => mesh.setMatrixAt(i, M.makeTranslation(p[0], T.heightAt(...p), p[1])));
   mesh.count = pts.length; mesh.frustumCulled = !1;
   let g = new ho(); g.setAttribute(`position`, new q(line.length ? line : [0, -9, 0, 0, -9, 0], 3));
-  return [mesh, new rl(g, new vc({ color: kind === `high` ? 0x777a78 : 0x6b6259 }))];
+  return [mesh, new rl(g, new vc({ color: kind === `high` ? 0x777a78 : kind === `hot` ? 0xe6e2d2 : 0x6b6259 }))];
 }
-function bridgeMesh(b, T, rng) {
-  let m = new p0(), yaw = Math.atan2(b.dx, b.dz), P = (s, l, y) => [b.x1 + b.dx * s + b.dz * l, y, b.z1 + b.dz * s - b.dx * l], hw = b.w / 2, wood = $(0x8a6f4c), steel = $(0x6a4a38), grate = $(0x55585a), rock = $(0xc2b28f), slab = $(0xa7a39a);
+function bridgeMesh(b0, T, rng) {
+  let B = BUILDS[b0.t], b = { ...b0, t: B.like || b0.t }, m = new p0(), yaw = Math.atan2(b.dx, b.dz), P = (s, l, y) => [b.x1 + b.dx * s + b.dz * l, y, b.z1 + b.dz * s - b.dx * l], hw = b.w / 2, wood = $(B.tone ?? 0x8a6f4c), steel = $(B.tone ?? 0x6a4a38), grate = $(0x55585a), rock = $(0xc2b28f), slab = $(0xa7a39a);
   let step = b.t === `timber` ? 0.3 : 0.5, n = Math.ceil(b.L / step), th = b.t === `ford` ? 0.5 : b.t === `stone` ? 0.34 : 0.1;
   for (let i = 0; i < n; i++) {
     let s = ((i + 0.5) / n) * b.L, y = b.at(s), pitch = -Math.atan2(b.at(Math.min(b.L, s + 0.3)) - b.at(Math.max(0, s - 0.3)), Math.min(b.L, s + 0.3) - Math.max(0, s - 0.3)), len = (b.L / n) * (b.t === `timber` ? 0.93 : 1.03);
@@ -455,7 +463,7 @@ function bridgeMesh(b, T, rng) {
     }
   }
   if (b.t === `timber` || b.t === `steel`) {
-    let c = b.t === `timber` ? iv : steel, r = b.t === `timber` ? 0.075 : 0.05, k = Math.max(2, Math.round(b.L / (b.t === `timber` ? 2.2 : 2.8))), rail = b.t === `timber` ? [0.95, 0.5] : [1.05, 0.7, 0.36];
+    let c = b.t === `timber` ? iv : steel, r = b.t === `timber` ? 0.075 : 0.05, k = Math.max(2, Math.round(b.L / (b.t === `timber` ? 2.2 : 2.8))), rail = B.curb ? [0.2] : b.t === `timber` ? [0.95, 0.5] : [1.05, 0.7, 0.36]; B.tone && (c = $(B.tone).map((v) => v * 0.86)); B.thick && (r *= B.thick);
     for (let l of [-hw + 0.02, hw - 0.02]) for (let i = 0; i <= k; i++) {
       let s = (i / k) * b.L, y = b.at(s), e = P(s, l, 0), g = T.heightAt(e[0], e[2]);
       dv(m, P(s, l, Math.min(g, y) - 0.6), P(s, l, y + rail[0] + 0.06), r, cv(c, rng));
@@ -540,14 +548,14 @@ T2.ranch = { name: `Your ranch`, region: `ranch`, brief: ``, difficulty: 1, leve
 // ----- Checks before you build -----
 function planCheck(R, T, it) {
   let b = BUILDS[it.t], lim = T.bound - 2, pts = it.pts || [[it.x, it.z]], cz = PLOTS[R.plot].size / 2 - 62;
-  if (R.items.length >= ITEM_MAX) return `That is all the projects one ranch can hold.`;
+  if (R.items.length >= itemMax(R)) return `That is all the projects one ranch can hold.`;
   if (pts.some(([x, z]) => Math.abs(x) > lim || Math.abs(z) > lim)) return `Keep it inside the property line.`;
   if (it.pts) {
-    if (it.pts.length < 2) return `Tap where it should end.`;
+    if (it.pts.length < 2) return b.fence ? `Tap where it should turn or end.` : `Tap where it should end.`;
     let L = segLen(it.pts); if (L < 6) return `Too short.`; if (b.max && L > b.max) return `Too long. The most is ${Math.round(b.max * p4)} yards.`;
     return ``;
   }
-  let near = (r, f) => R.items.find((e) => e.x !== void 0 && (!f || f(e)) && Math.hypot(e.x - it.x, e.z - it.z) < r), camp = Math.hypot(it.x - 16, it.z - cz - 4);
+  let near = (r, f) => R.items.find((e) => e.id !== it.moving && e.x !== void 0 && (!f || f(e)) && Math.hypot(e.x - it.x, e.z - it.z) < r), camp = Math.hypot(it.x - 16, it.z - cz - 4);
   if (b.shape === `bridge`) return it.span ? (it.span.L > b.max ? `The gap is ${Math.round(it.span.L * 3.28)} feet. This one reaches ${Math.round(b.max * 3.28)}.` : it.span.top === null && it.span.dip < 0.45 ? `The ground is too flat here to need a bridge.` : near(5, (e) => BUILDS[e.t].shape === `bridge`) ? `There is already a bridge here.` : ``) : `No second bank within reach. Turn it or move it.`;
   if (b.shape === `circle`) {
     let r = b.sizes[it.size][1];
@@ -621,7 +629,7 @@ Object.assign(o6.prototype, {
     let fb = (k) => { let c = cost(k); return R.fence === k || R.fenceJob ? `` : k === `low` && R.fence === `high` ? `` : e.money < c ? `<span class="muted">${FENCES[k].name}: ${t6(c)}</span>` : `<button class="btn alt sm" data-do="fence:${k}">${this.armF === k ? `Tap again: ${t6(c)}` : `Build ${FENCES[k].name.toLowerCase()}, ${t6(c)}`}</button>`; };
     return `<div class="rtop"><div class="stack"><button class="btn" data-do="visit">Go to the ranch</button><div class="row"><button class="btn alt sm" data-do="skip:1">Skip two weeks, ${t6(upkeep(R))}</button><button class="btn alt sm" data-do="skip:6">Skip three months, ${t6(upkeep(R) * 6)}</button></div><p class="muted">Every hunt you finish also moves the ranch two weeks, with no feed bill.</p></div>
 <div><h3>${ranchDate(R.day)}</h3><p>${this.nextStep(R, L)}</p></div></div>
-<div class="figs">${[[`Animals, room for ${HERD_MAX}`, R.animals.length], [`Expecting`, preg], [`Food for the herd`, Math.round(L.food * 100) + `%`], [`Water`, L.water ? `Yes` : `None`], [`Acres`, acres(P)], [`Open ground`, Math.round(L.open * 100) + `%`]].map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join(``)}</div>
+<div class="figs">${[[`Animals, room for ${herdMax(R)}`, R.animals.length], [`Expecting`, preg], [`Food for the herd`, Math.round(L.food * 100) + `%`], [`Water`, L.water ? `Yes` : `None`], [`Acres`, acres(P)], [`Open ground`, Math.round(L.open * 100) + `%`]].map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join(``)}</div>
 <div class="cols"><div><h3>Boundary fence</h3><p><b>${F.name}.</b> ${R.fence === `high` ? `Nothing gets out, and no new wild deer get in.` : `Animals can come and go${R.fence === `none` ? `, and they will` : ``}. Exotics that wander off are gone.`}</p>${R.fenceJob ? `<p>${FENCES[R.fenceJob.k].name} going up, done in ${weeks(R.fenceJob.ready - R.day)}.</p>` : `<div class="row">${fb(`low`)}${fb(`high`)}</div>`}<h3>Projects</h3>${open.length ? open.map((i) => `<div class="ln"><span>${BUILDS[i.t].name}</span><b>${weeks(i.ready - R.day)}</b></div>`).join(``) : `<p class="muted">Nothing under way.</p>`}</div>
 <div><h3>Ranch log</h3>${R.log.slice(0, 14).map((n) => `<div class="ln"><span class="${n.kind}">${e6(n.text)}<br><small class="muted">${ranchDate(n.day)}</small></span></div>`).join(``)}<label class="stack" style="margin:18px 0 8px"><b>Ranch name</b><input type="text" id="rname" maxlength="26" value="${e6(R.name)}"></label><button class="btn alt sm" data-do="sellranch">${this.armS ? `Tap again to sell for ${t6(this.ranchValue(R))}` : `Sell the ranch`}</button></div></div>`;
   },
@@ -635,21 +643,21 @@ Object.assign(o6.prototype, {
     let e = this.g.save, R = e.ranch, c = Math.round(perimeter(R) * FENCES[k].per);
     if (this.armF !== k) { this.armF = k; return this.keepScroll(() => this.do_ranch()); }
     this.armF = null; if (R.fenceJob || e.money < c) return this.do_ranch();
-    e.money -= c; R.fencePaid = (R.fencePaid || 0) + c; R.fenceJob = { k, ready: R.day + FENCES[k].days }; note(R, `Crew started on the ${FENCES[k].name.toLowerCase()}.`); this.g.audio.ui(`buy`); this.g.persist(); this.keepScroll(() => this.do_ranch());
+    e.money -= c; spend(R, c, `build`, FENCES[k].name); R.fw = 1; R.fencePaid = (R.fencePaid || 0) + c; R.fenceJob = { k, ready: R.day + FENCES[k].days }; note(R, `Crew started on the ${FENCES[k].name.toLowerCase()}.`); this.g.audio.ui(`buy`); this.g.persist(); this.keepScroll(() => this.do_ranch());
   },
   do_skip(n) {
     let e = this.g.save, R = e.ranch, news = [];
-    for (let i = 0; i < Number(n); i++) { let c = upkeep(R); if (e.money < c) { note(R, `Not enough money for feed, so time stopped here.`, `bad`); break; } e.money -= c; news.push(...ranchTick(R)); }
+    for (let i = 0; i < Number(n); i++) { let c = upkeep(R); if (e.money < c) { note(R, `Not enough money for feed, so time stopped here.`, `bad`); break; } e.money -= c; spend(R, c, `feed`, `Feed and care`); news.push(...ranchTick(R)); }
     R.news = []; this.g.audio.ui(news.some((x) => x.kind === `good`) ? `good` : `note`); this.g.persist(); this.do_ranch(`office`);
   },
   do_visit() { this.g.visitRanch(); },
   traits(R, a, g) {
-    let grow = [`whitetail`, `axis`, `muley`, `elk`].includes(a.s) ? `Antler` : `Horn`, word = (v) => (v > 1.22 ? `outstanding` : v > 1.1 ? `strong` : v > 0.94 ? `average` : v > 0.84 ? `below average` : `weak`), carry = a.g.c.filter((c) => c !== `n`);
+    let grow = [`whitetail`, `axis`, `muley`, `elk`, `fallow`].includes(a.s) ? `Antler` : `Horn`, word = (v) => (v > 1.22 ? `outstanding` : v > 1.1 ? `strong` : v > 0.94 ? `average` : v > 0.84 ? `below average` : `weak`), carry = a.g.c.filter((c) => c !== `n`);
     return `${grow} genes ${word(a.g.a)}, body ${word(a.g.b)}${g.rare ? `, ${g.morphName.toLowerCase()}` : carry.length ? `, carries ${i4[a.s].find((e) => e[0] === carry[0])?.[1].toLowerCase()}` : ``}`;
   },
   animalCard(R, a, sale) {
     let g = genome(R, a), age = ageOf(R, a), S = STOCK[a.s], v = worth(R, a, g), m = this.g.save.money;
-    return `<article class="good-i ani"><h3>${gv[a.s].short} ${sale ? (a.x === `m` ? `male` : `female`) : `#${a.id}`}</h3><span class="muted">${g.detail}, ${a.x === `m` ? `male` : `female`}, ${age < 1 ? `${Math.max(1, Math.round(age * 12))} months` : `${age.toFixed(1)} years`}, ${Math.round(g.weight)} lb</span><p>${g.rack || g.horn ? `<b>${g.scoreText}</b>, rated ${g.rating}. ` : ``}${this.traits(R, a, g)}.${a.p ? ` <b>Due in about ${weeks(Math.max(7, a.p.due - R.day))}.</b>` : ``}${!sale && a.dam ? ` Out of #${a.dam} by #${a.sire}.` : ``}</p>${sale ? `` : `<div class="bars"><span>Health</span><i><b style="width:${Math.round(a.h * 100)}%"></b></i></div>`}<div class="row"><button class="btn alt sm" data-do="look:${a.id}:${sale ? 1 : 0}">Look it over</button>${sale ? (R.animals.length >= HERD_MAX ? `<span class="muted">Ranch is full</span>` : m < v ? `<span class="muted">${t6(v - m)} short</span>` : `<button class="btn sm" data-do="buyani:${a.id}">Buy, ${t6(v)}</button>`) : `<button class="btn alt sm" data-do="sellani:${a.id}">${this.armA === a.id ? `Tap again to sell` : `Sell, ${t6(v * 0.45)}`}</button>`}</div></article>`;
+    return `<article class="good-i ani"><h3>${gv[a.s].short} ${sale ? (a.x === `m` ? `male` : `female`) : `#${a.id}`}</h3><span class="muted">${g.detail}, ${a.x === `m` ? `male` : `female`}, ${age < 1 ? `${Math.max(1, Math.round(age * 12))} months` : `${age.toFixed(1)} years`}, ${Math.round(g.weight)} lb</span><p>${g.rack || g.horn ? `<b>${g.scoreText}</b>, rated ${g.rating}. ` : ``}${this.traits(R, a, g)}.${a.p ? ` <b>Due in about ${weeks(Math.max(7, a.p.due - R.day))}.</b>` : ``}${!sale && a.dam ? ` Out of #${a.dam} by #${a.sire}.` : ``}</p>${sale ? `` : `<div class="bars"><span>Health</span><i><b style="width:${Math.round(a.h * 100)}%"></b></i></div>`}<div class="row"><button class="btn alt sm" data-do="look:${a.id}:${sale ? 1 : 0}">Look it over</button>${sale ? (R.animals.length >= herdMax(R) ? `<span class="muted">Ranch is full</span>` : m < v ? `<span class="muted">${t6(v - m)} short</span>` : `<button class="btn sm" data-do="buyani:${a.id}">Buy, ${t6(v)}</button>`) : `<button class="btn alt sm" data-do="sellani:${a.id}">${this.armA === a.id ? `Tap again to sell` : `Sell, ${t6(v * 0.45)}`}</button>`}</div></article>`;
   },
   ranch_herd(e, R) {
     let list = Object.keys(STOCK).filter((s) => R.animals.some((a) => a.s === s)); list.includes(this.hsp) || (this.hsp = list[0]);
@@ -664,7 +672,7 @@ Object.assign(o6.prototype, {
   },
   do_bsp(s) { this.bsp = s; this.do_ranch(`buy`); },
   do_buyani(id) {
-    let e = this.g.save, R = e.ranch, a = R.market.find((n) => n.id === Number(id)), v = a && worth(R, a); if (!a || e.money < v || R.animals.length >= HERD_MAX) return;
+    let e = this.g.save, R = e.ranch, a = R.market.find((n) => n.id === Number(id)), v = a && worth(R, a); if (!a || e.money < v || R.animals.length >= herdMax(R)) return;
     e.money -= v; R.market = R.market.filter((n) => n !== a); R.animals.push(a); note(R, `Bought ${gv[a.s].short.toLowerCase()} #${a.id} for ${t6(v)}.`); this.g.audio.ui(`buy`); this.g.persist(); this.keepScroll(() => this.do_ranch(`buy`));
   },
   do_sellani(id) {
@@ -695,46 +703,49 @@ Object.assign(o6.prototype, {
   planDraw() {
     let c = this.el.querySelector(`.pv canvas`), R = this.g.save.ranch, P = this.pl; if (!c || !R) return;
     this.planBase(R); let V = this.planView(c), dpr = Math.min(2, devicePixelRatio || 1); c.width = V.w * dpr; c.height = V.h * dpr;
-    let f = c.getContext(`2d`); f.scale(dpr, dpr); f.fillStyle = `#cfd9bb`; f.fillRect(0, 0, V.w, V.h); f.drawImage(this.pb, V.px(-V.size / 2), V.pz(-V.size / 2), V.size * V.k, V.size * V.k);
+    let f = c.getContext(`2d`); f.scale(dpr, dpr); landPaint(f, V, R, { base: this.pb, sel: P.sel, it: P.it, err: P.err, man: this.g.hunt && this.g.player.pos, hide: P.it?.moving });
+  },
+  planPaint(f, V, R, { base, sel, it, err, man, hide, small }) {
+    f.fillStyle = `#cfd9bb`; f.fillRect(0, 0, V.w, V.h); f.drawImage(base, V.px(-V.size / 2), V.pz(-V.size / 2), V.size * V.k, V.size * V.k);
     let line = (pts, w, col, dash = []) => { f.strokeStyle = col; f.lineWidth = w; f.setLineDash(dash); f.lineCap = `round`; f.beginPath(); pts.forEach(([x, z]) => f.lineTo(V.px(x), V.pz(z))); f.stroke(); f.setLineDash([]); };
     let ring = (x, z, r, col, fill, dash = []) => { f.beginPath(); f.arc(V.px(x), V.pz(z), r * V.k, 0, 7); fill && ((f.fillStyle = fill), f.fill()); f.strokeStyle = col; f.lineWidth = 2; f.setLineDash(dash); f.stroke(); f.setLineDash([]); };
     let n = V.size / 2 - 24; R.fence !== `none` && line([[-n, -n], [n, -n], [n, n], [-n, n], [-n, -n]], R.fence === `high` ? 4 : 2, R.fence === `high` ? `#3a3f3c` : `#6b5a45`);
     let one = (e, ghost, bad) => {
-      let b = BUILDS[e.t], wait = !ghost && e.ready > R.day, col = ghost ? (bad ? `#c0221c` : `#e8560f`) : wait ? `#e8560f` : `#1f2a24`, dash = wait || ghost ? [6, 5] : [], hot = P.sel === e.id;
-      if (b.shape === `circle`) ring(e.x, e.z, b.sizes[e.size][1], hot ? `#e8560f` : col, ghost ? `#e8560f33` : e.t === `plot` ? `#5f9a3ab0` : e.t === `clear` ? `#efe7b466` : null, dash);
-      else if (e.pts) { e.t === `road` && !wait && !ghost ? hot && line(e.pts, 5, `#e8560f`) : line(e.pts, Math.max(2.5, e.t === `lane` || e.t === `trail` ? b.w * V.k * 0.6 : 3), hot ? `#e8560f` : ghost || wait ? col : e.t === `lane` ? `#efe7b4cc` : e.t === `trail` ? `#c9b78acc` : e.t === `xhigh` ? `#3a3f3c` : `#6b5a45`, dash); ghost && e.pts.forEach(([x, z]) => ring(x, z, 5 / V.k, col, `#fff`)); }
-      else if (b.shape === `bridge`) { if (e.span) { line([[e.span.x1, e.span.z1], [e.span.x2, e.span.z2]], Math.max(8, b.w * V.k + 4), hot ? `#e8560f` : col); line([[e.span.x1, e.span.z1], [e.span.x2, e.span.z2]], Math.max(4, b.w * V.k), wait || ghost ? `#ffd9bd` : { ford: `#c9c6bd`, timber: `#c69c62`, steel: `#8d9296`, stone: `#e2d6b4` }[e.t]); } else ring(e.x, e.z, 8 / V.k, `#c0221c`, `#c0221c33`); }
+      let b = BUILDS[e.t], wait = !ghost && e.ready > R.day, col = ghost ? (bad ? `#c0221c` : `#e8560f`) : wait ? `#e8560f` : `#1f2a24`, dash = wait || ghost ? [6, 5] : [], hot = sel === e.id;
+      if (b.shape === `circle`) ring(e.x, e.z, b.sizes[e.size][1], hot ? `#e8560f` : col, ghost ? `#e8560f33` : e.t === `plot` ? `#5f9a3ab0` : e.t === `clear` || e.t === `cedar` || e.t === `thin` ? `#efe7b466` : null, dash);
+      else if (e.pts) { e.t === `road` && !wait && !ghost ? hot && line(e.pts, 5, `#e8560f`) : line(e.pts, Math.max(small ? 1.5 : 2.5, b.cut || e.t === `lane` || e.t === `trail` ? b.w * V.k * 0.6 : small ? 2 : 3), hot ? `#e8560f` : ghost || wait ? col : b.fence && !working(e) ? `#c0221c` : b.cut || e.t === `lane` ? `#efe7b4cc` : e.t === `trail` ? `#c9b78acc` : b.high ? `#3a3f3c` : `#6b5a45`, dash); ghost && e.pts.forEach(([x, z]) => ring(x, z, 5 / V.k, col, `#fff`)); }
+      else if (b.shape === `bridge`) { if (e.span) { line([[e.span.x1, e.span.z1], [e.span.x2, e.span.z2]], Math.max(8, b.w * V.k + 4), hot ? `#e8560f` : col); line([[e.span.x1, e.span.z1], [e.span.x2, e.span.z2]], Math.max(4, b.w * V.k), wait || ghost ? `#ffd9bd` : { ford: `#c9c6bd`, timber: `#c69c62`, steel: `#8d9296`, stone: `#e2d6b4` }[b.like || e.t]); } else ring(e.x, e.z, 8 / V.k, `#c0221c`, `#c0221c33`); }
       else {
         let x = V.px(e.x), z = V.pz(e.z);
         if (b.blind) { let a = e.a || 0; f.beginPath(); f.moveTo(x, z); f.arc(x, z, 60 * V.k, Math.PI / 2 - a - 0.45, Math.PI / 2 - a + 0.45); f.closePath(); f.fillStyle = ghost || hot ? `#e8560f3a` : `#1f2a2422`; f.fill(); }
-        f.beginPath(); f.arc(x, z, 13, 0, 7); f.fillStyle = `#eef0df`; f.fill(); f.lineWidth = 2; f.strokeStyle = hot ? `#e8560f` : col; f.setLineDash(dash); f.stroke(); f.setLineDash([]);
-        f.save(); f.translate(x, z); b.turn && !b.blind && f.rotate(-(e.a || 0)); f.scale(0.95, 0.95); f.strokeStyle = f.fillStyle = hot || wait || ghost ? col === `#1f2a24` ? `#e8560f` : col : `#1f2a24`; f.lineWidth = 2; f.lineCap = `round`; T3[b.type || e.t](f); f.restore();
+        let big = small ? 8.5 : 13; f.beginPath(); f.arc(x, z, big, 0, 7); f.fillStyle = !ghost && !wait && !working(e) ? `#f3b8a4` : `#eef0df`; f.fill(); f.lineWidth = 2; f.strokeStyle = hot ? `#e8560f` : col; f.setLineDash(dash); f.stroke(); f.setLineDash([]);
+        f.save(); f.translate(x, z); b.turn && !b.blind && f.rotate(-(e.a || 0)); f.scale(small ? 0.6 : 0.95, small ? 0.6 : 0.95); f.strokeStyle = f.fillStyle = hot || wait || ghost ? col === `#1f2a24` ? `#e8560f` : col : `#1f2a24`; f.lineWidth = 2; f.lineCap = `round`; (T3[e.t] || T3[b.type])(f); f.restore();
       }
     };
-    let order = { circle: 0, path: 1, line: 2, bridge: 3, spot: 4 }; [...R.items].sort((a, b) => order[BUILDS[a.t].shape] - order[BUILDS[b.t].shape]).forEach((e) => one(e));
-    let cz = V.size / 2 - 62; f.save(); f.translate(V.px(22), V.pz(cz + 8)); f.fillStyle = `#1f2a24`; T3.camp(f); f.font = `700 13px 'National Park Variable', sans-serif`; f.lineWidth = 4; f.strokeStyle = `#e7ebd9`; f.strokeText(`Camp`, 12, 5); f.fillText(`Camp`, 12, 5); f.restore();
-    if (this.g.hunt) { let p = this.g.player.pos; ring(p.x, p.z, 6 / V.k, `#fff`, `#e8560f`); }
-    P.it && one(P.it, 1, P.err);
+    let order = { circle: 0, path: 1, line: 2, bridge: 3, spot: 4 }; [...R.items].sort((a, b) => order[BUILDS[a.t].shape] - order[BUILDS[b.t].shape]).forEach((e) => e.id !== hide && one(e));
+    let cz = V.size / 2 - 62; f.save(); f.translate(V.px(22), V.pz(cz + 8)); f.fillStyle = `#1f2a24`; T3.camp(f); if (small) { f.restore(); return; } f.font = `700 13px 'National Park Variable', sans-serif`; f.lineWidth = 4; f.strokeStyle = `#e7ebd9`; f.strokeText(`Camp`, 12, 5); f.fillText(`Camp`, 12, 5); f.restore();
+    man && ring(man.x, man.z, 6 / V.k, `#fff`, `#e8560f`);
+    it && one(it, 1, err);
   },
   planPanel() {
     let R = this.g.save.ranch, P = this.pl, a = this.el.querySelector(`.pa`), T = this.planBase(R), m = this.g.save.money; if (!a) return;
     this.el.querySelector(`#pcash`).textContent = t6(m);
     let h, sel = R.items.find((e) => e.id === P.sel);
     if (P.it) {
-      let it = P.it, b = BUILDS[it.t], placed = it.x !== void 0 || it.pts?.length, c = buildCost(it, it.span); P.err = placed ? planCheck(R, T, it) : ``;
+      let it = P.it, b = BUILDS[it.t], placed = it.x !== void 0 || it.pts?.length, c = it.moving ? moveCost(R, it) : buildCost(it, it.span); P.err = placed ? planCheck(R, T, it) : ``;
       let ready = placed && !P.err, len = it.span ? `${Math.round(it.span.L * 3.28)} feet across. ` : it.pts?.length > 1 ? `${Math.round(segLen(it.pts) * p4)} yards. ` : ``;
-      h = `<h3>${b.name}</h3><p>${b.desc}</p>${b.sizes ? `<div class="seg">${b.sizes.map((s, i) => chip(`psize:${i}`, `${s[0]}, ${t6(s[2])}`, it.size === i)).join(``)}</div>` : ``}<p class="${P.err && placed ? `bad` : ``}">${!placed ? `<b>${b.shape === `line` || b.shape === `path` ? `Tap where it should start.` : b.shape === `bridge` ? `Tap the water or low spot you want to cross.` : b.snap ? `Tap one of your cross fences.` : `Tap the map to place it.`}</b>` : P.err || `${len}Drag it to move it.`}</p>${b.blind && ready ? `<p>${blindAdvice(R, T, it)}</p>` : ``}<div class="row">${(b.turn || b.shape === `bridge`) && placed ? `<button class="btn alt sm" data-do="pturn:-1">Turn left</button><button class="btn alt sm" data-do="pturn:1">Turn right</button>` : ``}${it.pts?.length ? `<button class="btn alt sm" data-do="pundo">Undo point</button>` : ``}</div><button class="btn" data-do="pbuild" ${ready && m >= c ? `` : `disabled`}>${!placed ? `Build` : ready && m < c ? `${t6(c - m)} short` : `Build, ${t6(c)}`}</button><p class="muted">Takes ${weeks(b.days)}.</p><button class="btn alt sm" data-do="pcancel">Back to the list</button>`;
+      h = `<h3>${b.name}</h3><p>${b.desc}</p>${b.sizes && !it.moving ? `<div class="seg">${b.sizes.map((s, i) => chip(`psize:${i}`, `${s[0]}, ${t6(s[2])}`, it.size === i)).join(``)}</div>` : ``}<p class="${P.err && placed ? `bad` : ``}">${!placed ? `<b>${b.shape === `line` || b.shape === `path` ? `Tap where it should start.` : b.shape === `bridge` ? `Tap the water or low spot you want to cross.` : b.snap ? `Tap one of your cross fences.` : `Tap the map to place it.`}</b>` : P.err || `${len}Drag it to move it.`}</p>${b.blind && ready ? `<p>${blindAdvice(R, T, it)}</p>` : ``}<div class="row">${(b.turn || b.shape === `bridge`) && placed ? `<button class="btn alt sm" data-do="pturn:-1">Turn left</button><button class="btn alt sm" data-do="pturn:1">Turn right</button>` : ``}${it.pts?.length ? `<button class="btn alt sm" data-do="pundo">Undo point</button>` : ``}</div><button class="btn" data-do="pbuild" ${ready && m >= c ? `` : `disabled`}>${!placed ? `Build` : ready && m < c ? `${t6(c - m)} short` : `${it.moving ? `Move it here` : `Build`}, ${c ? t6(c) : `free`}`}</button><p class="muted">${it.moving ? `Out of use until the crew sets it up again, about two weeks.` : b.days ? `Takes ${weeks(b.days)}.` : `Ready straight away.`}</p><button class="btn alt sm" data-do="pcancel">Back to the list</button>`;
     } else if (sel) {
       let b = BUILDS[sel.t], wait = sel.ready > R.day, back = Math.round(sel.cost * (wait ? 0.9 : 0.4));
-      h = `<h3>${b.name}</h3><p>${wait ? `Under way, done in ${weeks(sel.ready - R.day)}.` : b.desc}</p>${b.blind ? `<p>${blindAdvice(R, T, sel)}</p>` : ``}${b.turn ? `<div class="row"><button class="btn alt sm" data-do="pturn:-1">Turn left</button><button class="btn alt sm" data-do="pturn:1">Turn right</button></div>` : ``}<button class="btn alt sm" data-do="pdel">${P.armD === sel.id ? `Tap again to ${wait ? `cancel` : `remove`}` : `${wait ? `Cancel it` : `Take it out`}, ${t6(back)} back`}</button><button class="btn alt sm" data-do="pcancel">Back to the list</button>`;
+      h = `<h3>${e6(sel.nm || b.name)}</h3><p>${wait ? `Under way, done in ${weeks(sel.ready - R.day)}.` : b.desc}</p>${this.planMore(R, sel, b, wait)}${b.blind ? `<p>${blindAdvice(R, T, sel)}</p>` : ``}${b.turn ? `<div class="row"><button class="btn alt sm" data-do="pturn:-1">Turn left</button><button class="btn alt sm" data-do="pturn:1">Turn right</button></div>` : ``}<button class="btn alt sm" data-do="pdel">${P.armD === sel.id ? `Tap again to ${wait ? `cancel` : `remove`}` : `${wait ? `Cancel it` : `Take it out`}, ${t6(back)} back`}</button><button class="btn alt sm" data-do="pcancel">Back to the list</button>`;
     } else
-      h = `<div class="seg">${Object.entries(CATS).map(([k, v]) => chip(`pcat:${k}`, v, k === P.cat)).join(``)}</div><div class="ptools">${Object.entries(BUILDS).filter(([, b]) => b.cat === P.cat).map(([k, b]) => `<button data-do="ptool:${k}"><b>${b.name}</b><span>${b.sizes ? `from ${t6(b.sizes[0][2])}` : b.price ? t6(b.price) : `${b.base ? `${t6(b.base)} + ` : ``}$${(b.per / 3.281).toFixed(b.per < 30 ? 2 : 0)} a foot`}</span></button>`).join(``)}</div><p class="muted">${R.items.length ? `Tap anything on the map to turn it or take it out.` : `Pick something to build, then tap the map.`}</p>`;
+      h = `<div class="seg">${Object.entries(CATS).map(([k, v]) => chip(`pcat:${k}`, v, k === P.cat)).join(``)}</div><div class="ptools">${Object.entries(BUILDS).filter(([, b]) => b.cat === P.cat && !b.off).map(([k, b]) => `<button data-do="ptool:${k}"><b>${b.name}</b><span>${b.sizes ? `from ${t6(b.sizes[0][2])}` : b.price ? t6(b.price) : `${b.base ? `${t6(b.base)} + ` : ``}$${(b.per / 3.281).toFixed(b.per < 30 ? 2 : 0)} a foot`}</span></button>`).join(``)}</div><p class="muted">${R.items.length ? `Tap anything on the map to turn it or take it out.` : `Pick something to build, then tap the map.`}</p>`;
     a.innerHTML = h; this.planDraw();
   },
   do_pcat(k) { this.pl.cat = k; this.planPanel(); },
   do_ptool(k) { let b = BUILDS[k]; this.pl.sel = null; this.pl.it = { t: k, a: 0, ...(b.sizes ? { size: 0 } : {}), ...(b.shape === `line` || b.shape === `path` ? { pts: [] } : {}) }; this.planPanel(); this.el.querySelector(`.pa`).scrollTop = 0; },
   do_psize(i) { this.pl.it.size = Number(i); this.planPanel(); },
-  do_pcancel() { this.pl.it = this.pl.sel = null; this.planPanel(); },
+  do_pcancel() { let v = this.pl.it?.moving; this.pl.it = null; this.pl.sel = v || null; this.planPanel(); },
   do_pundo() { this.pl.it.pts.pop(); this.planPanel(); },
   do_pturn(d) {
     let P = this.pl, R = this.g.save.ranch, e = P.it || R.items.find((n) => n.id === P.sel); e.a = (e.a || 0) + (Number(d) * -Math.PI) / 12;
@@ -748,17 +759,19 @@ Object.assign(o6.prototype, {
     P.armD = null; e.money += Math.round(s.cost * (s.ready > R.day ? 0.9 : 0.4)); R.items = R.items.filter((n) => n !== s); P.sel = null; P.changed = 1; this.g.persist(); this.planPanel();
   },
   do_pbuild() {
+    if (this.pl.it?.moving) return this.planMoved();
     let P = this.pl, e = this.g.save, R = e.ranch, it = P.it, T = this.planBase(R), c = buildCost(it, it.span); if (planCheck(R, T, it) || e.money < c) return;
-    e.money -= c; let r = (v) => Math.round(v * 100) / 100; it.x !== void 0 && ((it.x = r(it.x)), (it.z = r(it.z))); it.pts && (it.pts = it.pts.map((p) => p.map(r)));
-    R.items.push({ ...it, id: ++R.next, cost: c, ready: R.day + BUILDS[it.t].days }); note(R, `Started work: ${BUILDS[it.t].name.toLowerCase()}, ${t6(c)}.`); P.it = null; P.changed = 1; this.g.audio.ui(`buy`); this.g.persist(); this.planPanel();
-    let a = this.el.querySelector(`.pa`); a.insertAdjacentHTML(`afterbegin`, `<p class="good"><b>Crew is on it.</b> Go on a hunt or skip ahead to see it finished.</p>`); a.scrollTop = 0;
+    e.money -= c; spend(R, c, `build`, BUILDS[it.t].name); let r = (v) => Math.round(v * 100) / 100; it.x !== void 0 && ((it.x = r(it.x)), (it.z = r(it.z))); it.pts && (it.pts = it.pts.map((p) => p.map(r)));
+    R.items.push({ ...it, id: ++R.next, cost: c, ready: R.day + BUILDS[it.t].days }); BUILDS[it.t].feed && (R.items[R.items.length - 1].fill = 1); note(R, `${BUILDS[it.t].days ? `Started work` : `Put up`}: ${BUILDS[it.t].name.toLowerCase()}, ${t6(c)}.`); P.it = null; P.changed = 1; this.g.audio.ui(`buy`); this.g.persist(); this.planPanel();
+    let a = this.el.querySelector(`.pa`); a.insertAdjacentHTML(`afterbegin`, `<p class="good"><b>${BUILDS[it.t].days ? `The crew is on it.</b> Go on a hunt or skip ahead to see it finished.` : `It is up and working.</b>`}</p>`); a.scrollTop = 0;
   },
   planPlace(x, z, move) {
     let P = this.pl, it = P.it, b = BUILDS[it.t], R = this.g.save.ranch, T = this.planBase(R);
     if (it.pts) {
+      if (b.fence) [x, z] = fenceSnap(R, it, x, z, move ? P.hold : it.pts.length);
       if (move) it.pts[P.hold] = [x, z]; else if (b.shape === `line` && it.pts.length >= 2) it.pts[1] = [x, z]; else it.pts.length < 8 && it.pts.push([x, z]);
     } else {
-      if (b.snap) { it.on = 0; for (let e of R.items) if (e.t === `xlow` || e.t === `xhigh`) { let [p, q] = e.pts, dx = q[0] - p[0], dz = q[1] - p[1], L2 = dx * dx + dz * dz, L = Math.sqrt(L2), t = X(((x - p[0]) * dx + (z - p[1]) * dz) / L2, 3 / L, 1 - 3 / L), d = Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t); if (d < 18 && L > 7) { it.on = 1; x = p[0] + dx * t; z = p[1] + dz * t; it.a = -Math.atan2(dz, dx); } } }
+      if (b.snap) { it.on = 0; for (let e of R.items) if (BUILDS[e.t].fence) for (let i = 1; i < e.pts.length; i++) { let p = e.pts[i - 1], q = e.pts[i], dx = q[0] - p[0], dz = q[1] - p[1], L2 = dx * dx + dz * dz, L = Math.sqrt(L2), t = X(((x - p[0]) * dx + (z - p[1]) * dz) / L2, 3 / L, 1 - 3 / L), d = Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t); if (d < 18 && L > 7) { it.on = 1; x = p[0] + dx * t; z = p[1] + dz * t; it.a = -Math.atan2(dz, dx); } } }
       let first = it.x === void 0; it.x = x; it.z = z;
       if (b.shape === `bridge`) { (first || !move) && (it.a = bridgeAngle(T, x, z)); this.planSpan(it); }
       if (b.blind && first) { let f = R.items.filter((e) => e.t === `feeder` || e.t === `plot`).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0]; f && (it.a = Math.atan2(f.x - x, f.z - z)); }

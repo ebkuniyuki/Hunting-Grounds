@@ -20,6 +20,7 @@ function softAt(w, x, z, y) {
   let T = w.terrain, wet = w.wet || 0; if (w.bridges?.length && w.onBridge(x, z, y ?? T.heightAt(x, z))) return { k: 0 }; let depth = T.waterDepth(x, z); if (depth > 0.12) return { k: 0 };
   let dry = T.region.creek?.dry, cd = T.flood === null ? T.creekDist(x, z) : 99; if (dry && cd < 5) return { k: 0.5 * (1 - wet * 0.5), sand: 1 };
   let bank = T.flood !== null ? 1 - X((T.heightAt(x, z) - T.flood) / 0.3) : !dry && cd < 9 ? 1 - X((cd - 5) / 4) : 0; if (T.flood === null) for (let p of T.ponds) { let d = Math.hypot(x - p.x, z - p.z) / p.r; d < 1.3 && (bank = Math.max(bank, 1 - X((d - 0.9) / 0.35))); }
+  let own = T.region.ranch, worn = own ? 1 - (own.rw ?? 1) : 0; if (own && T.roadDist(x, z) < 2.2) return { k: X(wet * (0.14 + 0.42 * worn) + Math.max(0, worn - 0.35) * 0.24) }; // a graded road sheds rain, one nobody grades washes out
   let bare = 1 - Q(0.12, 0.7, w.veg.densityAt(x, z) ), spot = Q(0.36, 0.62, mudPattern(x, z)); return { k: X(Math.max(bank * (0.25 + wet * 0.55), wet * spot * (0.35 + 0.6 * bare))) };
 }
 {

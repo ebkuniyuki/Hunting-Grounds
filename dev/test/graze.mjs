@@ -1,0 +1,5 @@
+// Can each layout feed the animals it comes with, and what do they come to in four years: node test/graze.mjs layout plots...
+import { start, report, RICH } from './lib.mjs';
+const [lay = 'cattle', ...plots] = process.argv.slice(2), { b, g } = await start({ save: RICH({ money: 900000, xp: 90000, ranch: null }), w: 844, h: 390 });
+for (const p of plots) console.log(p, await g.evaluate(([p, lay]) => { const S = HG.save; S.ranch = null; S.lands = []; S.money = 9e5; HG.ui.do_layouts(p, lay, '1'); HG.ui.do_laybuy(); HG.ui.do_laybuy(); const R = S.ranch; if (!R) return 'not bought'; const L0 = HG.r2.landReport(R), sp = () => { const o = {}; for (const a of R.animals) o[a.s] = (o[a.s] || 0) + 1; return JSON.stringify(o); }; let s = `cap ${JSON.stringify(Object.fromEntries(Object.entries(L0).filter(([k, v]) => typeof v === 'number').map(([k, v]) => [k, +v.toFixed(2)])))} ${sp()}`; for (let i = 1; i <= 104; i++) { HG.r2.tick(R); if (i % 26 === 0) s += `\n   ${i / 26}y food ${HG.r2.landReport(R).food.toFixed(2)} health ${(R.animals.reduce((q, a) => q + a.h, 0) / (R.animals.length || 1)).toFixed(2)} ${sp()}`; } return s; }, [p, lay]));
+report(); await b.close();

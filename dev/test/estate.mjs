@@ -2,7 +2,7 @@
 import { start, shot, report, RICH } from './lib.mjs';
 const mode = process.argv[2] || 'all', p = process.argv[3] === 'p', { b, g } = await start({ save: RICH({ money: 900000, xp: 90000, owned: ['lever3030', 'binos6', 'grunt', 'bolt308'] }), w: p ? 390 : 1100, h: p ? 844 : 640, touch: p });
 const E = (f, a) => g.evaluate(f, a), say = (...a) => console.log(...a), click = (s) => g.click(s, { timeout: 5000 });
-const own = async (k) => { await E(() => HG.save.ranch ? HG.ui.do_moreland() : HG.ui.do_ranch()); await click(`[data-do="land:${k}"]`); await click(`[data-do="land:${k}"]`); };
+const own = async (k) => { await E(() => HG.save.ranch ? HG.ui.do_moreland() : HG.ui.do_ranch()); await click(`[data-do^="layouts:${k}"], [data-do="land:${k}"]`).catch(() => {}); await E((k) => { HG.ui.do_layouts(k, 'custom', '1'); HG.ui.do_laybuy(); HG.ui.do_laybuy(); }, k); };
 if (mode === 'all') {
   await E(() => HG.ui.do_ranch()); await g.waitForTimeout(3500); await shot(g, 'es_office' + (p ? 'p' : ''));
   for (const k of ['cedarbend', 'gamefarm', 'reserve']) await own(k);

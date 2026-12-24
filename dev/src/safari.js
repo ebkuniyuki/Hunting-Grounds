@@ -32,8 +32,8 @@ var poleSticks = (open) => {
 
 // ----- A person who walks with you -----
 var Companion = class {
-  constructor(w, look, x, z) {
-    this.w = w; this.body = new r2(look); w.scene.add(this.body.group); this.pos = new U(x, w.groundAt(x, z, 1e3), z);
+  constructor(w, look, x, z, body) {
+    this.w = w; this.body = body || new r2(look); w.scene.add(this.body.group); this.pos = new U(x, w.groundAt(x, z, 1e3), z);
     this.yaw = 0; this.speed = 0; this.stance = `stand`; this.to = null; this.pace = 2.4; this.point = 0; this.pointAt = 0; this.empty = !look.gun; this.stuck = 0; this.turn = 0; this.moved = 0; this.ghost = 0; this.netT = 0;
     look.gun && this.body.setWeapon(look.gun);
   }
