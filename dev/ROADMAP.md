@@ -65,7 +65,7 @@ Left for later: tire tracks as something to follow, camping on the ranch.
 
 Left for later: decorating the inside of the ranch house (the trophy room lodge is the room you can decorate), animal auctions, sickness as its own system.
 
-## The hunting update (built on `wilderness` 2026-12-24)
+## The hunting update (live since 2026-12-24)
 | Idea | What exists now | File |
 |---|---|---|
 | Blood tracking | Four kinds of blood to read, rain that washes it out, hurt animals that make for water, cover or a bed, extra XP and reputation for following a trail to its end | `src/trail.js` |
