@@ -2,6 +2,20 @@
 
 `main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands and Wilderness stages 1 to 3 with the 2.0 brief on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs` and `live4.mjs`.
 
+## Wildlife behaviour (built on `wilderness`, not live yet)
+New file `wild.js`, before `dev.js`. It wraps `w2` (herd) and `C2` (animal) from game.js.
+- **Places:** `groundOf(T)` samples the land once, `sitesOf(T, species)` picks bedding and feeding sites from it. Both come from the map seed, so they are the same on every hunt. `herd.home()` settles a herd on one or two beds and three feeding grounds near where it was placed.
+- **The day:** `moodOf(species, region, hour, weather, secondsSinceRain)` against `REST_AT` decides resting or feeding. `herd.thirst` and `drinkTime()` decide drinking (morning and late afternoon). The field guide reads the same functions, so its hours are always true. Swimmers (`S.swim`) keep their own `wetPlan`.
+- **Weather:** storms send most to cover, the 280 seconds after rain bring them out, heat rests them and cold keeps them up.
+- **Alarm:** `flee` is wrapped. One run is shared by the herd (`herd.run`), other kinds nearby run or look up (`alarm`, one step only, never a chain), and the herd meets again at the end of the run and stands guard (`herd.guard`). `herd.scare` keeps them away from that spot for 8 minutes. These secondary runs use the reason `herd`, so they never count as spooked by the player.
+- **Trucks:** in Africa a slow truck past 42 m cannot push an animal over the edge. On the ranch, driving alarms them 40% less.
+- **Known animals age:** half a year for every four real hunts (`growUp`), through `ro.grow` in `l4()`. Past `lifeOf(species)` they can disappear into `save.gone`. They come back near where they were last seen.
+- **Learned places:** `save.spots[region]` = `[species, rest|feed|drink, x, z]`, from watching one for 3 seconds or reading a bed or droppings. Shown on the hunt map.
+- **Fixed an old bug:** animals circled among trees and swung back and forth beside water. `C2.steer` now goes round the nearest thing really in the way, `C2.skirt` follows the shore, and an animal that still gets nowhere pushes through or settles where it is. Measured with `wild.mjs spin`: about 65 full turns per animal in 15 minutes before, 3 to 7 now.
+- **At the sticks:** resting herds lie down for long stretches, so after about 11 seconds Riaan whistles and the herd stands up (`getUp`). After 24 seconds without a clear shot the party tries another side (`shiftSpot`).
+- **Save fields added:** `spots`, `gone`, and `h`, `met`, `ro.grow` inside `regulars`. All repaired in `py()`.
+- **Tests:** `wild.mjs day|alarm|weather|spin|ranch <region>`, `wild.mjs stalk <region> <species>` (how close a careful stalk gets), `wild2.mjs field|age [w h touch]`, `wild3.mjs <region>` (pictures), `wild4.mjs` (whistle and change of spot). `HG.gene` and `HG.fix` are there for tests.
+
 ## Stage 3 and Hunting Grounds 2.0 (built on `wilderness`, live 2026-12-23 at 0ce9725)
 Read `AUDIT.md` for what exists and what is missing, `APP_PLAN.md` for the app route, `ROADMAP.md` for what is next.
 New files, in load order after `career.js`:
@@ -29,7 +43,7 @@ New file `career.js`, loaded last. Screen: `do_work(tab)` with jobs, rank, study
 - **Client job:** `T2.client` is a hidden (non-enumerable) mission rebuilt by `setClient`. Its reward never uses the repeat penalty.
 - **Dart rifle:** `ry.dart` has `dart: true`; `land()` returns before any damage. Tagged animals are `regulars` with `collar`, and are kept first in that list.
 - **Money limits:** each photo subject sells once a hunt, and each repeat sale of a kind pays 35% less until hunts pass. Study lines pay once.
-- **Behaviour change:** animals go to water about twice as often as before (game.js, herd `plan`).
+- Drinking is now decided in `wild.js`.
 - **Save fields added:** `rank`, `jobs`, `field`, `photoSales`, `photoRep`, `darts`, `places`. All repaired in `py()`.
 - **Tests:** `career.mjs screens|field|client|gen [p]`, `career2.mjs rules|new|broken|seen:<region>`.
 

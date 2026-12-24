@@ -29,6 +29,7 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Cou
 - 20 new African animals with their own bodies, including lion, leopard, elephant, hippo and crocodile; hunting predators, vultures and egrets (`safari_beasts.js`, `safari_life.js`)
 - 33 new African missions
 - 12 hunting bundles that only charge for what you do not own (`store.js`)
+- Wildlife routines: bedding, feeding and drinking places, weather, shared alarm, regrouping, and known animals that age between hunts (`wild.js`)
 - Hunt preparation: 9 ready loadouts by map and animal, own loadouts, checks for gear that does not suit (`kit.js`)
 - Photo safari with challenges, exposure and an album (`home.js`)
 - Test store with gold tags. No real money and no payment service (`store.js`)
@@ -41,7 +42,6 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Cou
 | Ammunition as something you buy | Not built. Shells are free and refill at camp |
 | Winches, racks, food, water, repair kits, GPS | Not built |
 | Weapon stocks and barrels | Not built. Four gun finishes exist, looks only |
-| Animals ageing between hunts away from the ranch | Not built |
 | Muddy ground slowing vehicles | Not built. Vehicles have springs and lean but the same driving model |
 | Camping: cooking and storing supplies | Only the tent: sleep and pass time |
 | Changing seasons on the maps | Season bonuses exist. The land does not change |

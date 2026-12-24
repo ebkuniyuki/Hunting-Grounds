@@ -35,8 +35,12 @@ Left for later: hidden trails and habitats as discoveries, focus and exposure co
 | 17 Menus | Home screen, display layouts | `src/home.js`, `src/hud.js` |
 | 2.0 brief | Shop, bundles, outfits, loadouts, test store, developer mode, effects, app groundwork | `store.js`, `kit.js`, `dev.js`, `fx.js`, `app.js` |
 
-## Next: wildlife behaviour
-Set bedding, feeding and water routines, weather reactions, regrouping, returning animals that age.
+## Wildlife behaviour (built, not live yet)
+| Brief | What exists now | File |
+|---|---|---|
+| 3 Behaviour | Bedding, feeding and drinking places, a daily routine, storms, heat and cold, shared alarm, regrouping, lookouts, warnings about cats, trucks against people | `src/wild.js` |
+| 3 Identity and ageing | Animals you know grow, peak, grow old and disappear, and live near where you last saw them | `src/wild.js`, `src/drone.js` |
+| 13 Journal | Day chart per animal in the field guide, learned places on the hunt map | `src/wild.js` |
 
 ## Next: weather, seasons, camping, vehicles
 Morning mist, seasons that change the land, camp cooking and supplies, mud that slows vehicles, winch and racks. Special holiday events.

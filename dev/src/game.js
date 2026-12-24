@@ -3156,7 +3156,10 @@ function py(e) {
     (n.scopes && typeof n.scopes == `object` && !Array.isArray(n.scopes)) || (n.scopes = {}),
     (n.cans && typeof n.cans == `object` && !Array.isArray(n.cans)) || (n.cans = {}),
     Array.isArray(n.journal) || (n.journal = []),
-    (n.regulars = (Array.isArray(n.regulars) ? n.regulars : []).filter((r) => r && gv[r.species] && Tv[r.region] && typeof r.seed == `number` && r.name)),
+    (n.regulars = (Array.isArray(n.regulars) ? n.regulars : []).filter((r) => r && gv[r.species] && Tv[r.region] && typeof r.seed == `number` && r.name).map((r) => { let k = r.ro?.grow; k !== void 0 && !(k > 0 && k < 40) && delete r.ro.grow; r.met && !(typeof r.met == `object` && Number.isFinite(r.met.age)) && delete r.met; r.h = Math.max(0, r.h | 0); return r; })),
+    (n.gone = (Array.isArray(n.gone) ? n.gone : []).filter((r) => r && r.name && gv[r.species] && Tv[r.region]).slice(0, 8)),
+    (n.spots && typeof n.spots == `object` && !Array.isArray(n.spots)) || (n.spots = {}),
+    Object.keys(n.spots).forEach((k) => { let L = n.spots[k]; Tv[k] && Array.isArray(L) ? (n.spots[k] = L.filter((e) => Array.isArray(e) && gv[e[0]] && SPOTS[e[1]] && Number.isFinite(e[2]) && Number.isFinite(e[3])).slice(-170)) : delete n.spots[k]; }),
     (n.lands = (Array.isArray(n.lands) ? n.lands : []).filter((r) => r && PLOTS[r.plot] && Array.isArray(r.items) && Array.isArray(r.animals) && r.plot !== n.ranch?.plot)),
     (n.wear && typeof n.wear == `object` && !Array.isArray(n.wear)) || (n.wear = {}),
     (n.wear.dye && typeof n.wear.dye == `object`) || (n.wear.dye = {}),
@@ -5245,22 +5248,15 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           c = this.pos.x + Math.sin(this.yaw) * s,
           l = this.pos.z + Math.cos(this.yaw) * s;
         (this.alt < 1 &&
-          (n.veg.near(c, l, 3.4, (e) => {
-            if (!e.r) return;
-            let t = this.pos.x - e.x,
-              n = this.pos.z - e.z,
-              r = Math.hypot(t, n) || 0.1;
-            if (r < s + 2) {
-              let o = ((e.r + 0.9) / r) * 1.7;
-              ((i += (t / r) * o + (-n / r) * o * 0.8 * (this.id % 2 ? 1 : -1)),
-                (a += (n / r) * o + (t / r) * o * 0.8 * (this.id % 2 ? 1 : -1)));
-            }
-          }),
-          this.state !== `flee` &&
+          (this.steer(i, a, s),
+          (i += this.sx),
+          (a += this.sz),
+          !(this.loose > 0) &&
+            this.state !== `flee` &&
             this.state !== `wounded` &&
             m.goal?.type !== `drink` &&
-            r.waterDepth(c, l) > (i.wade || 0.5) &&
-            ((i -= r.waterDepth(c, l) * Math.sin(this.yaw - 0.9)), (a -= r.waterDepth(c, l) * Math.cos(this.yaw - 0.9)))),
+            this.skirt(i, a, s) &&
+            ((i = this.sx), (a = this.sz))),
           (t = Math.atan2(i, a)));
         let u = Z(2.2, 3.6, X(this.speed / 8)),
           d = s0(this.yaw, t);
@@ -5331,6 +5327,32 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
           dead: !1,
         }),
         this.place(e, t));
+    }
+    // Deep water between here and there: follow the shore, always the same way round. Once in it, go straight across
+    skirt(dx, dz, reach) {
+      let T = this.w.terrain, wade = this.S.wade || 0.5, x = this.pos.x, z = this.pos.z, to = Math.atan2(dx, dz), wet = (k) => T.waterDepth(x + Math.sin(k) * reach, z + Math.cos(k) * reach) > wade;
+      if (!wet(to) || T.waterDepth(x, z) > wade * 0.7) return !1;
+      this.shore ||= this.id % 2 ? 1 : -1;
+      for (let o of [0.5, 1, 1.5, 2])
+        for (let k of [this.shore, -this.shore])
+          if (!wet(to + o * k)) return ((this.shore = k), (this.sx = Math.sin(to + o * k)), (this.sz = Math.cos(to + o * k)), !0);
+      return !1;
+    }
+    // Go around the nearest thing that is really in the way, on whichever side is shorter
+    steer(dx, dz, reach) {
+      let near = 1e9, x = this.pos.x, z = this.pos.z, fat = 0.3 + 0.28 * this.g.size;
+      this.sx = this.sz = 0;
+      this.loose > 0 ||
+        this.w.veg.near(x + dx * reach * 0.5, z + dz * reach * 0.5, reach * 0.5 + 2, (e) => {
+          if (!e.r) return;
+          let ex = e.x - x, ez = e.z - z, ahead = ex * dx + ez * dz, room = e.r + fat;
+          if (ahead < -0.2 || ahead > reach + e.r || ahead - e.r > near) return;
+          let side = ex * dz - ez * dx;
+          if (Math.abs(side) >= room) return;
+          near = ahead - e.r;
+          let k = (Math.abs(side) < 0.12 ? (this.id % 2 ? 1 : -1) : Math.sign(side)) * (0.35 + 1.5 * (1 - X(near / reach)));
+          ((this.sx = -dz * k), (this.sz = dx * k));
+        });
     }
     lookAround(e, t) {
       this.r.chance(e * t) && (this.look = this.r.range(-1, 1));
@@ -5721,6 +5743,8 @@ function c4(e, t, n, r = {}, P = RACKS.whitetail) {
     style: P.style,
   };
 }
+// About how long each kind lives, in years
+var lifeOf = (e) => ({ whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13, impala: 9, kudu: 11, nyala: 10, sable: 12, gnu: 12, zebra: 15, waterbuck: 11, eland: 14, warthog: 10, duiker: 7, buffalo: 15, rhino: 28 })[e] || gv[e].old || 10;
 function l4(e, t, n = {}) {
   let r = gv[e],
     i = new n0(t),
@@ -5729,8 +5753,8 @@ function l4(e, t, n = {}) {
     s = i.chance(0.45) ? `m` : `f`,
     c = n.sex || a?.sex || s,
     kid = n.age !== void 0 && n.age < 1,
-    l = { whitetail: 8.5, hog: 7, coyote: 9, bobcat: 10, turkey: 6, rabbit: 2.5, elk: 9.5, muley: 8.5, bear: 13, impala: 9, kudu: 11, nyala: 10, sable: 12, gnu: 12, zebra: 15, waterbuck: 11, eland: 14, warthog: 10, duiker: 7, buffalo: 15, rhino: 28 }[e] || r.old || 10,
-    u = n.age ?? (o.age || Math.round((1.5 + i.next() ** 1.7 * (l - 1.5)) * 2) / 2),
+    l = lifeOf(e),
+    u = (n.age ?? (o.age || Math.round((1.5 + i.next() ** 1.7 * (l - 1.5)) * 2) / 2)) + (n.grow || 0),
     d = n.quality || o.quality || X(i.normal(1, 0.13), 0.68, 1.42),
     [f, p] = r.weight[c],
     m = kid ? Z(0.14, 0.76, u) : Z(0.74, 1, Q(0.5, 4, u * (e === `rabbit` ? 3 : 1))),
@@ -5752,7 +5776,7 @@ function l4(e, t, n = {}) {
       build: X(i.normal(1, 0.06), 0.86, 1.16),
       legend: n.legend || null,
       name: a?.name || null,
-      ro: n.age !== void 0 ? { age: n.age, quality: n.quality, body: n.body, morph: n.morph } : void 0,
+      ro: n.age !== void 0 ? { age: n.age, quality: n.quality, body: n.body, morph: n.morph, ...(n.grow ? { grow: n.grow } : {}) } : n.grow ? { grow: n.grow } : void 0,
     };
   return (
     e === `elk` || e === `muley` || e === `bear` || SCORED[e]
@@ -8428,6 +8452,8 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
 ((window.HG = l6),
   (l6.missions = T2),
   (l6.gear = ay),
+  (l6.gene = l4),
+  (l6.fix = py),
   l6.boot().catch((e) => {
     (console.error(e), (s6(`bootmsg`).textContent = `The game hit a problem while loading. Reload the page to try again.`));
   }));

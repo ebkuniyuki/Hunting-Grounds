@@ -1,6 +1,6 @@
 // A bot plays wetlands missions with real shots. node test/wetbot.mjs mission,mission [runs]
 import { start, shot, report, RICH } from './lib.mjs';
-const ids = process.argv[2].split(','), runs = +(process.argv[3] || 2), { b, g } = await start({ save: RICH({ region: 'wetlands', xp: 90000, rep: 300 }) });
+const ids = process.argv[2].split(','), runs = +(process.argv[3] || 2), { b, g } = await start({ save: RICH({ region: process.env.REG || 'wetlands', xp: 90000, rep: 300 }) });
 await g.evaluate(() => {
   HG.settings.killcam = false;
   window.play = (id, max) => {

@@ -1,0 +1,15 @@
+// At the sticks: a lying animal is whistled up, and a blocked shot moves the party. node test/wild4.mjs
+import { start, report, RICH } from './lib.mjs';
+const { b, g } = await start({ save: RICH({ region: 'bushveld', xp: 90000, africa: { paid: true, trips: {} } }) });
+const r = await g.evaluate(() => {
+  HG.startHunt({ mission: 'sf_kudu', weapon: 'bolt308', hour: 11, weather: 'clear' }); HG.input.poll = () => {}; const h = HG.hunt, w = HG.world, G = h.guide, p = HG.player, T = []; h.weatherT = 1e9; const say = G.say; G.say = function (who, t, ...r) { T.push([Math.round(this.t), who + ': ' + t]); return say.call(this, who, t, ...r); }; let snd = []; if (w.audio) { const v = w.audio.voice; w.audio.voice = function (n, ...r) { snd.push(n); return v.call(this, n, ...r); }; }
+  let H, a, c, n; for (const q of w.herds) { if (q.S.swim || q.S.danger || q.S.hunter || q.members.length < 2) continue; H = q; a = H.members.find((m) => m.g.sex === 'm') || H.members[0]; c = [a.pos.x, a.pos.z]; n = place(); if (n) break; } G.herd = H; G.pick = a; G.choosePick = () => a;
+  function place() { for (let r = 45; r < 90; r += 8) for (let k = 0; k < 24; k++) { const x = c[0] + Math.sin(k * 0.26) * r, z = c[1] + Math.cos(k * 0.26) * r; if (w.terrain.waterDepth(x, z) < 0.02 && w.veg.sightBlock(x, w.terrain.heightAt(x, z) + 1.5, z, a.pos.x, a.midY, a.pos.z) < 0.3 && (c[0] - x) * w.sky.windX + (c[1] - z) * w.sky.windZ < 0) return { x, z }; } } if (!n) return 'no place';
+  p.pos.set(n.x, w.terrain.heightAt(n.x, n.z), n.z); G.T.pos.set(n.x + 1, p.pos.y, n.z); G.R.pos.set(n.x - 1.5, p.pos.y, n.z); p.stance = 'crouch';
+  const lay = () => { H.goal = { type: 'rest', x: c[0], z: c[1] }; H.until = w.time + 900; for (const m of H.members) { m.slot = [m.pos.x - c[0], m.pos.z - c[1]]; m.state = 'rest'; m.susp = 0; m.pose.bed = 1; } };
+  lay(); G.spot = { x: n.x, z: n.z, ax: c[0], az: c[1], a, down: 1, yaw: Math.atan2(c[0] - n.x, c[1] - n.z) }; G.to('shoot'); G.stepT = 95; const out = { sp: H.species }; let stood = null, t0 = G.t, ok = 0;
+  for (let i = 0; i < 700; i++) { for (const m of w.animals) m.susp = 0; step(2); if (stood === null && a.pose.bed < 0.3) stood = Math.round(G.t - t0); if (G.good) ok += 0.1; if (G.t - t0 > 45) break; } out.stood = stood; out.shotSeconds = Math.round(ok); out.said = T.slice(); out.whistle = snd.includes('whistle'); T.length = 0;
+  // Now always blocked
+  const J = G.judge; G.judge = () => ['front', 'Wait. There is another one in front of him.']; G.to('shoot'); G.spot ||= { x: p.pos.x, z: p.pos.z, ax: a.pos.x, az: a.pos.z, a, down: 1, yaw: 0 }; G.spot.x = p.pos.x; G.spot.z = p.pos.z; G.badLong = 0; t0 = G.t; let moved = null; for (let i = 0; i < 500 && moved === null; i++) { for (const m of w.animals) m.susp = 0; step(2); if (G.step === 'stalk' && G.spot) { moved = Math.round(G.t - t0); out.how = [Math.round(Math.hypot(G.spot.x - p.pos.x, G.spot.z - p.pos.z)) + ' m away']; } } G.judge = J; out.moved = moved; out.said2 = T.slice(-3); return out;
+});
+console.log(JSON.stringify(r, null, 1)); report(); await b.close();
