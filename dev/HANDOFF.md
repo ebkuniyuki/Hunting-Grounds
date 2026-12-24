@@ -1,8 +1,8 @@
 # Handoff: Hunting Grounds
 
-`main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands, Wilderness stages 1 to 3 with the 2.0 brief, and the wildlife stage on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs`, `live4.mjs`, `live5.mjs` and `live6.mjs`.
+`main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands, Wilderness stages 1 to 3 with the 2.0 brief, the wildlife stage, and the seasons, camping, mud and events stage on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs`, `live4.mjs`, `live5.mjs` and `live6.mjs`.
 
-## Weather, seasons, camping, vehicles, events (built on `wilderness`, not live)
+## Weather, seasons, camping, vehicles, events (built on `wilderness`, live 2026-12-23 at a0ddb41)
 Four new files after `wild.js` and before `dev.js`: `season.js`, `camp.js`, `mud.js`, `events.js`.
 - **The year:** eight parts, one per real hunt (`stats.hunts % 8`); the ranch uses its own date. `SEA_N` for the northern maps, `SEA_A` for Africa. `seaSet(world, p)` recolours grass, leaves and hills through shared shader values (`SEAU` in look.js), repaints leaf textures in place, thins bare trees so they hide less, and lays snow in Colorado and the Drakensberg. `HG.seaPick` forces a season (free hunt, photo safari, developer panel, tests).
 - **Animals and seasons:** velvet antlers in late spring and summer (`g.velvet`, +12% pay), winter coats, young in spring, rut movement and calling, more waterfowl in fall.

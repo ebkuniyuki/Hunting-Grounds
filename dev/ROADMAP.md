@@ -42,7 +42,7 @@ Left for later: hidden trails and habitats as discoveries, focus and exposure co
 | 3 Identity and ageing | Animals you know grow, peak, grow old and disappear, and live near where you last saw them | `src/wild.js`, `src/drone.js` |
 | 13 Journal | Day chart per animal in the field guide, learned places on the hunt map | `src/wild.js` |
 
-## Weather, seasons, camping, vehicles, events (built on `wilderness`, not live)
+## Weather, seasons, camping, vehicles, events (live 2026-12-23)
 | Brief | What exists now | File |
 |---|---|---|
 | 11 Weather | Morning mist, light rain and snow join the older skies. Odds follow the season and the hour. Fronts turn the wind | `src/season.js` |
