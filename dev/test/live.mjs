@@ -7,7 +7,7 @@ try {
   if (await g.evaluate(() => !HG.save)) { console.log('first screen:', await btns()); const i = g.locator('input:visible').first(); if (await i.count()) await i.fill('Test'); await g.locator('button:visible').filter({ hasText: /start|begin|new|go hunting/i }).first().click(); await g.waitForTimeout(800); }
   console.log('menu:', await btns()); await g.evaluate(() => { HG.save.xp = Math.max(HG.save.xp, 3000); });
   await g.locator('button:visible', { hasText: 'Go hunting' }).first().click(); await g.waitForTimeout(800); console.log('board:', await btns());
-  await g.locator('button:visible', { hasText: 'Wetlands' }).first().click(); await g.waitForTimeout(3000); console.log('after tab:', await st());
+  await g.locator('[data-do="where"]').first().click(); await g.waitForTimeout(500); await g.locator('button:visible', { hasText: 'Wetlands' }).first().click(); await g.waitForTimeout(3000); console.log('after picking the map:', await st());
   await g.locator('button:visible', { hasText: 'Shooting light' }).first().click(); await g.waitForTimeout(400); await g.locator('button:visible', { hasText: 'Head out' }).first().click(); await g.waitForTimeout(4000); console.log('hunt:', await st());
 } catch (e) { console.log('STOPPED', e.message.slice(0, 300), '\n', await btns()); }
 await g.screenshot({ path: 'test/out/live.jpg', type: 'jpeg' }); console.log(bad.length ? bad : 'no page errors'); await b.close();

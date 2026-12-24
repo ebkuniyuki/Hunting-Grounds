@@ -1,8 +1,8 @@
 # Handoff: Hunting Grounds
 
-`main` is the live game. Africa stage 1 went live there on 2026-12-22 and the Southern Wetlands on 2026-12-23. Do not merge new work until the player says so.
+`main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands and Wilderness stages 1 to 3 with the 2.0 brief on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs` and `live4.mjs`.
 
-## Stage 3 and Hunting Grounds 2.0 (built on `wilderness`, NOT live yet)
+## Stage 3 and Hunting Grounds 2.0 (built on `wilderness`, live 2026-12-23 at 0ce9725)
 Read `AUDIT.md` for what exists and what is missing, `APP_PLAN.md` for the app route, `ROADMAP.md` for what is next.
 New files, in load order after `career.js`:
 - `safari_beasts.js`, `safari_lands.js`, `safari_life.js`: 20 African animals, five maps (`savanna`, `berg`, `miombo`, `delta`, `luangwa`), 33 missions, the map picker (`MAPS`), trip fees (`save.africa.trips`), predators that hunt, vultures and egrets.

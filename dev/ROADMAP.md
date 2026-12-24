@@ -25,7 +25,7 @@ Branch `wilderness`, checkpoint tag `before-wilderness`.
 
 Left for later: hidden trails and habitats as discoveries, focus and exposure controls (photo safari stage), seasonal challenges.
 
-## Stage 3: Africa, and Hunting Grounds 2.0 (built, waiting for the player's OK to go live)
+## Stage 3: Africa, and Hunting Grounds 2.0 (live 2026-12-23)
 | Brief | What exists now | File |
 |---|---|---|
 | 2 African animals | 20 more, 33 in all. Lion, leopard, elephant, white rhino, hippo, Nile crocodile, hyena, jackal, baboon, ostrich and guineafowl included | `src/safari_beasts.js` |
