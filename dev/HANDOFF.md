@@ -13,7 +13,7 @@ New files, in load order after `career.js`:
 - `lodge.js`: the trophy room. It has its own scene; the frame loop in game.js returns early while it is open.
 - `fx.js`: water rings, spray, prints, breath, wheel springs, reload motion, camera glides. World gets `fx2`.
 - `app.js`: install button, full screen, save files, new-version notice.
-- `dev.js` must stay last. It plays in its own slot (`hg_save_dev`), so real careers are never written. Files that add things to unlock push a function with `(DEVUNLOCK ||= []).push(fn)`. The code is `DEV_CODE`, and can be changed inside the Debug page.
+- `dev.js` must stay last. It plays in its own slot (`hg_save_dev`), so real careers are never written. Files that add things to unlock push a function with `(DEVUNLOCK ||= []).push(fn)`. The code is `DEV_CODE`, and can be changed on the Player page of the panel.
 
 **Save fields added:** `gold`, `finish`, `extra`, `daily`, `outfits`, `loads`, `recent`, `last`, `free`, `wishes`, `lodge`, `africa.trips`. Journal entries also keep weather and hour. All repaired in `py()`, so old saves load as they are.
 
