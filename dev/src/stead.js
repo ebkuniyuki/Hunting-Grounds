@@ -76,7 +76,7 @@ var refreshJobs = (R) => { let r = ranchRng(); R.apply = {}; for (let k in ROLES
 var crewRoom = (R) => (hasUp(R, `bunk`) ? 6 : 2), payroll = (R) => (R.crew || []).reduce((s, c) => s + c.wage, 0), handOf = (R) => (R?.crew || []).find((c) => c.role === `hand`), first = (c) => c.name.split(` `)[0];
 
 // ----- Jobs: what they take, what they cost, and what really changes when they are done -----
-var openJobs = (R) => (R.jobs || []).filter((j) => !j.done).sort((a, b) => b.pri - a.pri || a.id - b.id);
+var jobDone = (j) => j.done != null, openJobs = (R) => (R.jobs || []).filter((j) => !jobDone(j)).sort((a, b) => b.pri - a.pri || a.id - b.id);
 var CHORE = {
   fill: { name: (R, j) => `Fill the ${itemName(R, j.e).toLowerCase()}`, hrs: 2, pri: 3, who: [`hand`], cost: (R, j) => fillCost(R, j.e), run(s, R, j) { let c = fillCost(R, j.e), n = BUILDS[j.e.t].feed; fillItem(s, R, j.e, c); return `Filled the ${itemName(R, j.e).toLowerCase()} to ${n.lb.toLocaleString()} pounds.`; } },
   fix: { name: (R, j) => `Repair the ${itemName(R, j.e).toLowerCase()}`, hrs: 3, pri: 3, who: [`fix`, `hand`], cost: (R, j) => fixCost(R, j.e), run(s, R, j) { let was = Math.round((j.e.w ?? 1) * 100); fixItem(s, R, j.e, fixCost(R, j.e)); return `Repaired the ${itemName(R, j.e).toLowerCase()}. It was at ${was}%.`; } },
@@ -94,10 +94,10 @@ var jobBase = (j) => ({ ...j, e: null });
 var liveJob = (R, j) => { let e = j.ref ? R.items.find((q) => q.id === j.ref) : null; return j.ref && !e ? null : { ...j, e, J: CHORE[j.k] }; };
 var jobCost = (R, L) => Math.round(L.J.cost(R, L) * ([`fix`, `fence`, `road`, `clear`].includes(L.k) && hasUp(R, `office`) ? 0.9 : 1));
 function jobAt(R, L, r) { if (L.e) return midOf(L.e); let P = PLOTS[R.plot], h = P.size / 2 - 40, pick = (k) => { let q = stands(R, ...Object.keys(BUILDS).filter(k)); return q.length ? midOf(r.pick(q)) : null; }; return (L.k === `water` && pick((k) => BUILDS[k].drink)) || (L.k === `cards` && pick((k) => BUILDS[k].cam)) || (L.k === `road` && pick((k) => k === `road` || k === `trail`)) || (L.sp && R.animals.find((a) => a.s === L.sp && a.at)?.at) || (L.k === `fence` ? r.pick([[-h, r.range(-h * 0.5, h * 0.6)], [h, r.range(-h * 0.5, h * 0.6)]]) : R.animals.length ? r.pick(R.animals).at || [0, 0] : [0, 0]); }
-var addJob = (R, k, ref, o = {}) => { let L = (R.jobs ||= []); if (L.some((j) => !j.done && j.k === k && (j.ref || 0) === (ref || 0) && j.sp === o.sp)) return null; let j = { id: ++R.next, k, day: R.day, pri: CHORE[k].pri, ...(ref ? { ref } : {}), ...o }; L.push(j); return j; };
+var addJob = (R, k, ref, o = {}) => { let L = (R.jobs ||= []); if (L.some((j) => !jobDone(j) && j.k === k && (j.ref || 0) === (ref || 0) && j.sp === o.sp)) return null; let j = { id: ++R.next, k, day: R.day, pri: CHORE[k].pri, ...(ref ? { ref } : {}), ...o }; L.push(j); return j; };
 var bestFor = (R, k) => { for (let w of CHORE[k].who) { let c = crewOf(R, w); if (c) return c; } return handOf(R) && !handOf(R).off ? handOf(R) : null; };
 // Does the work. Returns what the person reports, or empty when the money is not there.
-function doJob(s, R, j, c) { let L = liveJob(R, j); if (!L) { j.done = R.day; j.rep = `It was gone before anyone got there.`; return j.rep; } let cost = jobCost(R, L); if (cost > s.money) return ``; let text = L.J.run(s, R, L); L.e && delete j.e; j.done = R.day; j.rep = text; j.by = c ? c.name : `You`; j.cost = cost; c && (c.xp = +((c.xp || 0) + (hasUp(R, `office`) ? 1.5 : 1)).toFixed(1)); let D = R.jobs.filter((q) => q.done); D.length > 16 && (R.jobs = R.jobs.filter((q) => !q.done || D.indexOf(q) >= D.length - 16)); return text; }
+function doJob(s, R, j, c) { let L = liveJob(R, j); if (!L) { j.done = R.day; j.rep = `It was gone before anyone got there.`; return j.rep; } let cost = jobCost(R, L); if (cost > s.money) return ``; let text = L.J.run(s, R, L); L.e && delete j.e; j.done = R.day; j.rep = text; j.by = c ? c.name : `You`; j.cost = cost; c && (c.xp = +((c.xp || 0) + (hasUp(R, `office`) ? 1.5 : 1)).toFixed(1)); let D = R.jobs.filter(jobDone); D.length > 16 && (R.jobs = R.jobs.filter((q) => !jobDone(q) || D.indexOf(q) >= D.length - 16)); return text; }
 // What routine work is due right now
 function dueJobs(R) {
   let out = [], up = R.items.filter((e) => e.ready <= R.day); for (let e of up) { let b = BUILDS[e.t]; b.feed && (e.fill ?? 1) < 0.34 && out.push([`fill`, e.id, 4 - (e.fill ?? 1) * 3]); !b.fence && (e.w ?? 1) < 0.62 && out.push([`fix`, e.id, 3.5 - (e.w ?? 1) * 2]); }
@@ -143,7 +143,7 @@ var CALM = 0, crewWeeks = (s, R, r, say) => {
   for (let [k, ref] of dueJobs(R)) { let own = CHORE[k].who.map((w) => at.find((c) => c.role === w && w !== `hand`)).find(Boolean), auto = mode === `full` || (mode === `assist` && [`count`, `cards`].includes(k)) || own; auto && addJob(R, k, ref, { auto: 1 }); }
   mode === `full` && r.chance(0.5) && addJob(R, `water`, 0, { auto: 1 });
   for (let j of openJobs(R)) { let L = liveJob(R, j); if (!L) { doJob(s, R, j); continue; } let c = CHORE[j.k].who.map((w) => at.find((q) => q.role === w && hrs.get(q) >= L.J.hrs)).find(Boolean) || (H && hrs.get(H) >= L.J.hrs ? H : null), cost = jobCost(R, L); if (!c) continue; if (j.auto && spent + cost > budget) continue; let t = doJob(s, R, j, c); if (t) { hrs.set(c, hrs.get(c) - L.J.hrs); j.auto && (spent += cost); say(`${first(c)}: ${t}`, `good`, 1); } }
-  R.jobs = (R.jobs || []).filter((j) => j.done || !j.auto || R.day - j.day < 60);
+  R.jobs = (R.jobs || []).filter((j) => jobDone(j) || !j.auto || R.day - j.day < 60);
 };
 function wearDown(R, r, say) {
   if (CALM) return; let k = hasUp(R, `tower2`) ? 0.75 : 1, up = R.items.filter((e) => e.ready <= R.day);

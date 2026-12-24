@@ -53,7 +53,7 @@ Left for later: hidden trails and habitats as discoveries, focus and exposure co
 
 Left for later: tire tracks as something to follow, camping on the ranch.
 
-## My Ranch 2.0 and the shop leftovers (built, on `wilderness`)
+## My Ranch 2.0 and the shop leftovers (live 2026-12-24)
 | Brief | What exists now | File |
 |---|---|---|
 | 1, 2 Land and layouts | Ten properties, inspection, walk before buying, seven layouts that can be changed piece by piece | `src/acreage.js` |
