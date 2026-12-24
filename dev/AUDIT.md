@@ -30,6 +30,10 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Cou
 - 33 new African missions
 - 12 hunting bundles that only charge for what you do not own (`store.js`)
 - Wildlife routines: bedding, feeding and drinking places, weather, shared alarm, regrouping, and known animals that age between hunts (`wild.js`)
+- Seasons that change the land and the animals, morning mist, light rain and snow (`season.js`)
+- Camping: named sites, tent, fire, cooking, supplies, dawn report (`camp.js`)
+- Mud, sand and slopes that slow and trap vehicles, winch, cargo rack, suspension (`mud.js`)
+- Six holiday events on real dates and a goal for every season (`events.js`)
 - Hunt preparation: 9 ready loadouts by map and animal, own loadouts, checks for gear that does not suit (`kit.js`)
 - Photo safari with challenges, exposure and an album (`home.js`)
 - Test store with gold tags. No real money and no payment service (`store.js`)
@@ -40,11 +44,7 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-23. Cou
 | Asked for | State |
 |---|---|
 | Ammunition as something you buy | Not built. Shells are free and refill at camp |
-| Winches, racks, food, water, repair kits, GPS | Not built |
+| Repair kits, water, GPS | Not built. Vehicles do not break, and food covers supplies |
 | Weapon stocks and barrels | Not built. Four gun finishes exist, looks only |
-| Muddy ground slowing vehicles | Not built. Vehicles have springs and lean but the same driving model |
-| Camping: cooking and storing supplies | Only the tent: sleep and pass time |
-| Changing seasons on the maps | Season bonuses exist. The land does not change |
-| Holiday events | Not built |
 | Controller support, cloud saves | Not built. See `APP_PLAN.md` |
 | Multiplayer, competitions, trading, leaderboards | Not built |

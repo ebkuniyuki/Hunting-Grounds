@@ -341,7 +341,7 @@ var d0 = class {
       let a = new xu({ map: this.colorTex });
       ((a.onBeforeCompile = (e) => {
         ((e.uniforms.tGrain = { value: this.grainTex }),
-          (e.uniforms.uWet = this.uWet),
+          (e.uniforms.uWet = this.uWet), Object.assign(e.uniforms, SEAU),
           (e.vertexShader = e.vertexShader
             .replace(
               `#include <common>`,
@@ -357,14 +357,16 @@ vW = position;`,
             .replace(
               `#include <common>`,
               `#include <common>
-varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
+varying vec3 vW; uniform sampler2D tGrain; uniform float uWet,uSnow,uSeaK,uMud,uDay; uniform vec3 uSeaC;`,
             )
             .replace(
               `#include <map_fragment>`,
               `#include <map_fragment>
         float g1=texture2D(tGrain,vW.xz*.31).r, g2=texture2D(tGrain,vW.zx*.071).r, g3=texture2D(tGrain,vW.xz*.013+.3).r;
         float g4=texture2D(tGrain,vW.zx*1.13).r; float nr=1.-smoothstep(6.,34.,vViewPosition.z);
-        diffuseColor.rgb*=(.42+g1*.62+g2*.36)*(.82+g3*.36)*mix(1.,.74+g4*.52,nr); diffuseColor.a=1.; diffuseColor.rgb*=mix(vec3(1.06,1.,.93),vec3(.95,1.,1.04),g3); diffuseColor.rgb*=1.-uWet*.35;
+        diffuseColor.rgb*=(.42+g1*.62+g2*.36)*(.82+g3*.36)*mix(1.,.74+g4*.52,nr); diffuseColor.a=1.; diffuseColor.rgb*=mix(vec3(1.06,1.,.93),vec3(.95,1.,1.04),g3); float ga=smoothstep(.12,.7,texture2D(map,vMapUv).a); diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.32,.56,.12))*uSeaC,uSeaK*ga); diffuseColor.rgb*=1.-uWet*.35;
+        if(uMud>0.){ float mp=.5+.25*sin(vW.x*.13+sin(vW.z*.09)*2.)+.25*sin(vW.z*.15+sin(vW.x*.07+2.)*2.), mk=uMud*(.18+.82*(1.-ga))*smoothstep(.36,.62,mp+(g1-.5)*.16); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.3,.235,.19),mk); float fr=1.-abs(dot(normalize(vViewPosition),(viewMatrix*vec4(0.,1.,0.,0.)).xyz)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.47,.52)*(.4+.6*uDay),mk*smoothstep(.62,.8,uMud)*smoothstep(.6,.75,min(mp,.6)*.62+g2*.5)*fr*.75); }
+        float sn=smoothstep(0.,.25,uSnow*1.7-(g3*.6+g2*.5+g1*.3)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.83,.9)*(.86+g1*.2)*uDay,sn);
         gRel=texture2D(tGrain,vW.xz*.31,2.).r*nr;`,
             )
             .replace(`#include <common>`, `#include <common>\nfloat gRel=0.;`)
@@ -394,7 +396,7 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet;`,
         }
         new K().setRGB(rgb[0], rgb[1], rgb[2], ft).toArray(c, e * 3);
       }
-      (o.setAttribute(`color`, new eo(c, 3)), o.computeVertexNormals(), this.group.add(new fs(o, new xu({ vertexColors: !0 }))));
+      (o.setAttribute(`color`, new eo(c, 3)), o.computeVertexNormals(), this.group.add((this.farHills = new fs(o, new xu({ vertexColors: !0 })))));
     }
     chunks(geo, mat, n) {
       let N = Math.max(4, Math.round(this.size / 110)), pos = geo.attributes.position;
@@ -619,7 +621,10 @@ function _0(e) {
       juniper: [420, 12, 3, [`#2c3f27`, `#3a5030`, `#476038`, `#22321f`]],
       bush: [300, 10, 4, [`#6c7445`, `#858a58`, `#555d34`, `#9c9a68`]],
     }[e] || LEAVES[e];
+  let sea = leafSea(e, i);
+  sea && (i = sea.i);
   WET.art[e]?.(n, r, 256, i[3]);
+  sea && sea.k < 1 && bareTwigs(n, r, sea.k, !i[0]);
   for (let e = 0; e < i[0]; e++) {
     let e = r.range(0, 6.28),
       t = r.next() ** 0.62 * 256 * 0.43,
@@ -657,6 +662,7 @@ function _0(e) {
 var v0 = `float faceDirection=1.; vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;`;
 function y0(e) {
   let t = new xu({ map: _0(e), alphaTest: 0.34, side: 2, vertexColors: !0 });
+  t.leafKind = e;
   return (
     (t.onBeforeCompile = (e) => {
       (Object.assign(e.uniforms, h0),
@@ -664,7 +670,7 @@ function y0(e) {
           .replace(
             `#include <common>`,
             `#include <common>
-uniform float uTime; uniform vec2 uWind; uniform vec3 uSunD; varying float vBk;`,
+uniform float uTime; uniform vec2 uWind; uniform vec3 uSunD; varying float vBk,vSn;`,
           )
           .replace(
             `#include <begin_vertex>`,
@@ -673,19 +679,19 @@ uniform float uTime; uniform vec2 uWind; uniform vec3 uSunD; varying float vBk;`
         vec3 iw=(instanceMatrix*vec4(position,1.)).xyz; float ph=iw.x*.21+iw.z*.17;
         float sw=(sin(uTime*1.3+ph)+.5*sin(uTime*3.1+ph*2.3+position.x*2.))*.012*(.3+position.y*.22);
         transformed.xz+=uWind*sw; transformed.y+=sin(uTime*4.2+position.x*5.+position.z*4.)*.012*length(uWind)*.4;
-        vBk=pow(max(dot(normalize(iw-cameraPosition),uSunD),0.),5.);
+        vBk=pow(max(dot(normalize(iw-cameraPosition),uSunD),0.),5.); vSn=max(0.,normalize((instanceMatrix*vec4(normal,0.)).xyz).y);
       #endif`,
           )),
         (e.fragmentShader = e.fragmentShader
           .replace(
             `#include <common>`,
             `#include <common>
-uniform vec3 uEye,uSunC; uniform float uHole; varying float vBk;`,
+uniform vec3 uEye,uSunC; uniform float uHole,uSnow,uDay; varying float vBk,vSn;`,
           )
           .replace(
             `#include <alphatest_fragment>`,
             `#include <alphatest_fragment>
-${g0}`,
+${g0} diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.82,.9)*uDay,uSnow*smoothstep(.4,.9,vSn)*.8);`,
           )
           .replace(`#include <normal_fragment_begin>`, v0)
           .replace(
@@ -1142,7 +1148,7 @@ var C0 = {
             if (d > r.cover) return;
             l.add(r);
             let f = t + (i - t) * a - r.y;
-            f > r.h || (u += SEETHRU.has(r.kind) && f < C0[r.kind].h * r.s * 0.36 ? (d < r.r + 0.2 ? 0.9 : 0.12) : 0.5 * (1 - d / r.cover) + 0.15);
+            f > r.h || (u += SEETHRU.has(r.kind) && f < C0[r.kind].h * r.s * 0.36 ? (d < r.r + 0.2 ? 0.9 : 0.12) : (0.5 * (1 - d / r.cover) + 0.15) * (this.thin?.[r.kind] ?? 1));
           }),
           u >= 1)
         )
@@ -1233,7 +1239,7 @@ var C0 = {
             .replace(
               `#include <common>`,
               `#include <common>
-attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform vec3 uSunD,uSunC; uniform float uTall; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
+attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform vec3 uSunD,uSunC,uSeaC; uniform float uTall,uSnow,uSeaK,uDay; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
             )
             .replace(
               `#include <begin_vertex>`,
@@ -1246,6 +1252,7 @@ attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear;
         float gu=sin(uTime*1.7+wp.x*.16*uWind.x+wp.y*.16*uWind.y)*.5+sin(uTime*3.7+off.z*6.28)*.22+.6; transformed.xz+=uWind*gu*tip*tip*.06*sc;
         vec2 pp=wp-uPush; float pd=length(pp); transformed.xz+=pp/(pd+.01)*tip*(1.-smoothstep(.1,.9,pd))*.5*sc; transformed.y*=1.-.6*(1.-smoothstep(.1,.8,pd));
         transformed+=vec3(wp.x,gh-.03,wp.y);
+        gc.rgb=mix(gc.rgb,dot(gc.rgb,vec3(.32,.56,.12))*uSeaC,uSeaK*smoothstep(.12,.7,gc.a)); gc.rgb=mix(gc.rgb,vec3(.7,.75,.82)*uDay,uSnow*(.3+.4*off.z)*smoothstep(.2,1.,tip));
         vGC=gc.rgb*mix(.7,1.45,tip)*(.82+off.z*.4); vGC=mix(vGC,vGC*vec3(1.1,1.04,.88),off.w); vGC*=1.+tip*(gu-.6)*.14;
         vGC+=gc.rgb*uSunC*tip*pow(max(dot(normalize(vec3(wp.x,gh+.6,wp.y)-cameraPosition),uSunD),0.),4.)*vec3(.34,.33,.16);`,
             )),
@@ -4447,12 +4454,12 @@ function g2(e, t, n, r, big = 1) {
     st = t.style;
   let i = $(6112816),
     a = $(0xe9dcc0),
-    o = ({ u: e, s: t, c: n }) => m0(i, a, X(e * 1.05 - 0.12)).map((e) => e * (0.88 + 0.12 * Math.sin(t * 6 + n * 5)));
+    o = ({ u: e, s: t, c: n }) => (velvetOn ? [0.36, 0.265, 0.185] : m0(i, a, X(e * 1.05 - 0.12))).map((e) => e * (0.88 + 0.12 * Math.sin(t * 6 + n * 5)));
   for (let s of [1, -1]) {
     let c = s > 0 ? t.L : t.R,
       l = c.beam * M2,
       u = t.spread * M2 * 0.5,
-      d = ((c.mass * M2) / 6.283) * 1.15,
+      d = ((c.mass * M2) / 6.283) * (velvetOn ? 1.5 : 1.15),
       f = 1 + t.lift,
       p = new Cl(
         [
@@ -4680,6 +4687,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
             { radial: 4, sub: 1, color: () => r.top.map((e) => e * 0.6), bones: [t > 0.7 ? 2 : +(t > 0.35)] },
           );
         }
+      velvetOn = !!n.velvet;
       if ((n.rack && g2(i, n.rack, [0, 1.325, 0.845], 3, t.big), n.horn > 1 && (t.horns || hornTubes)(i, n, t.big || 1), t.extras?.(i, n, t, r), t.extra?.(i, n, r), n.band && legBand(i, t), n.tusk > 0.5))
         for (let e of [1, -1]) {
           let t = n.tusk * m2 * 1.3;
@@ -4714,7 +4722,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         n < 0 ? e.position.set(...l[t]) : (e.position.set(l[t][0] - l[n][0], l[t][1] - l[n][1], l[t][2] - l[n][2]), f[n].add(e));
       }),
         t.bird && (f[5].rotation.order = f[6].rotation.order = `ZYX`));
-      let p = (this.mesh = new ws(i.build(), coatMat(n)));
+      let p = (this.mesh = new ws(seaCoat(i.build(), n), coatMat(n)));
       (p.add(f[0]),
         p.updateMatrixWorld(!0),
         p.bind(new nc(f)),
@@ -5018,6 +5026,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
         (0.45 + this.curious * 0.7) *
         ((f2[this.S.plan].rut && e !== `cowcall`) || (this.S.bird && !this.S.waterfowl) ? (s ? 1 : 0.35) : 1) *
         (this.S.waterfowl && this.w.player.blind?.decoys ? 1.4 : 1) *
+        seaCall(this, e) *
         Z(1.1, 0.55, X(this.wary - 0.6)) *
         (1 - (a / o) * 0.35);
       if (!this.r.chance(c))
@@ -6183,16 +6192,11 @@ var s3 = 24 / 3600,
         (s.hour = r ?? this.m.start ?? 6.6),
         (s.windAngle = this.r.range(0, 6.28)),
         (s.windSpeed = this.r.range(1.2, 3.4)),
+        seaHunt(this, o),
         s.setWeather(
           i ||
             this.m.weather ||
-            this.r.weighted(o.skies || [
-              [`clear`, 5],
-              [`overcast`, 3],
-              [`fog`, 1],
-              [`rain`, 1.2],
-              [`storm`, 0.5],
-            ]),
+            this.r.weighted(skiesOf(o, s.hour)),
           !0,
         ),
         (a.onSpook = (e, t) => this.spooked(e, t)),
@@ -6267,7 +6271,7 @@ var s3 = 24 / 3600,
     populate(e) {
       e.ranch && ranchHerds(this);
       for (let t of e.species)
-        for (let e = 0; e < Math.max(1, Math.round((this.w.region.counts?.[t] ?? gv[t].herds) * this.popK)); e++) {
+        for (let e = 0; e < Math.max(1, Math.round((this.w.region.counts?.[t] ?? gv[t].herds) * this.popK * seaMany(this, t))); e++) {
           let n = e === 0 && (t === `whitetail` || t === `muley` || this.m.goals.some((e) => e.species === t)),
             [r, i] = this.spot(t, n ? (this.w.region.safari ? 150 : 85) : t === `rabbit` ? 25 : 70, n ? (this.w.region.safari ? 235 : 165) : 600);
           this.addHerd(t, r, i, addYoung(this, this.herdOf(t, e), t));
@@ -6277,7 +6281,7 @@ var s3 = 24 / 3600,
           [t, n] = this.spot(e.species, 230, 600);
         this.addHerd(e.species, t, n, [l4(e.species, e.seed, { legend: this.m.legend })]);
       } else if (this.save.stats.hunts > 1 && this.w.region.rares.length && this.r.chance(0.16)) {
-        let t = this.r.pick(this.w.region.rares),
+        let t = seaRare(this) || this.r.pick(this.w.region.rares),
           n;
         for (let e = 0; e < 4e3 && ((n = this.roll(t, `m`)), !n.rare); e++);
         if (n.rare) {
@@ -6359,16 +6363,7 @@ var s3 = 24 / 3600,
           (this.weatherT -= a) < 0 && !this.m.weather)
         ) {
           this.weatherT = this.r.range(260, 480);
-          let e = this.r.pick(
-            {
-              clear: [`overcast`, `overcast`, `clear`],
-              overcast: [`clear`, `rain`, `fog`],
-              fog: [`clear`, `overcast`],
-              rain: [`overcast`, `storm`, `overcast`],
-              storm: [`rain`],
-            }[t.sky.weatherId],
-          );
-          t.sky.setWeather(e);
+          turnWeather(this, nextSky(this));
         }
       }
       (this.flyBullets(a, e),
@@ -7632,7 +7627,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``);
       (this.show(
         `board`,
-        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><button class="wherebtn" data-do="where"><b>${n.tab || n.name}</b><span>Change map</span></button><div class="cap"><span>${n.name}</span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.open && n.safari ? `No list and no clock. Themba finds the tracks, you decide what is worth taking.` : r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
+        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><button class="wherebtn" data-do="where"><b>${n.tab || n.name}</b><span>Change map</span></button><div class="cap"><span>${n.name}<br><small>${seaLine(rid, e)}</small></span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.open && n.safari ? `No list and no clock. Themba finds the tracks, you decide what is worth taking.` : r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
       ),
         (this.el.querySelector(`.missions`).scrollTop = o),
         E3(this.el.querySelector(`canvas`), this.topo(), n, { known: e.landmarks }));
@@ -8169,10 +8164,10 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           }),
         ),
         e.on(`mapMenu`, () => {
-          this.ui.name === `map` && this.ui.do_resume();
+          [`map`, `tent`].includes(this.ui.name) && this.ui.do_resume();
         }),
         e.on(`pauseMenu`, () => {
-          [`pause`, `map`].includes(this.ui.name)
+          [`pause`, `map`, `tent`].includes(this.ui.name)
             ? this.ui.do_resume()
             : (this.ui.name !== `settings` && this.hunt) || this.ui.do_menu();
         }),

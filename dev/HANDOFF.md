@@ -1,6 +1,17 @@
 # Handoff: Hunting Grounds
 
-`main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands, Wilderness stages 1 to 3 with the 2.0 brief, and the wildlife stage on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs`, `live4.mjs` and `live5.mjs`.
+`main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands, Wilderness stages 1 to 3 with the 2.0 brief, and the wildlife stage on 2026-12-23. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs`, `live4.mjs`, `live5.mjs` and `live6.mjs`.
+
+## Weather, seasons, camping, vehicles, events (built on `wilderness`, not live)
+Four new files after `wild.js` and before `dev.js`: `season.js`, `camp.js`, `mud.js`, `events.js`.
+- **The year:** eight parts, one per real hunt (`stats.hunts % 8`); the ranch uses its own date. `SEA_N` for the northern maps, `SEA_A` for Africa. `seaSet(world, p)` recolours grass, leaves and hills through shared shader values (`SEAU` in look.js), repaints leaf textures in place, thins bare trees so they hide less, and lays snow in Colorado and the Drakensberg. `HG.seaPick` forces a season (free hunt, photo safari, developer panel, tests).
+- **Animals and seasons:** velvet antlers in late spring and summer (`g.velvet`, +12% pay), winter coats, young in spring, rut movement and calling, more waterfowl in fall.
+- **Weather:** `skyOdds` sets how likely each sky is for the map, season and hour. `nextSky` picks what follows. New: morning mist, light rain, snow. Mist burns off by about 9:30. Fronts turn the wind.
+- **Camping:** `campsOf(world)` places three named sites per map from the terrain seed (water, high ground, shade), each with its own benefit. `P.pitch`, `P.campUntil(hour)`, `P.cook`. Supplies are one number per kind in `save.larder` with one carry limit. `campFeel` adds food, coffee, cold nights to `comfort()` in kit.js. The headlamp light doubles as the fire's light.
+- **Mud:** `w.wet` (0 to 1) rises with rain and dries with sun. `mudPattern` is the same formula in JS and in the ground shader, so mud is where it looks muddy. `softAt` gives softness, `SideBySide.drive` is wrapped for drag, sliding and getting stuck. Stuck is always escapable: rock it (about 3 s), hold the gas (about 12 s), or winch.
+- **Events:** `FESTS` has six events on real dates. `HG.festPick` forces one. Goals are ordinary jobs (`save.fest.jobs`, tagged) that `liveJobs` includes. Rewards are camo patterns that cannot be bought. `seaGoal` gives each hunt one small goal for its season.
+- **Save fields added:** `larder`, `nights`, `cooked`, `fest`, `seaTold`, `tipBog`, `ro.velvet`. All repaired in `py()`.
+- **Tests:** `season.mjs look|sky|coat <region>` (pictures), `rules.mjs <regions>` (weather odds, temperatures, velvet, screens), `camp.mjs sites all|use <region>|shop|cold`, `mud.mjs drive|stuck|look <region>|garage|start <regions>`, `fest.mjs dates|camp <event:region>|goals <region>|screens`.  `last.mjs [w h]` pictures the screens this stage changed. `cost.mjs` takes WX, SEA and HR settings to time a given weather, season and hour.
 
 ## Wildlife behaviour (built on `wilderness`, live 2026-12-23 at 6966610)
 New file `wild.js`, before `dev.js`. It wraps `w2` (herd) and `C2` (animal) from game.js.

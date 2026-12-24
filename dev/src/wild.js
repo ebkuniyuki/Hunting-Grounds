@@ -47,7 +47,7 @@ var drinkTime = (hr, off = 0) => (hr > 6.8 + off && hr < 10.8 + off) || (hr > 15
   P.badPlace = function (x, z) { let s = this.scare; return !!s && this.w.time - s.t < 480 && Math.hypot(x - s.x, z - s.z) < 110; };
   P.update = function (t) {
     upd.call(this, t); if (this.S.swim) return; let dt = t - (this.t1 ??= t); if (dt < 0.5) return; let w = this.w, id = w.sky.weatherId; this.t1 = t; dt = Math.min(2, dt);
-    let S = this.S; S.water > 0 && (this.thirst = Math.min(1.4, (this.thirst ??= this.r.range(0.25, 1.05)) + (dt * S.water ** 1.4 * (RAINY[id] ? 0.25 : 1) * (1 + Math.max(0, tempAt(regionKey(w.region), w.sky.hour, id) - 80) * 0.025)) / 540));
+    let S = this.S; S.water > 0 && (this.thirst = Math.min(1.4, (this.thirst ??= this.r.range(0.25, 1.05)) + (dt * seaThirst() * S.water ** 1.4 * (RAINY[id] ? 0.25 : 1) * (1 + Math.max(0, tempAt(regionKey(w.region), w.sky.hour, id) - 80) * 0.025)) / 540));
     // A change in the weather makes them change their minds, a few at a time
     if (this.wx !== id) { let was = this.wx; this.wx = id; if (was) { RAINY[was] && !RAINY[id] && (this.dryT = t); (id === `storm` || RAINY[was]) && this.until < 1e8 && (this.until = Math.min(this.until, t + this.r.range(3, 55))); } }
   };

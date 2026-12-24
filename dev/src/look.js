@@ -1,6 +1,8 @@
 // ---------- Looks shared by every map: dust, motes, hit puffs, sun uniforms ----------
 // Sun direction and colour for backlit leaves and grass (h0 is the uniform block every plant shader shares)
-Object.assign(h0, { uSunD: { value: new U(0, 1, 0) }, uSunC: { value: new K(0, 0, 0) } });
+// The season: ground tint, snow lying on the ground and trees, and mud (season.js sets them)
+var SEAU = { uSnow: { value: 0 }, uSeaK: { value: 0 }, uSeaC: { value: new K(1, 1, 1) }, uMud: { value: 0 }, uDay: { value: 1 } }, velvetOn = !1;
+Object.assign(h0, SEAU, { uSunD: { value: new U(0, 1, 0) }, uSunC: { value: new K(0, 0, 0) } });
 var Pts = class extends fs { constructor(g, m) { super(g, m); this.isMesh = !1; this.isPoints = !0; } };
 var Dust = class {
   constructor(scene, q) {

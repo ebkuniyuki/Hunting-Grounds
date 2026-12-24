@@ -42,11 +42,19 @@ Left for later: hidden trails and habitats as discoveries, focus and exposure co
 | 3 Identity and ageing | Animals you know grow, peak, grow old and disappear, and live near where you last saw them | `src/wild.js`, `src/drone.js` |
 | 13 Journal | Day chart per animal in the field guide, learned places on the hunt map | `src/wild.js` |
 
-## Next: weather, seasons, camping, vehicles
-Morning mist, seasons that change the land, camp cooking and supplies, mud that slows vehicles, winch and racks. Special holiday events.
+## Weather, seasons, camping, vehicles, events (built on `wilderness`, not live)
+| Brief | What exists now | File |
+|---|---|---|
+| 11 Weather | Morning mist, light rain and snow join the older skies. Odds follow the season and the hour. Fronts turn the wind | `src/season.js` |
+| Bonus 1 Seasons | Eight parts to the year, one per hunt. Grass, leaves, snow, coats, velvet, young, rut, temperature. One small goal per season | `src/season.js`, `src/events.js` |
+| Bonus 3 Camping | Three named sites per map, tent, fire, four recipes, supplies, sleeping, a dawn list of nearby herds, pay bonus for hunting from a far camp | `src/camp.js` |
+| 10 Vehicles | Mud, sand, rough slopes, sliding, getting stuck, winch, cargo rack, long-travel suspension, muddy paint | `src/mud.js` |
+| 2.0 Events | Six holiday events on real dates with goals, camp decorations and camo patterns | `src/events.js` |
+
+Left for later: tire tracks as something to follow, camping on the ranch.
 
 ## Shop and ranch leftovers
-Ammunition as an item, more bows, weapon stocks, food and water, GPS. Fallow deer and aoudad (need new bodies).
+Ammunition as an item, more bows, weapon stocks, GPS. Fallow deer and aoudad (need new bodies).
 
 ## App
 Follow `APP_PLAN.md`: test on real phones, then a store build, then Capacitor for Android. Controller support and cloud saves.

@@ -35,7 +35,7 @@ var JOBS = {
   tool: { ev: `tag`, ok: (j, e) => tooled(e) === j.w, text: (j) => `Tag ${j.need > 1 ? j.need + ` animals` : `an animal`} with a ${j.w}` },
   clean: { ev: `tag`, ok: (j, e) => clean(e), text: (j) => `Make ${j.need} clean one-shot kills` },
   far: { ev: `tag`, ok: (j, e) => e.dist >= j.min, text: (j) => `Tag an animal from ${j.min} yards or more` },
-  sky: { ev: `tag`, ok: (j, e, h) => h.w.sky.weatherId === j.w || (j.w === `rain` && h.w.sky.weatherId === `storm`), text: (j) => `Tag an animal in ${SKY[j.w]}`, note: `Head out from here and you get the right weather.` },
+  sky: { ev: `tag`, ok: (j, e, h) => h.w.sky.weatherId === j.w || (j.w === `rain` && [`storm`, `drizzle`].includes(h.w.sky.weatherId)) || (j.w === `fog` && h.w.sky.weatherId === `mist`), text: (j) => `Tag an animal in ${SKY[j.w]}`, note: `Head out from here and you get the right weather.` },
   quiet: { ev: `end`, ok: (j, e, h) => h.fair && h.stat.spooked === 0, text: () => `Tag an animal without spooking a single one that hunt` },
   nodrone: { ev: `tag`, one: 1, ok: (j, e, h) => !h.flew, text: (j) => `Tag ${j.need} animals in one hunt without flying a drone` },
   drone: { ev: `tag`, ok: (j, e, h, a) => !!a?.byDrone, text: () => `Mark an animal with the drone, then tag that same one` },
@@ -61,6 +61,7 @@ function makeJobs(s, key, weekly, count, skip = []) {
   let take = () => { let reg = r.pick(regs), sp = r.pick(prey(reg)), n = gv[sp].value > 250 ? r.int(1, 2) : r.int(2, 3); return add(`take`, { sp, reg, need: weekly ? n + 2 : n }, base * 0.6 + gv[sp].value * 0.55 * (weekly ? n + 2 : n) + (weekly ? 350 : 0)); };
   let photo = () => { let reg = r.pick(regs), sp = r.pick(any(reg)), min = r.pick([55, 65, 75]); return add(`photo`, { sp, reg, min }, base + (min - 50) * 4 + (gv[sp].photo ? 160 : gv[sp].value * 0.15)); };
   let look = [photo, photo, () => add(`ident`, { need: r.int(3, 4) }, base), () => add(`act`, { w: r.pick([`feed`, `rest`]), need: 3 }, base), () => add(`photos`, { need: 3, min: 45 }, base * 1.25), () => add(`walk`, { need: 4 }, base * 0.9), () => add(`sign`, { need: 5 }, base * 0.75)];
+  s.owned.includes(`tent`) && look.push(() => add(`camp`, {}, base * 1.2), () => add(`cook`, {}, base * 0.8));
   s.owned.includes(`dart`) && look.push(() => add(`dart`, { need: 2 }, base * 1.3));
   let skill = [() => add(`clean`, { need: 2 }, base * 1.2), () => add(`quiet`, {}, base * 1.5), () => add(`nodrone`, { need: 2 }, base * 1.1), () => add(`sky`, { w: r.pick([`rain`, `fog`, `overcast`]) }, base * 1.1), () => add(`trophy`, { min: r.pick([45, 50, 55]) }, base * 1.4)];
   hasKind(s, `bow`) && skill.push(() => add(`tool`, { w: `bow` }, base * 1.6)); hasKind(s, `shotgun`) && skill.push(() => add(`tool`, { w: `shotgun`, need: 2 }, base * 1.1)); s.owned.includes(`drone`) && skill.push(() => add(`drone`, {}, base * 1.3)); s.owned.some((k) => [`bolt243`, `bolt308`, `mag300`].includes(k)) && skill.push(() => add(`far`, { min: 150 }, base * 1.3));
@@ -86,11 +87,11 @@ var payFor = (s, v) => cashFor(v * (1 + (RANKS[rankOf(s)].pay || 0)));
 var liveJobs = (s) => [...(s.jobs?.daily || []), ...(s.jobs?.weekly || [])].filter((j) => !j.done);
 function workEvent(h, ev, e = {}, a) {
   if (h.w.region.ranch) return; let s = h.save, reg = regionKey(h.w.region);
-  for (let j of liveJobs(s)) {
+  for (let j of [...liveJobs(s), ...(h.moreJobs?.() || [])]) {
     let K = JOBS[j.k]; if (K.ev !== ev || (j.reg && j.reg !== reg) || !K.ok(j, e, h, a)) continue; let id = e.id || e.species;
     if (K.set) { if ((j.seen ||= []).includes(id)) continue; j.seen.push(id); } j.got++;
     if (j.got < j.need) { h.say2(`${jobText(j)}: ${j.got} of ${j.need}`); continue; }
-    j.done = !0; s.jobs.n++; let pay = payFor(s, j.pay); h.earn(pay, j.xp, j.rep); h.jobsDone.push({ text: jobText(j), pay }); h.say2(`Contract done, ${t6(pay)}. ${jobText(j)}.`, !0);
+    j.done = !0; j.tag || s.jobs.n++; let pay = payFor(s, j.pay); h.earn(pay, j.xp, j.rep); h.jobsDone.push({ text: jobText(j), pay }); h.say2(`${j.tag || `Contract`}${j.tag ? `` : ` done`}, ${t6(pay)}. ${jobText(j)}.`, !0); j.tag && festDone(h);
   }
 }
 
@@ -131,7 +132,7 @@ Object.assign(u3.prototype, {
     let group = a.herd.members.filter((m) => { if (m.dead || m.gone) return !1; v.set(m.pos.x, m.midY, m.pos.z).project(cam); return v.z < 1 && Math.abs(v.x) < 0.75 && Math.abs(v.y) < 0.8; }).length, hr = w.sky.hour;
     act === `drink` ? plus(`drinking`, 0.4) : act === `feed` && plus(`feeding`, 0.15); group > 2 && plus(`${group} together`, 0.25); g.age < 1 && plus(`young one`, 0.3); (g.rare || g.name) && plus(`one of a kind`, 0.6); ((hr > 6 && hr < 8) || (hr > 17.8 && hr < 20)) && w.sky.w.cloud < 0.7 && plus(`golden light`, 0.2);
     let M = (S.photoSales ||= {}), n = M[sp] || 0, pay = Math.max(1, Math.round(photoBase(sp) * (s / 100) ** 2 * 1.7 * k * 0.65 ** n * (1 + PHOTO_LEVELS[photoLevel(S)][2]))), was = photoLevel(S); M[sp] = n + 1; S.photoRep = (S.photoRep || 0) + Math.round(s / 20); this.earn(pay, 0, 0);
-    workEvent(this, `photo`, { species: sp, s }); s >= 60 && learn(this, sp, `photo`); let now = photoLevel(S); now > was && this.say2(`You are now a ${PHOTO_LEVELS[now][1].toLowerCase()}. Pictures pay ${Math.round(PHOTO_LEVELS[now][2] * 100)}% more.`, !0);
+    workEvent(this, `photo`, { species: sp, s }, a); s >= 60 && learn(this, sp, `photo`); let now = photoLevel(S); now > was && this.say2(`You are now a ${PHOTO_LEVELS[now][1].toLowerCase()}. Pictures pay ${Math.round(PHOTO_LEVELS[now][2] * 100)}% more.`, !0);
     return ` Sold for ${t6(pay)}${why.length ? ` (${why.join(`, `)})` : ``}.${n > 2 ? ` Buyers have plenty of these.` : ``}`;
   },
   workTick(dt) {
@@ -179,8 +180,9 @@ var WORK = [[`jobs`, `Contracts`], [`rank`, `Rank`], [`study`, `Research`], [`ph
     let e = this.g.save; if (e.region === `ranch` && this.g.world.region.ranch) e.home ||= `texas`; this.wtab = WORK.some((w) => w[0] === tab) ? tab : this.wtab || `jobs`; let J = jobsOf(e); J.fresh = !1; this.g.persist();
     this.show(`work`, `<section class="sheet">${i6(`Contracts and career`, t6(e.money))}<div class="tabs" role="tablist">${WORK.map(([k, n]) => `<button role="tab" aria-selected="${k === this.wtab}" data-do="work:${k}">${n}</button>`).join(``)}</div><div class="body">${this[`work_` + this.wtab](e, J)}</div></section>`);
   };
+  P.jobRow = function (e, J) { return (j, daily) => `<div class="jb ${j.done ? `dn` : ``}"><div><b>${jobText(j)}</b><small>${j.done ? `Finished and paid` : JOBS[j.k].one ? (JOBS[j.k].note || `All in one hunt.`) : j.need > 1 ? `${j.got} of ${j.need} so far${JOBS[j.k].note ? `. ${JOBS[j.k].note}` : ``}` : JOBS[j.k].note || `Counts on any hunt, in any mission`}</small>${j.need > 1 && !JOBS[j.k].one ? meter(j.got, j.need) : ``}</div><span class="pay">${t6(payFor(e, j.pay))}</span>${j.done ? `` : `<span class="act">${daily && !J.swap ? `<button class="btn alt sm" data-do="jobswap:${j.id}">Swap</button>` : ``}<button class="btn sm" data-do="jobgo:${j.id}">Go</button></span>`}</div>`; };
   P.work_jobs = function (e, J) {
-    let row = (j, daily) => `<div class="jb ${j.done ? `dn` : ``}"><div><b>${jobText(j)}</b><small>${j.done ? `Finished and paid` : JOBS[j.k].one ? (JOBS[j.k].note || `All in one hunt.`) : j.need > 1 ? `${j.got} of ${j.need} so far${JOBS[j.k].note ? `. ${JOBS[j.k].note}` : ``}` : JOBS[j.k].note || `Counts on any hunt, in any mission`}</small>${j.need > 1 && !JOBS[j.k].one ? meter(j.got, j.need) : ``}</div><span class="pay">${t6(payFor(e, j.pay))}</span>${j.done ? `` : `<span class="act">${daily && !J.swap ? `<button class="btn alt sm" data-do="jobswap:${j.id}">Swap</button>` : ``}<button class="btn sm" data-do="jobgo:${j.id}">Go</button></span>`}</div>`;
+    let row = this.jobRow(e, J);
     let c = J.client, rk = rankOf(e), left = Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 36e5);
     return `<p>Contracts fill themselves in while you hunt, and pay on the spot. They do not count on your own ranch.</p><h3>Today</h3>${J.daily.map((j) => row(j, 1)).join(``)}<p class="muted">New ones in ${left} hour${left === 1 ? `` : `s`}.${J.swap ? `` : ` You can swap one a day.`}</p><h3>This week</h3>${rk < 1 ? `<p class="muted">Weekly contracts open when you are a ${RANKS[1].name}.</p>` : J.weekly.map((j) => row(j)).join(``)}<h3>Client job</h3>${rk < 2 ? `<p class="muted">Clients call once you are an ${RANKS[2].name}.</p>` : `<div class="jb ${c.done ? `dn` : ``}"><div><b>${setClient(c).brief}</b><small>${c.done ? `Finished and paid. Another client calls tomorrow.` : `${Tv[c.reg].name}. Miss it and you can try again today.`}</small></div><span class="pay">${t6(payFor(e, c.pay))}</span>${c.done ? `` : `<span class="act"><button class="btn sm" data-do="jobgo:client">Take it</button></span>`}</div>`}`;
   };
@@ -198,7 +200,7 @@ var WORK = [[`jobs`, `Contracts`], [`rank`, `Rank`], [`study`, `Research`], [`ph
   };
   let where = (l, B) => { let ns = l.z < -B / 6 ? `north` : l.z > B / 6 ? `south` : ``, ew = l.x < -B / 6 ? `west` : l.x > B / 6 ? `east` : ``; return ns || ew ? `Somewhere in the ${ns}${ew}` : `Somewhere near the middle`; };
   P.work_place = function (e) {
-    return `<p>Every named place pays $40 the first time you walk up to it. Find them all on a map for $400 more.</p>${Object.keys(Tv).filter((k) => k !== `ranch`).map((k) => { let R = Tv[k], L = R.landmarks.filter((l) => l.type !== `camp`), n = L.filter((l) => e.landmarks.includes(l.id)).length; return `<h3>${R.name}, ${n} of ${L.length}</h3>${L.map((l) => { let ok = e.landmarks.includes(l.id); return `<div class="ln"><span class="${ok ? `` : `muted`}">${ok ? l.name : where(l, R.size / 2)}</span><b>${ok ? `Found` : ``}</b></div>`; }).join(``)}`; }).join(``)}`;
+    return `<p>Every named place pays $40 the first time you walk up to it. Find them all on a map for $400 more.</p>${Object.keys(Tv).filter((k) => k !== `ranch`).map((k) => { let R = Tv[k], L = R.landmarks.filter((l) => l.type !== `camp`), n = L.filter((l) => e.landmarks.includes(l.id)).length; return `<h3>${R.name}, ${n} of ${L.length}</h3>${L.map((l) => { let ok = e.landmarks.includes(l.id); return `<div class="ln"><span class="${ok ? `` : `muted`}">${ok ? l.name : where(l, R.size / 2)}</span><b>${ok ? `Found` : ``}</b></div>`; }).join(``)}<div class="ln"><span>Camp sites slept at</span><b>${[0, 1, 2].filter((i) => e.nights?.[`${k}:${i}`]).length} of 3</b></div>`; }).join(``)}`;
   };
   P.do_workreg = function (k) { this.wreg = k; this.do_work(`study`); };
   P.do_jobswap = function (...id) { let s = this.g.save, J = jobsOf(s), i = J.daily.findIndex((j) => j.id === id.join(`:`)); if (J.swap || i < 0) return; let n = makeJobs(s, J.day + `s`, !1, 1, J.daily.map((j) => j.k))[0]; n && (J.daily[i] = n); J.swap = 1; this.g.audio.ui(`note`); this.keepScroll(() => this.do_work(`jobs`)); };
