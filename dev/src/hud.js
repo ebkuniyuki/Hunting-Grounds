@@ -41,7 +41,7 @@ var hudOf = () => { let H = hudSet(), src = H.use === `custom` ? H.custom || HUD
     if (L.keys.on) { let s = this.g.save, K = [[`aim`, p.photoOnly ? `Camera` : `Aim`, `Right-click`], [`binos`, `Binoculars`, `B`], [`stance`, `Get low`, `C`], p.calls.length && [`call`, `Call`, `Q`], p.ammo < p.weapon.mag && [`reload`, `Reload`, `R`], s.owned.includes(`drone`) && !p.ride && [`drone`, `Drone`, `G`], [`wait`, `Wait`, `T`]].filter(Boolean); set(`keys`, aim || p.ride || this.g.input.touch ? `` : K.map(([e, n, k]) => `<button data-emit="${e}"><kbd>${k}</kbd>${n}</button>`).join(``)); }
     return r;
   };
-  let read = u3.prototype.read; u3.prototype.read = function (e, ...a) { let r = read.call(this, e, ...a), S = gv[e?.species || e?.sp]; S && (this.lastSign = { t: this.w.time, text: S.short }); return r; };
+  let read = u3.prototype.read; u3.prototype.read = function (e, ...a) { let r = read.call(this, e, ...a), S = gv[e?.a?.g.species]; S && (this.lastSign = { t: this.w.time, text: `${S.short}${e.type === `blood` ? `, blood` : ``}` }); return r; };
   addEventListener(`resize`, () => l6.hud?.pt && l6.hud.place());
 
   // ----- Screens -----

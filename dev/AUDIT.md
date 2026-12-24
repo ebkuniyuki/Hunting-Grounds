@@ -42,6 +42,7 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-24. Cou
 - Test store with gold tags. No real money and no payment service (`store.js`)
 - Developer mode in its own separate career (`dev.js`)
 - Install button, full screen, save files, new-version notice (`app.js`); plan in `APP_PLAN.md`
+- Reading blood, a sound guide, kinds of map pins and layers, past harvests on the map, old pages and keepsakes at named places (`trail.js`, `listen.js`, `scout.js`, `finds.js`)
 
 ## 4. Still missing or partial
 | Asked for | State |

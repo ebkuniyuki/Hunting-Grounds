@@ -2118,15 +2118,16 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
         (this._n = new U()));
     }
     add(e, t, n, r, i, a) {
-      let o = { type: e, a: t, x: n, z: r, yaw: i, time: a, seen: !1 };
+      let o = { type: e, a: t, x: n, z: r, yaw: i, time: a, seen: !1, w0: this.wet || 0 };
       this.list.length < yv ? this.list.push(o) : ((this.list[this.head] = o), (this.head = (this.head + 1) % yv));
+      return o;
     }
     nearest(e, t, n) {
       let r = null,
         i = n * n;
       for (let n of this.list) {
         let a = (n.x - e) ** 2 + (n.z - t) ** 2;
-        a < i && !n.seen && (!this.trail || n.a !== this.trail || n.type === `blood` || a < i * 0.4) && ((i = a), (r = n));
+        a < i && !n.seen && (n.type !== `blood` || this.left(n) > 0.08) && (!this.trail || n.a !== this.trail || n.type === `blood` || a < i * 0.4) && ((i = a), (r = n));
       }
       return r;
     }
@@ -2161,6 +2162,8 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
           i = (r.x - t) ** 2 + (r.z - n) ** 2,
           s = r.a === this.trail && !r.a.gone;
         if (i > (s ? o : 400)) continue;
+        let lf = this.left(r);
+        if (lf < 0.05) continue;
         let c = r.type === `print`,
           l = gv[r.a.g.species],
           u = _v.indexOf(c ? l.track : r.type),
@@ -2170,14 +2173,14 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
               : r.type === `bed`
                 ? 1.6
                 : r.type === `blood`
-                  ? 0.42
+                  ? 0.42 * (r.k || 1)
                   : 0.24) * r.a.g.size * (l.trackK || 1),
           f = this.t.normalAt(r.x, r.z, this._n),
           p = 1 - Math.sqrt(i / (s ? o : 400));
         (this.aPos.setXYZW(a, r.x, this.t.heightAt(r.x, r.z), r.z, r.yaw),
           this.aNor.setXYZ(a, f.x, f.y, f.z),
-          this.aMisc.setXYZ(a, d, u, Math.min(1, p * 2.2) * (s ? 0.95 : r.type === `bed` ? 0.5 : 0.8)));
-        let m = s && c ? xv.hot : xv[r.type] || xv.print;
+          this.aMisc.setXYZ(a, d, u, Math.min(1, p * 2.2) * lf * (s ? 0.95 : r.type === `bed` ? 0.5 : 0.8)));
+        let m = s && c ? xv.hot : r.type === `blood` ? this.bloodTint(r, r.a.w.time, (this._c ||= new K())) : xv[r.type] || xv.print;
         (this.aCol.setXYZ(a, m.r, m.g, m.b), a++);
       }
       s.instanceCount = a;
@@ -2344,6 +2347,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
     KeyG: `drone`,
     KeyF: `mark`,
     KeyX: `photo`,
+    KeyL: `listen`,
     KeyZ: `zoom`,
     Escape: `pause`,
     KeyP: `pause`,
@@ -5232,22 +5236,17 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
               this.target = null;
               let e = n.player.pos,
                 t = Math.atan2(this.pos.x - e.x, this.pos.z - e.z);
-              ((this.target = [this.pos.x + Math.sin(t) * 50, this.pos.z + Math.cos(t) * 50]), (this.timer = this.r.range(3, 6)));
+              let far = this.hitZones?.includes(`gut`) ? 1.6 : 1;
+              ((this.target = [this.pos.x + Math.sin(t) * 50 * far, this.pos.z + Math.cos(t) * 50 * far]), (this.timer = this.r.range(3, 6) * far));
+              ((this.pushed = (this.pushed || 0) + 1), (this.laid = 0));
             }
             this.bleed < i.toughness / 70 &&
               this.timer < -25 &&
               ((this.state = `flee`), (this.target = [this.pos.x * 0.5, this.pos.z * 0.5]), (this.timer = 8));
           }
           (this.dripT = (this.dripT || 0) - e) < 0 &&
-            ((this.dripT = o > 2 ? 0.22 : 1.4),
-            n.tracks.add(
-              `blood`,
-              this,
-              this.pos.x + this.r.range(-0.3, 0.3),
-              this.pos.z + this.r.range(-0.3, 0.3),
-              this.r.range(0, 6.28),
-              n.time,
-            ));
+            ((this.dripT = o > 2 ? 0.22 * dripGap(this) : 1.4),
+            o > 0.1 ? dripBlood(this) : (this.laid || dripBlood(this, !0), (this.laid = 1)));
         }
       }
       i.swim && (o = this.wetStep(e, f, p, o));
@@ -6290,7 +6289,7 @@ var s3 = 24 / 3600,
           let [r, i] = this.spot(t, 140, 420),
             a = [...e.landmarks].sort((e, t) => Math.hypot(e.x - r, e.z - i) - Math.hypot(t.x - r, t.z - i))[0];
           (this.addHerd(t, r, i, [n]),
-            (this.event = `Radio: somebody saw a ${n.morphName.toLowerCase()} ${gv[t].short.toLowerCase()} near the ${a.name.toLowerCase()}.`));
+            (this.event = `Radio: somebody saw a ${n.morphName.toLowerCase()} ${gv[t].short.toLowerCase()} near ${placeSaid(a.name)}.`));
         }
       }
     }
@@ -7209,6 +7208,7 @@ var f3 = (e, t = ``) =>
           );
         }
       e.cine || e.guide?.marks(c, t);
+      e.findMarks?.(c, t);
       quarryMarks(e, c, t);
       if (e.waypoint && !t.aiming && !e.cine) {
         let r = Math.hypot(e.waypoint[0] - t.pos.x, e.waypoint[1] - t.pos.z);
@@ -7762,6 +7762,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``)}</div><div><h3>In the field</h3>${[
           [`Sign read`, t.signs],
           [`Shed antlers found`, t.sheds],
+          ...scoutLines(e),
           [`Miles walked`, (t.walked / 1609).toFixed(1)],
           [`Animals spooked`, t.spooked],
           [`Wounded or left behind`, t.lost],
@@ -7853,6 +7854,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
               [`Drone up, down`, `Space, C`],
               [`Launch or land drone`, `G`],
               [`Thermal view`, `V`],
+              [`Work out a sound`, `L`],
             ];
       this.show(
         `settings`,
@@ -7872,7 +7874,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       e &&
         this.show(
           `pause`,
-          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><button class="btn" data-do="resume">Back to the hunt</button><button class="btn alt" data-do="map">Map</button>${this.g.world.region.ranch ? `<button class="btn alt" data-do="plan">Plan and build</button>` : ``}<button class="btn alt" data-do="settings">Settings and controls</button><button class="btn alt" data-do="leave">Head back to the lodge</button></div></section>`,
+          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><button class="btn" data-do="resume">Back to the hunt</button><button class="btn alt" data-do="map">Map</button><button class="btn alt" data-do="guide">Field guide</button>${this.g.world.region.ranch ? `<button class="btn alt" data-do="plan">Plan and build</button>` : ``}<button class="btn alt" data-do="settings">Settings and controls</button><button class="btn alt" data-do="leave">Head back to the lodge</button></div></section>`,
         );
     }
     do_resume() {

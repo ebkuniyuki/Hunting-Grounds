@@ -65,6 +65,16 @@ Left for later: tire tracks as something to follow, camping on the ranch.
 
 Left for later: decorating the inside of the ranch house (the trophy room lodge is the room you can decorate), animal auctions, sickness as its own system.
 
+## The hunting update (built on `wilderness` 2026-12-24)
+| Idea | What exists now | File |
+|---|---|---|
+| Blood tracking | Four kinds of blood to read, rain that washes it out, hurt animals that make for water, cover or a bed, extra XP and reputation for following a trail to its end | `src/trail.js` |
+| Sound guide | Work out what called from how it sounds, where from, how far and when; then it is named for you and ringed on the map | `src/listen.js` |
+| Hunt map | Seven kinds of pins, twelve per map, layers, where your animals fell, tap a marker to go to it | `src/scout.js` |
+| Finds | Three old pages and one keepsake on each of the nine maps, a shelf in the trophy room | `src/finds.js` |
+
+Next, each only when the player says so: **ranch** (family trees, breeding goals, yearly shows, guest reviews), **living maps** (populations that remember, then migration), **trips of several days** (with clients who come back, and a page of career firsts).
+
 ## App
 Follow `APP_PLAN.md`: test on real phones, then a store build, then Capacitor for Android. Controller support and cloud saves.
 
