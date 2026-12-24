@@ -1,0 +1,75 @@
+# Builds the iPhone and iPad app on a Mac in the cloud.
+#   A push to ios-release:       builds without signing, runs it in a simulator and keeps pictures of it.
+#   A tag that starts testflight-: signs it and sends it to App Store Connect. Needs the secrets in APP_STORE_RELEASE/IOS_SETUP.md.
+# Nothing here puts the app on the App Store. That is a button you press yourself.
+name: iOS app
+on:
+  push:
+    branches: [ios-release]
+    tags: ['testflight-*']
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    if: github.ref_type == 'branch'
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Make the game page and copy it into the app
+        working-directory: app
+        run: npm ci --no-audit --no-fund && npm run sync
+      - name: Build
+        working-directory: app/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../../build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../../build.log | tail -60
+      - name: Show build errors on the summary
+        if: failure()
+        working-directory: app
+        run: grep -E "error:" build.log | sort -u | head -9 | while read -r line; do echo "::error::${line//$GITHUB_WORKSPACE/}"; done || true
+      - name: Run it on an iPhone and an iPad simulator
+        working-directory: app
+        run: bash scripts/simulator.sh build/Build/Products/Release-iphonesimulator/App.app
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: simulator
+          path: |
+            app/shots
+            app/build.log
+          if-no-files-found: ignore
+  testflight:
+    if: github.ref_type == 'tag'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    environment: testflight
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Make the game page and copy it into the app
+        working-directory: app
+        env: { BUILD_NUMBER: '${{ github.run_number }}' }
+        run: npm ci --no-audit --no-fund && npm run sync
+      - name: Sign and send to App Store Connect
+        working-directory: app/ios/App
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          for v in ASC_KEY ASC_KEY_ID ASC_ISSUER_ID TEAM_ID; do [ -n "${!v}" ] || { echo "::error::The secret for $v is missing"; exit 1; }; done
+          umask 077; key="$RUNNER_TEMP/asc.p8"; trap 'rm -f "$key"' EXIT; printf '%s' "$ASC_KEY" > "$key"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TEAM_ID" "${auth[@]}" archive | tail -40
+          cp ExportOptions.plist "$RUNNER_TEMP/export.plist"; /usr/libexec/PlistBuddy -c "Add :teamID string $TEAM_ID" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${auth[@]}" | tail -40

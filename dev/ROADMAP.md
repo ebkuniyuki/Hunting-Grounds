@@ -91,7 +91,7 @@ Left for later: decorating the inside of the ranch house (the trophy room lodge 
 Next, only when the player says so: **trips of several days** (with clients who come back, and a page of career firsts).
 
 ## App
-Follow `APP_PLAN.md`: test on real phones, then a store build, then Capacitor for Android. Controller support and cloud saves.
+iPhone and iPad: project, store text, pictures and documents are made on `ios-release` (2026-12-24), not compiled yet. Next: settle the name, build on a Mac, TestFlight, real devices. After that: Android with the same page, controller support, cloud saves.
 
 ## Later
 Multiplayer (keep state in the save object and changes in small functions), competitions, trading, leaderboards.

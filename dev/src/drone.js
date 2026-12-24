@@ -21,7 +21,9 @@ var DRONES = {
 };
 var myDrone = (s) => DRONES[s.owned.includes(`dronelong`) ? `dronelong` : s.owned.includes(`dronepro`) ? `dronepro` : `drone`];
 var yds = (m) => (m * p4 < 100 ? Math.round((m * p4) / 5) * 5 : Math.round((m * p4) / 10) * 10);
-var nameOf = (g) => g.name || (g.rack || g.species === `rabbit` || !g.detail ? gv[g.species].short : `${gv[g.species].short} ${g.detail.toLowerCase()}`);
+// "Kudu bull", but "Lioness" and not "Lion lioness"
+function shortOf(g) { let s = gv[g.species].short; return g.detail.toLowerCase().startsWith(s.toLowerCase()) ? g.detail : `${s} ${g.detail.toLowerCase()}`; }
+var nameOf = (g) => g.name || (g.rack || g.species === `rabbit` || !g.detail ? gv[g.species].short : shortOf(g));
 var MARKS_MAX = 3;
 Object.defineProperty(u3.prototype, `quarry`, { get() { return (this.marked ||= []); } });
 

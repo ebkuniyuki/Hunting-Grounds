@@ -1,0 +1,186 @@
+import UIKit
+import Capacitor
+
+/// What the game asks of the device: career files, the share sheet, vibration, a screen that stays on,
+/// and word of heat, low power, low memory and leaving the screen. It uses no network and collects nothing.
+@objc(GameHost)
+final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
+    let identifier = "GameHost"
+    let jsName = "GameHost"
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "readCareer", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "writeCareer", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "wipeCareer", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepDamaged", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tap", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "awake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "state", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saved", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let disk = DispatchQueue(label: "careers", qos: .userInitiated)
+    private lazy var careers = Result { try CareerFiles() }
+    private var watching: [NSObjectProtocol] = []
+    private var leaving = UIBackgroundTaskIdentifier.invalid
+
+    // MARK: - Watching the device
+
+    override func load() {
+        let center = NotificationCenter.default
+        func watch(_ name: Notification.Name, _ act: @escaping (GameHost) -> Void) {
+            watching.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                if let self { act(self) }
+            })
+        }
+        watch(ProcessInfo.thermalStateDidChangeNotification) { $0.notifyListeners("state", data: $0.deviceState()) }
+        watch(.NSProcessInfoPowerStateDidChange) { $0.notifyListeners("state", data: $0.deviceState()) }
+        watch(UIApplication.didReceiveMemoryWarningNotification) { $0.notifyListeners("memory", data: [:]) }
+        watch(UIApplication.willResignActiveNotification) { $0.leaveScreen() }
+    }
+
+    deinit {
+        watching.forEach { NotificationCenter.default.removeObserver($0) }
+    }
+
+    private func deviceState() -> [String: Any] {
+        let info = ProcessInfo.processInfo
+        let heat: Int
+        switch info.thermalState {
+        case .nominal: heat = 0
+        case .fair: heat = 1
+        case .serious: heat = 2
+        case .critical: heat = 3
+        @unknown default: heat = 1
+        }
+        return ["heat": heat, "low": info.isLowPowerModeEnabled, "memory": Double(info.physicalMemory) / 1_073_741_824]
+    }
+
+    /// Ask iOS for a few more seconds, so that the career is on disk before the app is put to sleep.
+    private func leaveScreen() {
+        if leaving == .invalid {
+            leaving = UIApplication.shared.beginBackgroundTask(withName: "Save career") { [weak self] in self?.doneLeaving() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.doneLeaving() }
+        }
+        notifyListeners("leaving", data: [:])
+    }
+
+    private func doneLeaving() {
+        guard leaving != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(leaving)
+        leaving = .invalid
+    }
+
+    @objc func state(_ call: CAPPluginCall) {
+        call.resolve(deviceState())
+    }
+
+    @objc func saved(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.doneLeaving()
+            call.resolve()
+        }
+    }
+
+    // MARK: - Careers
+
+    private func onDisk(_ call: CAPPluginCall, _ work: @escaping (CareerFiles, Int) throws -> [String: Any]) {
+        guard let slot = call.getInt("slot") else { return call.reject("No slot") }
+        disk.async {
+            do {
+                call.resolve(try work(self.careers.get(), slot))
+            } catch {
+                call.reject("Career file: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    @objc func readCareer(_ call: CAPPluginCall) {
+        onDisk(call) { files, slot in ["copies": try files.read(slot: slot)] }
+    }
+
+    @objc func writeCareer(_ call: CAPPluginCall) {
+        guard let text = call.getString("data") else { return call.reject("No data") }
+        let keep = call.getBool("keep") ?? false
+        onDisk(call) { files, slot in
+            try files.write(slot: slot, text: text, keep: keep)
+            return [:]
+        }
+    }
+
+    @objc func wipeCareer(_ call: CAPPluginCall) {
+        onDisk(call) { files, slot in
+            try files.wipe(slot: slot)
+            return [:]
+        }
+    }
+
+    @objc func keepDamaged(_ call: CAPPluginCall) {
+        guard let text = call.getString("data") else { return call.reject("No data") }
+        onDisk(call) { files, slot in
+            try files.keepDamaged(slot: slot, text: text)
+            return [:]
+        }
+    }
+
+    // MARK: - Sharing and links
+
+    @objc func share(_ call: CAPPluginCall) {
+        guard let text = call.getString("text"), !text.isEmpty else { return call.reject("Nothing to share") }
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.")
+        let asked = String((call.getString("name") ?? "").unicodeScalars.filter { allowed.contains($0) }.map { Character($0) }.prefix(80))
+        let name = asked.hasPrefix(".") || asked.isEmpty ? "career.txt" : asked
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        do {
+            try Data(text.utf8).write(to: file, options: .atomic)
+        } catch {
+            return call.reject("The file could not be made")
+        }
+        DispatchQueue.main.async {
+            guard let screen = self.bridge?.viewController else { return call.reject("No screen") }
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            sheet.completionWithItemsHandler = { _, done, _, _ in
+                try? FileManager.default.removeItem(at: file)
+                call.resolve(["done": done])
+            }
+            // An iPad shows the sheet as a bubble and needs a place to point at
+            if let bubble = sheet.popoverPresentationController {
+                bubble.sourceView = screen.view
+                bubble.sourceRect = CGRect(x: screen.view.bounds.midX, y: screen.view.bounds.midY, width: 1, height: 1)
+                bubble.permittedArrowDirections = []
+            }
+            screen.present(sheet, animated: true)
+        }
+    }
+
+    @objc func open(_ call: CAPPluginCall) {
+        guard let url = URL(string: call.getString("url") ?? ""), url.scheme == "https" else { return call.reject("Not a web address") }
+        DispatchQueue.main.async {
+            UIApplication.shared.open(url)
+            call.resolve()
+        }
+    }
+
+    // MARK: - Feel and screen
+
+    @objc func tap(_ call: CAPPluginCall) {
+        let kind = call.getString("kind") ?? "light"
+        DispatchQueue.main.async {
+            switch kind {
+            case "heavy": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+            case "good": UINotificationFeedbackGenerator().notificationOccurred(.success)
+            default: UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+            call.resolve()
+        }
+    }
+
+    @objc func awake(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            UIApplication.shared.isIdleTimerDisabled = on
+            call.resolve()
+        }
+    }
+}

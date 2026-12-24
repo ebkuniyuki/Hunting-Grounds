@@ -138,5 +138,5 @@ var m0a = (a, b, t) => a + (b - a) * t;
   // Remember the weather and hour with each trophy
   let hv = u3.prototype.harvest; u3.prototype.harvest = function (e) { let n = this.save.journal.length, r = hv.call(this, e), j = this.save.journal[n]; j && ((j.wx = this.w.sky.weatherId), (j.hour = +this.w.sky.hour.toFixed(1)), this.game.persist()); return r; };
   let pyO = py; py = (e) => { let s = pyO(e); if (!s) return s; lodgeOf(s); (!s.last || typeof s.last != `object` || !T2[s.last.m] || !Tv[s.last.r]) && delete s.last; for (let k of [`free`, `wishes`]) s[k] && (typeof s[k] != `object` || Array.isArray(s[k])) && delete s[k]; return s; };
-  (DEVUNLOCK ||= []).push((s) => { let L = lodgeOf(s); for (let k of [`wall`, `floor`, `item`]) for (let i in LODGE[k].L) L.own.includes(i) || L.own.push(i); });
+  if (!__APP__) (DEVUNLOCK ||= []).push((s) => { let L = lodgeOf(s); for (let k of [`wall`, `floor`, `item`]) for (let i in LODGE[k].L) L.own.includes(i) || L.own.push(i); });
 }

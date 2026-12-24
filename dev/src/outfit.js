@@ -72,7 +72,7 @@ var VEH = {
   atv: { name: `Jackrabbit 450 ATV`, price: 2800, level: 3, top: [16.5, 13.5, 10.5], pull: 7, wade: 0.7, loud: 0.88, r: 0.58, base: 1.35, seat: [0, 0.32, -0.22], wheel: [0.46, 0.64, 0.3], paint: 0x2f4a2c, desc: `Narrow enough for timber and quick everywhere. Do not try deep water.` },
   utv2: { name: `Brazos Hauler 1000`, price: 6500, level: 6, top: [19, 14, 10.5], pull: 7.4, wade: 1.15, loud: 1.05, r: 0.9, base: 2.05, seat: [0.31, 0.16, -0.14], wheel: [0.7, 1.05, 0.43], paint: 0x24424f, desc: `Big tires, a cage light bar and real power. The best all-rounder.` },
   truck: { name: `Caliche 4x4 pickup`, price: 9500, level: 7, top: [25, 11, 6.5], pull: 6.4, wade: 0.85, loud: 0.95, r: 1.05, base: 2.9, seat: [0.38, 0.34, 0.12], wheel: [0.8, 1.5, 0.43], paint: 0x8b8f8c, haul: 1.1, desc: `Fastest on roads and poor in the woods. Room in the bed, so harvests pay 10% more.` },
-  safari: { name: `Impala open safari truck`, price: 12000, level: 8, top: [18, 13, 8.5], pull: 5.6, wade: 1.1, loud: 0.9, r: 1.05, base: 2.6, seat: [-0.36, 0.36, 0.12], wheel: [0.8, 1.32, 0.44, 1.2, -1.25], paint: 0x6c6a4a, haul: 1.1, desc: `High seat, open sides and strong axles. Built for looking at animals. Harvests pay 10% more.` },
+  safari: { name: `Kopje open safari truck`, price: 12000, level: 8, top: [18, 13, 8.5], pull: 5.6, wade: 1.1, loud: 0.9, r: 1.05, base: 2.6, seat: [-0.36, 0.36, 0.12], wheel: [0.8, 1.32, 0.44, 1.2, -1.25], paint: 0x6c6a4a, haul: 1.1, desc: `High seat, open sides and strong axles. Built for looking at animals. Harvests pay 10% more.` },
 };
 var VUP = {
   tires: { name: `Mud tires`, price: 600, desc: `20% faster off the road.` },

@@ -1,0 +1,103 @@
+# App Store listing
+
+Ready to paste. Character counts were checked by a script. The name is on hold, see the licensing audit.
+
+## Name (30 at most)
+```
+Hunting Grounds
+```
+## Subtitle (30 at most)
+```
+Track, hunt, build your ranch
+```
+## Promotional text (170 at most)
+```
+Nine wild maps from Texas to the Luangwa. Read the wind, follow the tracks, bring home a trophy or just a photo. Then build a ranch of your own. No ads. Plays offline.
+```
+## Description (4,000 at most)
+```
+Read the wind. Follow the tracks. Take the shot, or take the picture.
+
+Hunting Grounds is a hunting and outdoors game that you can play anywhere, with no signal and no account.
+
+HUNT NINE WILD PLACES
+Stalk whitetail in the Texas brush, elk in the Colorado high country, ducks in the southern wetlands, and kudu, buffalo and more across six African regions. 53 kinds of animals feed, drink, rest and move by the hour, the weather and the season. Herds remember. Take too many and they thin out. Leave them be and they come back.
+
+READ THE LAND
+Tracks, droppings and calls tell you who passed and when. The color of a blood trail tells you how good your shot was. Learn the animals by ear with the sound guide, and mark what you find on your map.
+
+72 MISSIONS AND A CAREER
+Work your way up from first light in Texas to guided hunts in Africa. Daily and weekly jobs, clients, seasons and shows keep it fresh.
+
+GEAR THAT MATTERS
+15 rifles, shotguns and bows, with scopes, ammunition, blinds, calls and clothing that change how a hunt goes. Drive an ATV, a side-by-side or a safari truck. Scout with a drone, and mark an animal to follow on foot.
+
+BUILD YOUR OWN RANCH
+Buy land and make it yours: roads, ponds, bridges you can drive across, fences, blinds, a house and more than 60 things to build. Raise animals, follow their family trees, show your best and host guests.
+
+OR LEAVE THE RIFLE AT HOME
+Photo Safari has no hunting at all. Take pictures, fill your album and learn the wildlife. Protected animals can only ever be photographed.
+
+MADE FOR PHONE AND TABLET
+Play upright or sideways. Move the buttons where you want them. Three careers, saved on your device with backup copies.
+
+No ads. No purchases. No account. No data collected.
+```
+## Keywords (100 at most, commas and no spaces)
+```
+deer,safari,africa,elk,rifle,bow,wildlife,photo,simulator,texas,offline,tracking,camping,duck,trophy
+```
+## What's New
+Not asked for on a first version. For the next one, start from `RELEASE_NOTES.md`.
+
+## Category
+Games. First: Simulation. Second: Adventure.
+
+## Price
+Free. No purchases inside. Changing this later means building Apple's purchase system first.
+
+## Age rating answers
+Apple works out the number from your answers. Answer what is true:
+| Topic | Answer | Why |
+|---|---|---|
+| Guns or other weapons | **Frequent** | The rifle is on screen in most hunts |
+| Realistic violence | Read Apple's wording on the page. If it covers animals: frequent. If only people: none | Animals are shot. No person is ever hurt |
+| Cartoon or fantasy violence | None | |
+| Horror, sexual content, drugs, gambling, bad language | None | |
+| Contests | None | The ranch shows are played against the game |
+| Web access, messages between players, posts by players | None | |
+Expect 13+ or higher. Set the higher one if in doubt.
+
+## Notes for the reviewer
+```
+Hunting Grounds is a complete offline game. No account or connection is needed.
+Hunting is shown without gore: an animal lies down, and a trail is small marks on the ground. Protected animals cannot be hunted, only photographed. Photo safari on the main menu has no hunting at all.
+Nothing is sold in the app. All money shown is earned by playing.
+To see the main parts quickly: on the main menu, tap New hunt for a mission, Photo safari for photography, and Buy a ranch to look at land. African maps need a trip paid with money earned in the game.
+```
+## Addresses
+| Field | Value | State |
+|---|---|---|
+| Privacy policy | https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html | Live only after a merge into `main` |
+| Support | https://github.com/ebkuniyuki/Hunting-Grounds/issues | Exists. A page or email for the game is better |
+| Marketing | leave empty, or the web game | Optional |
+| Copyright | 2026 and your legal name | You fill this in |
+
+## Screenshots
+In `APP_STORE_ASSETS/`. iPhone 6.9 inch and iPad 13 inch, sideways. App Store Connect scales them for smaller devices.
+
+Ten for each device, in this order. All are real pictures from the app's own build, with nothing painted in. They were taken in Chrome on a PC, so compare them with your phone before you upload.
+1. Zebra on the savanna at dawn
+2. Whitetail through the scope, Texas
+3. Elk in Colorado
+4. Elephants at golden hour (photo only)
+5. Sable in the woodland
+6. Photo safari: a lion
+7. The drone over Colorado
+8. The hunt map
+9. The house on your ranch
+10. The trophy room
+
+If you leave some out, keep 1, 2, 3, 6, 7 and 9: the first three show in search results.
+
+The icon is `app-icon-1024.png`. A preview video is not made, because Apple wants it recorded on a device.

@@ -24,7 +24,7 @@ var NEWCALLS = {
   cowcall: { slot: `call`, name: `Cow elk call`, price: 60, level: 2, range: 200, desc: `Soft mews that settle a herd and pull bulls in.` },
   bugle: { slot: `call`, name: `Bugle tube`, price: 130, level: 2, range: 320, desc: `Challenge a bull. Big ones answer, small ones may not dare.` },
 };
-ry.mag300 = { slot: `weapon`, name: `Timberline magnum`, cal: `.300 Win Mag`, kind: `rifle`, price: 2900, level: 7, v: 900, drag: 58e-5, zero: 183, moa: 0.75, power: 1.7, mag: 3, cycle: 1.6, zoom: [4, 12], noise: 430,
+ry.mag300 = { slot: `weapon`, name: `Timberline magnum`, cal: `.300 magnum`, kind: `rifle`, price: 2900, level: 7, v: 900, drag: 58e-5, zero: 183, moa: 0.75, power: 1.7, mag: 3, cycle: 1.6, zoom: [4, 12], noise: 430,
   look: `bolt`, desc: `Built for elk across a canyon. Loud, and it kicks.` };
 // quiet: share of the normal hearing distance that is left. kick: share of the recoil that is left.
 var CANS = {

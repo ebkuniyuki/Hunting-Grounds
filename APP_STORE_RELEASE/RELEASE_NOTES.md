@@ -1,0 +1,31 @@
+# Release notes
+
+## App 1.0.0, build 1 (not released)
+First version for iPhone and iPad. The game inside is the web game 2.1.
+
+**New for iPhone and iPad**
+- Plays fully offline, upright or sideways.
+- Careers are kept as files on the device, with three earlier copies, and are part of the device backup.
+- Share a career through the share sheet. Bring one over from the website with its save code.
+- Vibration when you fire and when a hunt goes well. It can be switched off.
+- The screen stays on during a hunt. The game pauses and saves when you leave it.
+- Eases off when the device gets hot or is in Low Power Mode.
+
+**Different from the website**
+- No developer mode, no practice store, no install or update buttons.
+- The camo patterns and gun finishes from the practice store cost money earned in the game, from level 3.
+- Ten outfit and loadout slots instead of four.
+
+**In both versions**
+- Herds remember: animals you take are missed, and herds recover. Some move with the season.
+- A damaged career repairs itself from its last good copy.
+- A hunt that was cut short can be picked up again.
+- Battery saver, and a picture that sharpens again after a slow moment.
+- Real company names are gone. Rounds you had bought carry over to the renamed calibers.
+
+**Known limits**
+- No controller support, no cloud saves, no multiplayer.
+- Never run on a real device yet.
+
+## Changes to saves
+Old careers open unchanged. New in a career: a time stamp, and the renamed calibers. New beside it: a second copy with earlier versions, and a short note about an open hunt. An older version of the game can still read a new career, but it will not know the renamed special rounds.

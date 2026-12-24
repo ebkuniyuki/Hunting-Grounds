@@ -1836,7 +1836,7 @@ varying vec3 vGC;`,
       difficulty: 3,
       value: 160,
       xp: 120,
-      scoreUnit: `B&C`,
+      scoreUnit: `rack`,
       toughness: 1,
       walk: 1.15,
       trot: 3.6,
@@ -1949,7 +1949,7 @@ varying vec3 vGC;`,
       difficulty: 3,
       value: 95,
       xp: 110,
-      scoreUnit: `NWTF`,
+      scoreUnit: `turkey`,
       toughness: 0.4,
       walk: 0.85,
       trot: 2.6,
@@ -2976,7 +2976,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
     bolt243: {
       slot: `weapon`,
       name: `Prairie bolt-action`,
-      cal: `.243 Win`,
+      cal: `.243`,
       kind: `rifle`,
       price: 950,
       level: 3,
@@ -3014,7 +3014,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
     bolt308: {
       slot: `weapon`,
       name: `Divide bolt-action`,
-      cal: `.308 Win`,
+      cal: `.308`,
       kind: `rifle`,
       price: 1900,
       level: 6,
@@ -7199,7 +7199,7 @@ var f3 = (e, t = ``) =>
                   (o.rack
                     ? o.detail
                     : o.detail && o.species !== `rabbit`
-                      ? `${gv[o.species].short} ${o.detail.toLowerCase()}`
+                      ? shortOf(o)
                       : gv[o.species].short)
               : gv[o.species].short,
             e.known
@@ -7787,7 +7787,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``);
       (this.show(
         `saves`,
-        `<section class="sheet small">${i6(`Saved careers`)}<div class="body"><label class="stack" style="margin-bottom:6px"><b>Hunter name</b><input type="text" id="hname" maxlength="24" value="${e6(this.g.save.name)}"></label>${n}<div class="stack" style="margin-top:18px"><b>Move a career between devices</b><p class="muted">The game saves by itself on this device. To carry on somewhere else, copy the save code here and paste it there.</p><textarea id="code" rows="3" placeholder="Paste a save code" aria-label="Save code"></textarea><div class="row"><button class="btn sm" data-do="import">Load code into this career</button><span id="smsg" class="${e === `bad` ? `bad` : `good`}">${{ ok: `Career loaded.`, bad: `That code did not work. Check that you copied all of it.` }[e] || ``}</span></div>${uy ? `` : `<p class="bad">This browser is blocking storage, so progress will be lost when you close the page. Copy your save code before you leave.</p>`}</div></div></section>`,
+        `<section class="sheet small">${i6(`Saved careers`)}<div class="body"><label class="stack" style="margin-bottom:6px"><b>Hunter name</b><input type="text" id="hname" maxlength="24" value="${e6(this.g.save.name)}"></label>${n}<div class="stack" style="margin-top:18px"><b>Move a career between devices</b><p class="muted">The game saves by itself on this device. To carry on somewhere else, copy the save code here and paste it there.</p><textarea id="code" rows="3" placeholder="Paste a save code" aria-label="Save code"></textarea><div class="row"><button class="btn sm" data-do="import">Load code into this career</button><span id="smsg" class="${e === `bad` ? `bad` : `good`}">${{ ok: `Career loaded.`, bad: `That code did not work. Check that you copied all of it.` }[e] || ``}</span></div>${uy ? `` : `<p class="bad">This device is blocking storage, so progress will be lost when you close the page. Copy your save code before you leave.</p>`}</div></div></section>`,
       ),
         this.el.querySelector(`#hname`).addEventListener(`change`, (e) => {
           ((this.g.save.name = e.target.value.trim() || `Hunter`), this.g.persist());
@@ -7982,7 +7982,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         t = this.renderer = new e0({ canvas: s6(`view`), antialias: !0, powerPreference: `high-performance` });
       } catch {
         s6(`bootmsg`).textContent =
-          `This browser could not start 3D graphics. Turn on hardware acceleration or try another browser.`;
+          `This device could not start 3D graphics. Turn on hardware acceleration or try another browser.`;
         return;
       }
       ((t.toneMapping = 7),

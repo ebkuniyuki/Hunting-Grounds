@@ -1,0 +1,38 @@
+# Testing report
+
+24 December 2026, on a Windows PC with Chrome. **No iPhone, iPad, Mac or simulator was used.** Chrome is not Safari, so an iPhone can still behave differently.
+
+## Passed
+| What | Result |
+|---|---|
+| Full replay of the game: maps, hunting, tracking, photos, vehicles, drone, camping, ranch building, buying and breeding animals, staff, trophy room, career, shop, developer mode, old careers | 127 of 128 runs passed. The one failure was a real fault in the new code (see below). Fixed, then passed |
+| Replay of the areas the last fixes touched | 48 of 48 |
+| All 72 missions, played by bots with real shots and photographs | Every one finished at least once on this branch: 10 Texas, 8 Colorado, 9 wetlands, 45 Africa. Some needed more than one try (see Known limits) |
+| **The app's own page** with a stand-in for the phone: files, share sheet, leaving the app, heat, low power, low memory, a hunt cut short, files that fail | 24 checks, on 4 screen sizes from phone to iPad |
+| Nothing left over from the website, and no web requests | Checked at every build and in the test |
+| Saves: damaged, missing, older, full storage, three careers, moving over from the website | 17 checks |
+| Going back to a hunt that was cut short | 9 checks |
+| Steady frames, battery saver, sharpness coming back | 10 checks |
+| Memory over ten hunts | Steady at 20 to 27 MB of script memory |
+| Touch targets on four screen sizes | 16 screens checked, none under 40 by 40 points |
+| Speed against the live version, two maps, twice each | 5 to 8 ms a frame in both. No difference beyond normal variation |
+
+## Failed, then fixed
+| What | Cause | Now |
+|---|---|---|
+| Developer tools such as unlimited ammunition did nothing | The new frame-pacing code replaced their hook | Fixed. Never reached the live game |
+
+## Known limits
+- **"Island hoppers" (Delta, five good photographs) is slow.** The bot finished it inside 15 minutes of game time in 2 of 10 tries, and in 2 of 9 on the live version. It can be done, but it may ask too much. Worth trying yourself.
+- The duck mission in the wetlands ran out of time for the bot in 6 of 22 tries, and in 6 of 22 on the live version.
+- Two bow missions, one long shot and "Texas slam" needed a second bot that allows for drop and wind. It finished each one twice in two tries.
+- The bots are placed near animals in Texas, Colorado and the wetlands. They walk the whole way behind the guide in Africa. They do not show how hard a mission feels.
+- In the shop on a small phone, the row of departments scrolls sideways. That is on purpose.
+
+## Not performed
+- **Compiling the iPhone app.** The project files were checked for structure only: every reference exists, brackets match, the XML files are well formed.
+- The native Swift code has never run. It was read against Capacitor's source.
+- Screen readers beyond button names. Languages other than English.
+
+## Needs a real iPhone or iPad
+Sound by ear, heat, battery, frame rate, memory limits, vibration, the share sheet, the notch and home bar, being put to sleep, thumbs on glass. The list to work through is in `APP_STORE_SUBMISSION_CHECKLIST.md`.

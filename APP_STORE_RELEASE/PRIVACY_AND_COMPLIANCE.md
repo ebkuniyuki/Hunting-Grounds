@@ -1,0 +1,44 @@
+# Privacy and Apple's rules
+
+Read against Apple's App Review Guidelines as updated 16 October 2026. "Checked" means I tested it or saw it in the code. "Not checked" means nobody has.
+
+## Privacy
+| Question in App Store Connect | Answer |
+|---|---|
+| Do you or your partners collect data from this app? | **No.** The label becomes "Data Not Collected" |
+| Tracking | No |
+| Privacy policy address | Required. Draft: `privacy.html` in the project |
+
+Why "No" is true: the app has no web requests, no analytics or ad code, no account and no permissions. A test fails if the page asks for any web address. The privacy manifest `PrivacyInfo.xcprivacy` says the same.
+
+**What you must do for the policy.** It has to be on the web before you submit.
+1. Read `privacy.html` and change anything you do not agree with. It is a draft, not legal advice.
+2. It goes live at https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html once this work is merged into `main`.
+3. Decide how people can reach you. The draft uses the public issues page. Apple wants a support address where people can really contact you, so a separate email address made for the game would be safer.
+
+## Checklist
+| Guideline | What it asks | State |
+|---|---|---|
+| 1.1.2 Animals | No realistic pictures of animals being killed or hurt that would be objectionable | **A reviewer's judgment.** No gore: an animal lies down, and blood is small marks on the ground. Hunting games are on the store. Protected animals can only be photographed. The review note explains this |
+| 1.1.3 Weapons | No real weapon sales or illegal use | Fine. Invented rifles, no links to shops |
+| 1.3 / age rating | Honest answers | See `APP_STORE_METADATA.md` |
+| 2.1 Complete | No crashes, no placeholders | The page passes the tests in `TESTING_REPORT.md`. **Not checked on a real iPhone** |
+| 2.3 Honest listing | Screenshots of the real app | Pictures come from the app's own page, drawn on a PC. **Replace them with pictures from a device or simulator if they differ** |
+| 2.3.7 Name | 30 characters at most, unique | 15 characters. Close to "Hunting Grounds!", another game |
+| 2.5.1 Public APIs | Only Apple's public functions | Fine by reading the code. Apple's upload check has the last word |
+| 2.5.2 Self-contained | No downloaded code | Fine. The whole game is in the app |
+| 2.5.19 Nothing hidden | No hidden or undocumented features | Developer mode and the practice store are **cut out** of the app, not hidden. The build stops if any trace is left |
+| 3.1.1 Purchases | Digital goods only through Apple | Nothing is sold. The practice store is not in the app. Its items cost money earned in the game |
+| 4.2 More than a website | Must feel like an app | Works offline, own save files, share sheet, vibration, reacts to heat and Low Power Mode, screen stays on in a hunt, iPad and both directions. **Still a reviewer's judgment** |
+| 5.1.1 Privacy policy | In App Store Connect and inside the app | In Settings > About this game. Needs the page to be live |
+| 5.2 Other people's rights | Only content you may use | **Open: the name.** Everything else is in the licensing audit |
+| Export rules | Encryption question | No encryption of its own. `ITSAppUsesNonExemptEncryption` is set to No |
+
+## Not confirmed
+- Apple's page about "required reason" functions could not be read from here. The app's own code and Capacitor's code use none that I know of. Apple emails after an upload if something is missing.
+- A minimum of Xcode 26 applies to uploads since 28 April 2026. Other sites say a newer one comes in April 2027. This project uses Xcode 27.
+
+## Left for you
+1. Sign the current agreements in App Store Connect. A free app needs only the free apps agreement.
+2. For the European Union: say whether you are a "trader". If yes, Apple shows an address and phone number publicly.
+3. Countries: check the hunting and weapon content rules before choosing every country. Starting with the US keeps it simple.

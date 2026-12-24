@@ -1,5 +1,7 @@
 # Turning Hunting Grounds into an app
 
+**Update 2026-12-24:** the player chose iPhone and iPad first. That work is on branch `ios-release`, and `APP_STORE_RELEASE/` replaces the steps below for Apple. This page still holds for Android and Windows.
+
 Written 2026-12-23. Nothing here has been submitted, bought or signed up for. Every step that costs money or publishes something needs the player's OK first.
 
 ## Recommendation

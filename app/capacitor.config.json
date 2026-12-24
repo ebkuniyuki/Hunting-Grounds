@@ -1,0 +1,25 @@
+{
+  "appId": "io.github.ebkuniyuki.huntinggrounds",
+  "appName": "Hunting Grounds",
+  "webDir": "www",
+  "backgroundColor": "#16211b",
+  "zoomEnabled": false,
+  "initialFocus": true,
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    },
+    "CapacitorHttp": {
+      "enabled": false
+    },
+    "CapacitorCookies": {
+      "enabled": false
+    }
+  }
+}
