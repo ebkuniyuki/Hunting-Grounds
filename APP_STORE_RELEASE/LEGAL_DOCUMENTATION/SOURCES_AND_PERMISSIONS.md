@@ -11,7 +11,8 @@ Checked 24 December 2026. "Proof" is what someone else could look at, not my wor
 | Web icons `icon-180/192/512.png` | In the owner's first upload, 20 December 2026. No source drawing is kept | **UNVERIFIED** source. Not in the app |
 | three.js r187 | https://github.com/mrdoob/three.js | `licenses/three.js-r187-MIT.txt` |
 | National Park typeface | https://github.com/benhoepner/National-Park | `licenses/National-Park-font-OFL-1.1.txt` |
-| Capacitor 9.2.1 | https://github.com/ionic-team/capacitor | `licenses/Capacitor-9.2.1-MIT.txt` |
+| Capacitor 8.7.2 | https://github.com/ionic-team/capacitor | `licenses/Capacitor-8.7.2-MIT.txt` |
+| Apache Cordova, the part that comes inside Capacitor 8 | https://github.com/apache/cordova-ios | `licenses/Apache-Cordova-Apache-2.0.txt`, with its notice |
 
 ## Documents only the owner can add
 1. The terms of the AI tool the game was made with, as they stood in December 2026, saved as a PDF.

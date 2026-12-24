@@ -1,11 +1,11 @@
 # Setting up the iPhone and iPad app
 
-The app is the game's own page inside a small native app made with Capacitor 9.2.1. There is one game to look after: a change to the game reaches the website and the app.
+The app is the game's own page inside a small native app made with Capacitor 8.7.2. There is one game to look after: a change to the game reaches the website and the app.
 
 ## Two ways to build it
 | | A. A Mac in the cloud | B. Your own Mac |
 |---|---|---|
-| You need | Your GitHub and Apple accounts | A Mac with Xcode 27 and Node 24 or newer |
+| You need | Your GitHub and Apple accounts | A Mac with macOS 15.6 or newer, Xcode 26 and Node 24 |
 | Money | GitHub's standard Mac runners are free for public projects. Check your account's billing page | None beyond the Apple membership |
 | Good for | Sending versions to TestFlight | Trying it on your phone over a cable, seeing logs |
 
@@ -40,7 +40,7 @@ The recipe is `.github/workflows/ios.yml`.
 5. A tag such as `testflight-1` signs it and sends it to App Store Connect. It does **not** put it on the App Store.
 
 ## Way B: your own Mac
-1. Install Xcode 27 from the App Store and open it once. Install Node 24 from nodejs.org.
+1. Install Xcode 26 and open it once. It needs macOS 15.6 or newer (Xcode 26.4 and later: macOS 26.2). The App Store only has Xcode 27, which needs macOS 26.6 and an Apple chip and should work too. Xcode 26 is at developer.apple.com > Downloads. Install Node 24 from nodejs.org.
 2. In Terminal, in the project folder: `cd app && npm ci && npm run sync && npm run open`
 3. In Xcode: click App at the top left > Signing & Capabilities > choose your team. To keep it, make a file `app/ios/App/Local.xcconfig` with the line `DEVELOPMENT_TEAM = YOURTEAMID`. It is never uploaded.
 4. Plug in your iPhone, choose it at the top, and press the play button. The phone asks you to turn on Developer Mode once, under Settings > Privacy & Security.

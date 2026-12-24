@@ -37,7 +37,7 @@ Why "No" is true: the app itself makes no web requests and has no analytics or a
 
 ## Not confirmed
 - Apple's page about "required reason" functions could not be read from here. The app's own code and Capacitor's code use none that I know of. Apple emails after an upload if something is missing.
-- A minimum of Xcode 26 applies to uploads since 28 April 2026. Other sites say a newer one comes in April 2027. This project uses Xcode 27.
+- A minimum of Xcode 26 applies to uploads since 28 April 2026. Other sites say a newer one comes in April 2027. This project builds with Xcode 26, which Apple still accepts. If Apple asks for Xcode 27 one day, go back to Capacitor 9.
 
 ## Left for you
 1. Sign the **Paid Apps Agreement** in App Store Connect > Business, and fill in your bank and tax details there yourself. Apple needs it active before purchases can be submitted or sold.

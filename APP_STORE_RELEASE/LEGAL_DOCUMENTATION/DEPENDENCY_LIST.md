@@ -6,9 +6,10 @@ Not in this list because they are not npm packages here: three.js r187 (inside d
 
 | Package | Version | License | Folder | In the app | License file |
 |---|---|---|---|---|---|
-| @capacitor/cli | 9.2.1 | MIT | app/ | No, build or test tool | LICENSE |
-| @capacitor/core | 9.2.1 | MIT | app/ | No, build or test tool | LICENSE |
-| @capacitor/ios | 9.2.1 | MIT | app/ | **Yes** | LICENSE |
+| @capacitor/cli | 8.7.2 | MIT | app/ | No, build or test tool | LICENSE |
+| @capacitor/core | 8.7.2 | MIT | app/ | No, build or test tool | LICENSE |
+| @capacitor/ios | 8.7.2 | MIT | app/ | **Yes** | LICENSE |
+| Apache Cordova (inside @capacitor/ios) | with 8.7.2 | Apache-2.0 | app/ | **Yes** | LICENSE and NOTICE |
 | @esbuild/win32-x64 | 0.28.2 | MIT | app/ | No, build or test tool | package.json only |
 | @ionic/cli-framework-output | 2.2.8 | MIT | app/ | No, build or test tool | LICENSE |
 | @ionic/utils-array | 2.1.6 | MIT | app/ | No, build or test tool | LICENSE |
