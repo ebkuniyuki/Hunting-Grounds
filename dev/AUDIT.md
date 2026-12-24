@@ -8,7 +8,7 @@ What the 2.0 brief asked for, against what the game has. Updated 2026-12-24. Cou
 - Drone: three models, waypoints, marking, thermal and night view, batteries, signal, auto return
 - Tracking, sign reading, wind, scent and sound, 10 calls, trail cameras
 - Contracts, seven ranks, photo sales, research, places
-- My Ranch (first version): building, fences, bridges, roads, stock, breeding, guests
+- My Ranch (first version): building, fences, bridges, roads, stock, breeding, guests (later: family trees, breeding goals, shows and guest reviews)
 - Offline play, three save slots, save codes, touch controls
 - Moving grass and trees, moon and stars, sunrise and sunset light, water reflections, vehicle dust
 

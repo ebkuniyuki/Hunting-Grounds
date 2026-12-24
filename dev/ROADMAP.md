@@ -73,7 +73,15 @@ Left for later: decorating the inside of the ranch house (the trophy room lodge 
 | Hunt map | Seven kinds of pins, twelve per map, layers, where your animals fell, tap a marker to go to it | `src/scout.js` |
 | Finds | Three old pages and one keepsake on each of the nine maps, a shelf in the trophy room | `src/finds.js` |
 
-Next, each only when the player says so: **ranch** (family trees, breeding goals, yearly shows, guest reviews), **living maps** (populations that remember, then migration), **trips of several days** (with clients who come back, and a page of career firsts).
+## The ranch update (built on `wilderness`, waiting for the player's OK to go live)
+| Idea | What exists now | File |
+|---|---|---|
+| Family trees | Names, parents and grandparents even after they are sold or gone, young, brothers and sisters | `src/family.js` |
+| Breeding | Choose mates with a forecast, four goals of three steps, blood by generation, a wildlife manager who pairs for you | `src/family.js` |
+| Yearly shows | April and November, three classes each, three levels, ribbons in the trophy room | `src/shows.js` |
+| Guest reviews | Written from what is really on the ranch, a button that goes to the fix, guests who come back, better or worse pay | `src/reviews.js` |
+
+Next, each only when the player says so: **living maps** (populations that remember, then migration), **trips of several days** (with clients who come back, and a page of career firsts).
 
 ## App
 Follow `APP_PLAN.md`: test on real phones, then a store build, then Capacitor for Android. Controller support and cloud saves.

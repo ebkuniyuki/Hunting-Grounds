@@ -14,7 +14,7 @@ console.log(await g.evaluate(() => {
   const f = R.items.filter((e) => r2.BUILDS[e.t].feed); if (f[0]) f[0].fill = 0.12; if (f[1]) f[1].w = 0.4; r2.advise(R);
   return `${R.name}: ${R.animals.length} animals, day ${R.day}, tips ${R.tips.filter((t) => !t.st).map((t) => t.k)}, jobs done ${R.jobs.filter((j) => j.done).length}, pictures ${R.items.reduce((n, e) => n + (e.sh || []).length, 0)}, rating ${JSON.stringify(r2.rate(R))}, goals ${Object.keys(R.goals || {})}, money ${HG.save.money}`;
 }));
-const TABS = ['office', 'land', 'herd', 'buy', 'crew', 'work', 'cams', 'books', 'goals'];
+const TABS = ['office', 'land', 'herd', 'breed', 'buy', 'guests', 'crew', 'work', 'cams', 'books', 'goals'];
 if (what === 'shots') {
   for (const t of TABS) { await go('ranch:' + t); await g.waitForTimeout(t === 'cams' || t === 'crew' ? 900 : 350); await shot(g, `of_${t}_${w}`); }
   await go('ranch:land'); await g.waitForTimeout(200);

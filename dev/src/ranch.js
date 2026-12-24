@@ -256,6 +256,9 @@ var newAnimal = (R, r, s, x, age, q = 1) => ({
   id: ++R.next, s, x, b: Math.round(R.day - age * 365), seed: r.int(1, 2e9), h: 0.9, open: 0,
   g: { a: +X(r.normal(q, 0.1), 0.7, 1.4).toFixed(3), b: +X(r.normal(1, 0.09), 0.75, 1.3).toFixed(3), c: [0, 0].map(() => (STOCK[s].rare.length && r.chance(0.05) ? r.pick(STOCK[s].rare) : `n`)) },
 });
+function aniName(a, low) { let t = gv[a.s].short; return a.nm ? `${a.nm} (#${a.id})` : `${low ? t.toLowerCase() : t} #${a.id}`; }
+// How two animals are related, in words, or nothing. Close family means weaker young.
+function kinOf(a, b) { return b.id === a.sire || a.id === b.sire ? `father and daughter` : a.id === b.dam || b.id === a.dam ? `mother and son` : a.dam && a.dam === b.dam ? (a.sire && a.sire === b.sire ? `brother and sister` : `same mother`) : a.sire && a.sire === b.sire ? `same father` : ``; }
 var ageOf = (R, a) => Math.max(0.05, (R.day - a.b) / 365);
 function genome(R, a) {
   let age = ageOf(R, a), rare = a.g.c[0] !== `n` && a.g.c[0] === a.g.c[1] ? a.g.c[0] : null;
@@ -268,7 +271,7 @@ function genome(R, a) {
 function worth(R, a, g = genome(R, a)) {
   let p = STOCK[a.s].price[a.x], young = ageOf(R, a) < 0.7;
   let k = young ? 0.5 : a.x === `m` || a.s === `oryx` ? 0.6 + (g.rating / 100) ** 1.4 * 2.4 : 0.85 + (a.g.a - 1) * 1.6;
-  return Math.max(60, Math.round((p * k * (0.4 + 0.6 * a.h) * (g.rare ? 2 : 1)) / 10) * 10);
+  return Math.max(60, Math.round((p * k * (0.4 + 0.6 * a.h) * (g.rare ? 2 : 1) * ribbonWorth(a)) / 10) * 10);
 }
 function stockMarket(R) {
   let r = ranchRng(); R.market = [];
@@ -309,7 +312,7 @@ var ranchTick = (R) => {
   let from = R.day; R.day += DAY_STEP;
   for (let e of R.items) if (e.ready > from && e.ready <= R.day) say(`${BUILDS[e.t].name} finished.`, `good`);
   if (R.fenceJob && R.fenceJob.ready <= R.day) { R.fence = R.fenceJob.k; R.fenceJob = null; say(`${FENCES[R.fence].name} finished around the whole ranch.`, `good`); }
-  let L = landReport(R), doy = ranchDoy(R.day), name = (a) => `${gv[a.s].short} #${a.id}`, lost = [], born = [];
+  let L = landReport(R), doy = ranchDoy(R.day), name = (a) => `${aniName(a)}`, lost = [], born = [];
   for (let a of R.animals) {
     let S = STOCK[a.s], age = ageOf(R, a), goal = X(L.food * (L.water ? 1 : S.dry || 0.5) * (0.72 + 0.28 * L.fit(a.s)) + 0.04);
     a.h = +(a.h + (goal - a.h) * 0.22).toFixed(3);
@@ -321,18 +324,17 @@ var ranchTick = (R) => {
     if (a.p && R.day >= a.p.due) {
       let sire = a.p, kids = a.h < 0.35 ? 0 : 1 + (r.chance(S.twins * a.h) ? 1 : 0);
       for (let i = 0; i < kids && R.animals.length + born.length < herdMax(R); i++) {
-        let mix = (k) => +X((a.g[k] + sire.g[k]) / 2 + r.normal(0, 0.055) - (sire.kin ? 0.05 : 0), 0.7, 1.45).toFixed(3);
+        let mix = (k) => +X((a.g[k] + sire.g[k]) / 2 + r.normal(0, 0.075) - (sire.kin ? 0.05 : 0), 0.7, 1.45).toFixed(3);
         let kid = { id: ++R.next, s: a.s, x: r.chance(0.5) ? `m` : `f`, b: a.p.due, seed: r.int(1, 2e9), h: X(a.h, 0.4, 0.95), open: 0, dam: a.id, sire: sire.id, g: { a: mix(`a`), b: mix(`b`), c: [r.pick(a.g.c), r.pick(sire.g.c)] } };
         born.push(kid);
         let g = genome(R, kid);
         say(`${name(a)} had a ${g.rare ? g.morphName.toLowerCase() + ` ` : ``}${kid.x === `m` ? `male` : `female`} ${S.young}, #${kid.id}.`, `good`);
       }
       a.p = null; a.open = R.day + 45;
-    } else if (!a.p && age > S.mature && age < S.life && a.h > 0.5 && R.day > a.open && (!S.season || (doy >= S.season[0] && doy <= S.season[1])) && r.chance((S.season ? 0.6 : 0.2) * X((L.food - 0.6) / 0.35, 0.04, 1))) {
+    } else if (!a.p && a.mate !== -1 && age > S.mature && age < S.life && a.h > 0.5 && R.day > a.open && (!S.season || (doy >= S.season[0] && doy <= S.season[1])) && r.chance((S.season ? 0.6 : 0.2) * X((L.food - 0.6) / 0.35, 0.04, 1))) {
       let bulls = R.animals.filter((b) => b.s === a.s && b.x === `m` && ageOf(R, b) > S.mature && b.h > 0.45 && !lost.includes(b));
       if (bulls.length) {
-        let b = r.weighted(bulls.map((e) => [e, 1 + genome(R, e).rating / 25]));
-        let kin = b.id === a.sire || a.id === b.dam || (!!a.dam && a.dam === b.dam) || (!!a.sire && a.sire === b.sire);
+        let b = bulls.find((e) => e.id === a.mate) || r.weighted(bulls.map((e) => [e, 1 + genome(R, e).rating / 25])), kin = !!kinOf(a, b);
         a.p = { due: R.day - 7 + S.gest, id: b.id, g: b.g, kin };
       }
     }
@@ -647,7 +649,7 @@ Object.assign(o6.prototype, {
   },
   do_skip(n) {
     let e = this.g.save, R = e.ranch, news = [];
-    for (let i = 0; i < Number(n); i++) { let c = upkeep(R); if (e.money < c) { note(R, `Not enough money for feed, so time stopped here.`, `bad`); break; } e.money -= c; spend(R, c, `feed`, `Feed and care`); news.push(...ranchTick(R)); }
+    for (let i = 0; i < Number(n); i++) { let c = upkeep(R); if (e.money < c) { note(R, `Not enough money for feed, so time stopped here.`, `bad`); break; } e.money -= c; spend(R, c, `feed`, `Feed and care`); news.push(...ranchTick(R)); if (R.halt) { this.rmsg = [R.halt, `good`]; delete R.halt; break; } }
     R.news = []; this.g.audio.ui(news.some((x) => x.kind === `good`) ? `good` : `note`); this.g.persist(); this.do_ranch(`office`);
   },
   do_visit() { this.g.visitRanch(); },
@@ -673,17 +675,17 @@ Object.assign(o6.prototype, {
   do_bsp(s) { this.bsp = s; this.do_ranch(`buy`); },
   do_buyani(id) {
     let e = this.g.save, R = e.ranch, a = R.market.find((n) => n.id === Number(id)), v = a && worth(R, a); if (!a || e.money < v || R.animals.length >= herdMax(R)) return;
-    e.money -= v; R.market = R.market.filter((n) => n !== a); R.animals.push(a); note(R, `Bought ${gv[a.s].short.toLowerCase()} #${a.id} for ${t6(v)}.`); this.g.audio.ui(`buy`); this.g.persist(); this.keepScroll(() => this.do_ranch(`buy`));
+    e.money -= v; R.market = R.market.filter((n) => n !== a); R.animals.push(a); note(R, `Bought ${aniName(a, 1)} for ${t6(v)}.`); this.g.audio.ui(`buy`); this.g.persist(); this.keepScroll(() => this.do_ranch(`buy`));
   },
   do_sellani(id) {
     id = Number(id); if (this.armA !== id) { this.armA = id; return this.keepScroll(() => this.do_ranch(`herd`)); }
     let e = this.g.save, R = e.ranch, a = R.animals.find((n) => n.id === id); this.armA = null; if (!a) return;
-    let v = Math.round(worth(R, a) * 0.45); e.money += v; R.animals = R.animals.filter((n) => n !== a); note(R, `Sold ${gv[a.s].short.toLowerCase()} #${a.id} for ${t6(v)}.`); this.g.audio.ui(`buy`); this.g.persist(); this.keepScroll(() => this.do_ranch(`herd`));
+    let v = Math.round(worth(R, a) * 0.45); e.money += v; R.animals = R.animals.filter((n) => n !== a); note(R, `Sold ${aniName(a, 1)} for ${t6(v)}.`); this.g.audio.ui(`buy`); this.g.persist(); this.keepScroll(() => this.do_ranch(`herd`));
   },
   do_look(id, sale) {
     let R = this.g.save.ranch, a = (sale === `1` ? R.market : R.animals).find((n) => n.id === Number(id)); if (!a) return;
     let g = genome(R, a); this.g.showcase(u4(g));
-    this.show(`animal`, `<section class="sheet side">${i6(sale === `1` ? `For sale` : `${gv[a.s].short} #${a.id}`, ``, sale === `1` ? `ranch:buy` : `ranch:herd`)}<div class="plaque"><h3>${gv[a.s].name}, ${g.detail.toLowerCase()}</h3><p><b>${g.scoreText}</b>, rated ${g.rating}</p><p>${this.traits(R, a, g)}.</p><dl class="facts">${[[`Weight`, `${Math.round(g.weight)} lb`], [`Age`, `${ageOf(R, a).toFixed(1)} yr`], [`Coat`, g.morphName], [`Health`, `${Math.round(a.h * 100)}%`]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join(``)}</dl></div></section>`);
+    this.show(`animal`, `<section class="sheet side">${i6(sale === `1` ? `For sale` : `${aniName(a)}`, ``, sale === `1` ? `ranch:buy` : `ranch:herd`)}<div class="plaque"><h3>${gv[a.s].name}, ${g.detail.toLowerCase()}</h3><p><b>${g.scoreText}</b>, rated ${g.rating}</p><p>${this.traits(R, a, g)}.</p><dl class="facts">${[[`Weight`, `${Math.round(g.weight)} lb`], [`Age`, `${ageOf(R, a).toFixed(1)} yr`], [`Coat`, g.morphName], [`Health`, `${Math.round(a.h * 100)}%`]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join(``)}</dl></div></section>`);
   },
   ranchNews() {
     let R = this.g.save.ranch, n = R?.news || []; if (!R || !n.length) return ``; R.news = [];

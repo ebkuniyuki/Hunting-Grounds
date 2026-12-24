@@ -17,6 +17,7 @@ The original source was not saved, only the compiled page. `src/game.js` is that
 - `src/acreage.js`, `src/stead.js`, `src/hand.js`, `src/office.js`: My Ranch 2.0. Land, layouts and buildings; how a ranch runs; people you see on it; its screens
 - `src/exotics.js`: fallow deer, aoudad, nilgai and longhorn cattle
 - `src/ammo.js`: special ammunition, more bows, rifle stocks, GPS
+- `src/family.js`, `src/shows.js`, `src/reviews.js`: names, family trees, mates and breeding goals; ranch shows and ribbons; guest reviews
 - `src/trail.js`, `src/listen.js`, `src/finds.js`, `src/scout.js`: reading blood; the sound guide; old pages and keepsakes; pins, layers and past harvests on the hunt map
 - `src/extra.css`: styles for the above
 - `src/vendor.js`: three.js

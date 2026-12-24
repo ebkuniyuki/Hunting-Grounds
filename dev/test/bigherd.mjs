@@ -4,7 +4,7 @@ if (process.argv[2]) process.env.HG_PAGE = resolve(process.argv[2]);
 const { start, report, RICH } = await import('./lib.mjs');
 const { b, g } = await start({ save: RICH({ money: 900000, xp: 200000, ranch: null }), w: 844, h: 390 });
 console.log(await g.evaluate(async () => {
-  const u = HG.ui, s = HG.save, r2 = HG.r2, out = [], tabs = ['office', 'land', 'herd', 'buy', 'crew', 'work', 'cams', 'books', 'goals'];
+  const u = HG.ui, s = HG.save, r2 = HG.r2, out = [], tabs = ['office', 'land', 'herd', 'breed', 'buy', 'guests', 'crew', 'work', 'cams', 'books', 'goals'];
   u.do_layouts('breaks', 'classic', '1'); u.do_laybuy(); u.do_laybuy();
   const R = s.ranch;
   for (const e of R.items) e.ready = R.day;
@@ -19,7 +19,7 @@ console.log(await g.evaluate(async () => {
     R.items.forEach((e, i) => { e.w = i < n ? 0.3 : 1; if (r2.BUILDS[e.t].feed) e.fill = i < n ? 0.05 : 1; });
     R.tips = []; R.jobs = []; r2.advise(R); r2.refreshJobs(R);
     for (let i = (R.tips || []).length; i < n && R.tips.length; i++) R.tips.push({ ...R.tips[0], id: 9000 + i });
-    for (const t of tabs) look(`${n} ${t}`, () => u.do_ranch(t));
+    for (const t of tabs) if (HG.r2.AIMS || !/breed|guests/.test(t)) look(`${n} ${t}`, () => u.do_ranch(t));
     for (const k of kinds.slice(0, 3)) look(`${n} herd ${k}`, () => { u.do_ranch('herd'); u.do_hsp?.(k); });
     look(`${n} all jobs`, () => { u.do_ranch('work'); u.do_allwork?.(); });
     look(`${n} two weeks`, () => { u.do_ranch('office'); u.do_skip(1); });
