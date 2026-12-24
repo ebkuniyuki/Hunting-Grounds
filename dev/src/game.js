@@ -6301,7 +6301,7 @@ var s3 = 24 / 3600,
       for (let e of t.region.species) {
         let r = t.animals.filter((t) => !t.dead && !t.gone && t.g.species === e).length,
           i = gv[e];
-        if (r < (t.region.counts?.[e] ?? i.herds) * (i.group[0] + i.group[1]) * 0.25)
+        if (r < (t.region.counts?.[e] ?? i.herds) * (i.group[0] + i.group[1]) * 0.25 * Math.min(1, landShare(this, e)))
           for (let t = 0; t < 12; t++) {
             let [r, i] = this.spot(e, 60, 600);
             if (Math.hypot(r - n.x, i - n.z) > 190) {

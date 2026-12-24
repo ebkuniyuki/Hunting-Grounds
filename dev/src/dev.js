@@ -204,3 +204,10 @@ var devFinish = (R) => { if (!R) return; for (let i of R.items) i.ready = Math.m
   addEventListener(`keydown`, (e) => { if (!devOn() || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.code === `Backquote` || e.code === `F2`) { e.preventDefault(); l6.ui.name === `dev` ? l6.ui.do_devclose() : (l6.state === `hunt` && !l6.hunt.cine) || !l6.hunt ? l6.ui.do_devpanel() : 0; } else if (e.code === `Escape` && l6.ui.name === `dev` && l6.hunt) l6.ui.do_devclose(); });
   let b = document.createElement(`button`); b.id = `devbtn`; b.textContent = `DEV`; b.setAttribute(`aria-label`, `Open the developer panel`); b.addEventListener(`click`, () => { l6.ui.name === `dev` ? l6.ui.do_devclose() : (l6.state === `hunt` && !l6.hunt.cine) || (!l6.hunt && l6.ui.name) ? l6.ui.do_devpanel() : 0; }); document.body.append(b);
 }
+// Herd numbers and crossings, for the living maps
+{
+  let P = o6.prototype, was = P.dev_animals;
+  P.dev_animals = function (g, h) { let reg = regionKey(g.world.region), D = ROADS[reg]; return was.call(this, g, h) + (g.world.region.ranch ? `` : `<h3>Herds on this map</h3><p class="muted">Counts from your next hunt here.</p>${dbt([`devherds:0.3`, `Very thin`, ``], [`devherds:1`, `Normal`, ``], [`devherds:1.4`, `Crowded`, ``])}${D ? dbt([`devcross`, g.crossPick ? `Let the ${D.name} follow the season` : `Always show the ${D.name}`, ``]) : ``}`); };
+  P.do_devherds = function (v) { let reg = regionKey(this.g.world.region), M = popOf(this.g.save, reg); for (let k in M) M[k][0] = M[k][3] = X(+v || 1, 0.2, 1.45); this.g.persist(); this.devAgain(); };
+  P.do_devcross = function () { this.g.crossPick = !this.g.crossPick; this.devAgain(); };
+}
