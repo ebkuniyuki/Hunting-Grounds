@@ -73,7 +73,7 @@ Left for later: decorating the inside of the ranch house (the trophy room lodge 
 | Hunt map | Seven kinds of pins, twelve per map, layers, where your animals fell, tap a marker to go to it | `src/scout.js` |
 | Finds | Three old pages and one keepsake on each of the nine maps, a shelf in the trophy room | `src/finds.js` |
 
-## The ranch update (built on `wilderness`, waiting for the player's OK to go live)
+## The ranch update (live since 2026-12-24)
 | Idea | What exists now | File |
 |---|---|---|
 | Family trees | Names, parents and grandparents even after they are sold or gone, young, brothers and sisters | `src/family.js` |
