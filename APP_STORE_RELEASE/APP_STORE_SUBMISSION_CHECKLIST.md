@@ -4,13 +4,13 @@ In order. Steps marked **Stop** need a decision that only you can make.
 
 ## Before the first upload
 - [ ] **Register tinestead.com now.** The new name has been public on GitHub since 24 December 2026, and the address was still not registered that day.
-- [ ] **Have a trademark attorney check Tinestead.** Read `LEGAL_CLEARANCE_REPORT.md`. You can test on TestFlight by yourself before this is settled. Nobody else should see the app until it is.
+- [ ] **Have a trademark attorney check Tinestead.** Read `LEGAL_CLEARANCE_REPORT.md`. You can test on TestFlight by yourself before this is settled. Nobody else should see the app until it is. The player said on 25 December 2026 that Tinestead is good. Tick this once it is clear that the attorney said so, and keep their answer in writing.
 - [x] The bundle ID: `io.github.ebkuniyuki.outdoors`, without the game's name in it.
 - [x] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.
 - [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities at first. Apple turns In-App Purchase on by itself, and the app uses it.
 - [x] **Declared Age Range** is switched on for the same App ID (2026-12-24, confirmed after reloading Apple's page). The TestFlight build stops without it.
 - [x] The app's page in App Store Connect. Made on 24 December 2026: iOS, English (U.S.), SKU `outdoors-ios-1`. Apple accepted the name `Tinestead: Hunting Simulator`. That is not a trademark check.
-- [ ] **Stop: Paid Apps Agreement.** App Store Connect > Business. Sign it, then enter your bank and tax details yourself. Never send them to anyone in chat.
+- [x] **Paid Apps Agreement.** App Store Connect > Business shows it as Active (checked 25 December 2026), so the purchases can be tested in TestFlight.
 - [x] Make the six purchases with the values in `PURCHASES.md`. Drafts since 24 December 2026, not submitted. They only work once the agreement above says **Active**.
 
 ## TestFlight, on your own phone
@@ -18,7 +18,7 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [x] Apple finished processing build 5 within minutes. Still read any warning in its email.
 - [x] The second build, 1.0.0 (7), has the age check. It went to Apple on 24 December 2026, is processed and is in the Owner group.
 - [x] Internal group "Owner", with you as the only tester. New builds reach it by themselves.
-- [ ] Install Apple's TestFlight app on the iPhone, open the invitation, install the game.
+- [x] Install Apple's TestFlight app on the iPhone, open the invitation, install the game. Build 7 is installed, with no crashes reported (checked 25 December 2026).
 - [ ] Play with the list below. To report something in TestFlight, take a screenshot in the game and tap Share Beta Feedback.
 
 ### What to try on a real phone

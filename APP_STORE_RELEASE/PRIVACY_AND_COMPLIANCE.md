@@ -61,6 +61,6 @@ Apple's page: https://developer.apple.com/support/age-assurance/ (read 24 Decemb
 - **Privacy page, 24 December 2026:** the address the app links to opens and shows the same text as `privacy.html`. Checked again on 25 December 2026 after the age check was added, and the game on the website was unchanged.
 
 ## Left for you
-1. Sign the **Paid Apps Agreement** in App Store Connect > Business, and fill in your bank and tax details there yourself. Apple needs it active before purchases can be submitted or sold.
+1. Done, and active since 25 December 2026: sign the **Paid Apps Agreement** in App Store Connect > Business, and fill in your bank and tax details there yourself. Apple needs it active before purchases can be submitted or sold.
 2. For the European Union: say whether you are a "trader". Selling things makes this more likely. If yes, Apple shows your address or P.O. box, phone number and email publicly there. If you leave the EU out of the countries list, read what Apple still asks for.
 3. Countries: check the hunting and weapon content rules before choosing every country. Starting with the US keeps it simple.
