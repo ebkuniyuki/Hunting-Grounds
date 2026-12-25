@@ -65,12 +65,14 @@ Apple works out the number from your answers. Answer what is true:
 | Topic | Answer | Why |
 |---|---|---|
 | Guns or other weapons | **Frequent** | The rifle is on screen in most hunts |
-| Realistic violence | Read Apple's wording on the page. If it covers animals: frequent. If only people: none | Animals are shot. No person is ever hurt |
+| Realistic violence | None | Apple's wording covers harm to humans only (read on 25 December 2026). No person is ever hurt |
 | Cartoon or fantasy violence | None | |
 | Horror, sexual content, drugs, gambling, bad language | None | |
 | Contests | None | The ranch shows are played against the game |
 | Web access, messages between players, posts by players | None | |
-Expect 13+ or higher. Set the higher one if in doubt.
+| Age assurance | **Yes**, once the player agrees | Apple's wording names the Declared Age Range tool, which the app uses before a purchase where a law asks for it |
+| Parental controls | No | The app has none of its own |
+By Apple's table, frequent guns alone make it 13+. Set the higher one if in doubt.
 
 ## Notes for the reviewer
 ```
