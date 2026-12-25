@@ -3,7 +3,7 @@
 In order. Steps marked **Stop** need a decision that only you can make.
 
 ## Before the first upload
-- [ ] **Register tinestead.com first**, before the new name shows up anywhere public.
+- [ ] **Register tinestead.com now.** The new name has been public on GitHub since 24 December 2026, and the address was still not registered that day.
 - [ ] **Have a trademark attorney check Tinestead.** Read `LEGAL_CLEARANCE_REPORT.md`. You can test on TestFlight by yourself before this is settled. Nobody else should see the app until it is.
 - [x] The bundle ID: `io.github.ebkuniyuki.outdoors`, without the game's name in it.
 - [x] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.

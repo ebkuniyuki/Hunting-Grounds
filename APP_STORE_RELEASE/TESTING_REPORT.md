@@ -31,14 +31,14 @@
 - In the shop on a small phone, the row of departments scrolls sideways. That is on purpose.
 
 ## On a simulated iPhone and iPad
-One run on a Mac at GitHub, 24 December 2026, version `7e76340`, Xcode 26: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51689937201).
+Two runs on a Mac at GitHub, Xcode 26, with the same results: version `7e76340` on 24 December 2026 ([the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51689937201)), and `2069e89` with the new name, finished early on 25 December UTC ([the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51709517842)).
 | Check | iPhone | iPad |
 |---|---|---|
 | The app compiles, without signing | Passed | Passed |
 | It starts and is still open after 40 seconds | Passed | Passed |
 | Going to the home screen writes a readable career file | Passed | Passed |
 
-GitHub marks the whole run as failed, because two spare Macs were never free. The one that ran passed every step. Its pictures have **not been looked at**. Nobody played the app there: no touch, hunt, sound, speed or purchase was tested.
+GitHub marks the first run as failed, because two spare Macs were never free. The one that ran passed every step. The second run is marked as passed. The pictures from both have **not been looked at**, so nobody has seen the new icon, name and launch screen on a phone yet. Nobody played the app there: no touch, hunt, sound, speed or purchase was tested.
 
 ## Not performed
 - **Signing the app and sending it to Apple.** That needs the owner's keys.

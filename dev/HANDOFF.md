@@ -1,6 +1,6 @@
 # Handoff: Tinestead (was Hunting Grounds)
 
-## The rename (branch `tinestead`, from `ios-release`, 2026-12-24)
+## The rename (built on branch `tinestead`, also on `ios-release` since 2026-12-24, both pushed, NOT merged into `main`)
 - Name: `dev/shell_head.html`, `dev/shell_tail.html`, `home.js`, `notices.js`, `manifest.webmanifest`, `privacy.html`, `app/app.json`. The App Store name with search words is `storeName` there.
 - Logo: `node art/icon.mjs` in `app/` draws the icons and writes the small mark into `shell_tail.html` between the `mark` notes. Copy the pictures into `Assets.xcassets` after a change. `node art/brand.mjs <folder>` makes the logo files.
 - Kept on purpose: the browser database label `hunting-grounds` (backup copies live there), `hg_save_*`, the old developer code next to the new one, the repository and the web address.
@@ -19,7 +19,7 @@ Cut from `wilderness` after living maps. The player's brief asks for an App Stor
 - **Tests:** `safe saves|hunt|pace`, `apphost [w h]` (the app page with a stand-in phone), `packs [w h] [1|2|3]` (purchases with a stand-in App Store; 3 is the tokens), `touchsize` (every button on four screens), `storeshots <iphone|ipad> scene:try,… [small|try]` (store pictures; take several and pick by eye).
 - **Mission bots:** `guide <mission> 1 1` (Africa), `wetbot <missions> [runs]` (wetlands, or `REG=texas` / `REG=colorado`), and `hardbot <missions> [runs]` for what `wetbot` cannot do: bows, the long shot, four kinds in one trip. `la_ducks` runs out of time for the bot about one time in four, in the live version too (16 of 22 in both). `de_album` is slow for it in both versions too (about one in five inside 15 minutes). On this branch every one of the 72 missions was finished at least once.
 - **Play it on an iPad or phone over Wi-Fi:** `node ipad.mjs` serves only the game and writes speed and errors to `test/out/ipad.log`.
-- **Cloud builds:** `d12bf23` and `8cf9977` never ran, because GitHub had no `xcode-27` Mac free. `7e76340` compiled and passed the simulator checks on `macos-26-intel`, about 25 minutes in all; `macos-26` and `macos-15` were never free. Both jobs now ask for `macos-26-intel`. If that dries up, change the label. Pictures and the build log need a GitHub sign-in to download.
+- **Cloud builds:** `d12bf23` and `8cf9977` never ran, because GitHub had no `xcode-27` Mac free. `7e76340` compiled and passed the simulator checks on `macos-26-intel`, about 25 minutes in all; `macos-26` and `macos-15` were never free, so GitHub marks that run as failed. Both jobs now ask for `macos-26-intel`. `2069e89`, with the name Tinestead, passed everything there in 25 minutes (run 51709517842). If that dries up, change the label. Pictures and the build log need a GitHub sign-in to download.
 - **Not checked:** signing, a real device, a real purchase, most of the Swift code. See `APP_STORE_RELEASE/TESTING_REPORT.md`.
 - **Lessons:** hook `Object.getPrototypeOf(HG)`, never `HG` itself, or developer mode's own hooks stop working. "exit 0" from a mission bot only means no crash; read the outcome line.
 
