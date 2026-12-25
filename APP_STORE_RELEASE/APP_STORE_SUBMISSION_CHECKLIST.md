@@ -35,13 +35,14 @@ Nobody has been able to test these yet.
 ## Before you submit
 - [ ] Put `privacy.html` online (a merge into `main`), open its address, and read it once more.
 - [ ] Choose a support address where people can reach you.
-- [ ] App Store Connect > App Information: category, age rating questions, content rights ("does not contain third-party content" is not right, because of the open-source parts: say yes, and that you have the rights).
+- [ ] App Store Connect > App Information: age rating questions, content rights ("does not contain third-party content" is not right, because of the open-source parts: say yes, and that you have the rights).
 - [ ] App Privacy: "No, we do not collect data from this app". Add the policy address.
 - [ ] Pricing and Availability: free, and the countries you want.
-- [ ] Paste the texts from `APP_STORE_METADATA.md`.
-- [ ] Upload the screenshots from `APP_STORE_ASSETS/`. Compare them with your phone first.
-- [ ] Choose the build that you tested. Add the review note. Add all six purchases to this first version, because Apple reviews the first ones together with the app.
-- [ ] Set "Version Release" to **Manually release this version**, so that nothing goes public by itself.
+- [x] The texts, category and 20 screenshots are in the draft.
+- [ ] Compare the screenshots with your phone. They were taken on a PC.
+- [ ] On the version page: copyright (2026 and your legal name) and your contact details for the reviewer.
+- [ ] Choose the build that you tested. Add all six purchases to this first version, because Apple reviews the first ones together with the app.
+- [x] "Version Release" is set to **Manually release this version**, so nothing goes public by itself.
 - [ ] **Stop: Add for Review, then Submit.** Only you press this.
 
 ## After approval
@@ -50,6 +51,7 @@ Nobody has been able to test these yet.
 ## Pictures Apple asks for
 | Device | Size | Needed |
 |---|---|---|
-| iPhone 6.9 inch | 2868 x 1320, sideways | Yes |
+| iPhone, medium display | 2622 x 1206, sideways | Yes |
+| iPhone, large display (6.9 inch) | 2868 x 1320, sideways | No |
 | iPad 13 inch | 2752 x 2064, sideways | Yes, because the app runs on iPad |
 1 to 10 of each, PNG or JPEG, without transparency. A preview video is optional and not made: Apple wants it recorded on a device.

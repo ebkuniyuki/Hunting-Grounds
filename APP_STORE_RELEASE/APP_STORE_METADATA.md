@@ -1,6 +1,8 @@
 # App Store listing
 
-Ready to paste. Character counts were checked by a script. The game was renamed on 24 December 2026. Have a trademark attorney check the new name before anyone else sees the app.
+**Entered in App Store Connect as a draft on 24 December 2026:** name, subtitle, promotional text, description, keywords, support address, category, notes for the reviewer, ten iPhone and ten iPad pictures. Release is set to manual. Not entered: copyright, contact details, age rating, content rights, app privacy, price and countries, the build.
+
+Character counts were checked by a script. The game was renamed on 24 December 2026. Have a trademark attorney check the new name before anyone else sees the app.
 
 ## Name (30 at most)
 ```
@@ -87,7 +89,7 @@ To see the main parts quickly: on the main menu, tap New hunt for a mission, Pho
 | Copyright | 2026 and your legal name | You fill this in |
 
 ## Screenshots
-In `APP_STORE_ASSETS/`. iPhone 6.9 inch and iPad 13 inch, sideways. App Store Connect scales them for smaller devices.
+In `APP_STORE_ASSETS/`, sideways. On 24 December 2026 Apple's page required the mid-size iPhone (2622 x 1206) and the 13 inch iPad, and used those for every other size. `iphone-medium/` holds the uploaded set: the 6.9 inch pictures in `iphone/`, made smaller without stretching.
 
 Ten for each device, in this order. All are real pictures from the app's own build, with nothing painted in. They were taken in Chrome on a PC, so compare them with your phone before you upload.
 1. Zebra on the savanna at dawn
