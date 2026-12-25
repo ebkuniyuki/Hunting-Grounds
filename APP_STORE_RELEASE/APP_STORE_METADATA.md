@@ -83,7 +83,7 @@ To see the main parts quickly: on the main menu, tap New hunt for a mission, Pho
 ## Addresses
 | Field | Value | State |
 |---|---|---|
-| Privacy policy | https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html | Live only after a merge into `main`. The address still holds the old name |
+| Privacy policy | https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html | Live since 24 December 2026. The address still holds the old name |
 | Support | https://github.com/ebkuniyuki/Hunting-Grounds/issues | Exists. A page or email for the game is better |
 | Marketing | leave empty, or the web game | Optional |
 | Copyright | 2026 and your legal name | You fill this in |

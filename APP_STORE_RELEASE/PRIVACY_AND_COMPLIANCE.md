@@ -7,13 +7,13 @@ Read against Apple's App Review Guidelines as updated 16 October 2026. "Checked"
 |---|---|
 | Do you or your partners collect data from this app? | **No.** The label becomes "Data Not Collected" |
 | Tracking | No |
-| Privacy policy address | Required. Draft: `privacy.html` in the project |
+| Privacy policy address | Required. https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html |
 
 Why "No" is true: the app itself makes no web requests and has no analytics or ad code, no account and no permissions. Purchases go through Apple, on the device. Nothing about them is sent to you or anyone else by the app. A test fails if the page asks for any web address. The privacy manifest `PrivacyInfo.xcprivacy` says the same.
 
 **What you must do for the policy.** It has to be on the web before you submit.
 1. Read `privacy.html` and change anything you do not agree with. It is a draft, not legal advice.
-2. It goes live at https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html once this work is merged into `main`.
+2. It has been online at that address since 24 December 2026. A change to `privacy.html` has to go to `main` to show there.
 3. Decide how people can reach you. The draft uses the public issues page. Apple wants a support address where people can really contact you, so a separate email address made for the game would be safer.
 
 ## Checklist
@@ -38,7 +38,7 @@ Why "No" is true: the app itself makes no web requests and has no analytics or a
 ## Not confirmed
 - Apple's page about "required reason" functions could not be read from here. The app's own code and Capacitor's code use none that I know of. Apple emails after an upload if something is missing.
 - **Xcode (confirmed on Apple's pages, 24 December 2026):** uploads need Xcode 26 since 28 April 2026, which this project uses. **From April 2027 uploads need the iOS 27 SDK (Xcode 27).** Any upload after that means moving to Xcode 27 and Capacitor 9.
-- **Checked again on 24 December 2026:** the privacy page's address still answers "not found", so guideline 5.1.1 is not met yet.
+- **Privacy page, 24 December 2026:** the address the app links to opens and shows the same text as `privacy.html`.
 
 ## Left for you
 1. Sign the **Paid Apps Agreement** in App Store Connect > Business, and fill in your bank and tax details there yourself. Apple needs it active before purchases can be submitted or sold.

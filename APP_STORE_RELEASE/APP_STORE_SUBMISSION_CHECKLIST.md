@@ -33,7 +33,8 @@ Nobody has been able to test these yet.
 - [ ] Turn the phone while playing. Try an iPad if you can borrow one.
 
 ## Before you submit
-- [ ] Put `privacy.html` online (a merge into `main`), open its address, and read it once more.
+- [x] `privacy.html` is online (`8f4e9cc` on `main`, 24 December 2026).
+- [ ] Read it once more yourself. It is a draft, not legal advice.
 - [ ] Choose a support address where people can reach you.
 - [ ] App Store Connect > App Information: age rating questions, content rights ("does not contain third-party content" is not right, because of the open-source parts: say yes, and that you have the rights).
 - [ ] App Privacy: "No, we do not collect data from this app". Add the policy address.
