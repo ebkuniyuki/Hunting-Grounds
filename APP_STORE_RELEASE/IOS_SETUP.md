@@ -33,11 +33,11 @@ For way A the key has to be allowed to sign with Apple's cloud certificates. The
 
 ## Way A: the Mac in the cloud
 The recipe is `.github/workflows/ios.yml`.
-1. On GitHub, open the project > Settings > Environments > New environment, and name it `testflight`. Under "Deployment branches and tags" allow only tags that match `testflight-*`.
+1. On GitHub, open the project > Settings > Environments > New environment, and name it `testflight`. Under "Deployment branches and tags" choose "Selected branches and tags", then "Add deployment branch or tag rule". Set **Ref type to Tag** (it starts on Branch) and type `testflight-*`.
 2. In that environment add four secrets: `ASC_KEY` (everything inside the `.p8` file), `ASC_KEY_ID`, `ASC_ISSUER_ID` and `APPLE_TEAM_ID`.
 3. Delete the `.p8` file from your Downloads folder, or move it to a safe place.
 4. A push to the `ios-release` branch builds the app without signing, runs it on a simulated iPhone and iPad, and keeps pictures. No secrets are used.
-5. A tag such as `testflight-1` signs it and sends it to App Store Connect. It does **not** put it on the App Store.
+5. A tag such as `testflight-1` runs `app/scripts/testflight.sh`: it checks the four secrets, builds, signs while exporting (so no registered iPhone or iPad is needed), checks the signature and sends it to App Store Connect. The log shows only error lines, without your name. It does **not** put it on the App Store.
 
 ## Way B: your own Mac
 1. Install Xcode 26 and open it once. It needs macOS 15.6 or newer (Xcode 26.4 and later: macOS 26.2). The App Store only has Xcode 27, which needs macOS 26.6 and an Apple chip and should work too. Xcode 26 is at developer.apple.com > Downloads. Install Node 24 from nodejs.org.
