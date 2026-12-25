@@ -13,7 +13,7 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [ ] Make the six purchases with the values in `PURCHASES.md`. Product IDs can never be changed or used again.
 
 ## TestFlight, on your own phone
-- [ ] Set up way A or B in `IOS_SETUP.md` and send the first build.
+- [x] Way A in `IOS_SETUP.md`. The first build, 1.0.0 (5), went to Apple on 24 December 2026.
 - [ ] Wait for Apple's email that processing is done. Read any warning in it.
 - [ ] App Store Connect > your app > TestFlight > Internal Testing > + > add yourself. Internal testers need no review.
 - [ ] Install Apple's TestFlight app on the iPhone, open the invitation, install the game.

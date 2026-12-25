@@ -40,8 +40,10 @@ Two runs on a Mac at GitHub, Xcode 26, with the same results: version `7e76340` 
 
 GitHub marks the first run as failed, because two spare Macs were never free. The one that ran passed every step. The second run is marked as passed. The pictures from both have **not been looked at**, so nobody has seen the new icon, name and launch screen on a phone yet. Nobody played the app there: no touch, hunt, sound, speed or purchase was tested.
 
+## Signing and sending to Apple
+Tag `testflight-1` (`fe079d8`), 24 December 2026: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51715472880) built, signed and sent version 1.0.0, build 5 in under five minutes. Before sending, it checked that the signature is whole and that the app has its own identifier and the TestFlight mark. App Store Connect lists the build. Nobody has opened a signed build on a real device yet.
+
 ## Not performed
-- **Signing the app and sending it to Apple.** That needs the owner's keys.
 - **A real purchase.** The stand-in answers the way the Swift code is meant to. Apple's own part, and the wallet in the keychain, have never run.
 - Most of the native Swift code: the share sheet, files in and out, vibration, heat, low power and purchases. Only starting up and writing a career have run.
 - Screen readers beyond button names. Languages other than English.
