@@ -37,7 +37,7 @@ Nobody has been able to test these yet.
 - [ ] Read it once more yourself. It is a draft, not legal advice.
 - [ ] Choose a support address where people can reach you.
 - [ ] App Store Connect > App Information: age rating questions, content rights ("does not contain third-party content" is not right, because of the open-source parts: say yes, and that you have the rights).
-- [ ] App Privacy: "No, we do not collect data from this app". Add the policy address.
+- [x] App Privacy: "No, we do not collect data from this app" is published, with the policy address (24 December 2026). If the app ever starts to send data anywhere, change this answer and the privacy page first.
 - [ ] Pricing and Availability: free, and the countries you want.
 - [x] The texts, category and 20 screenshots are in the draft.
 - [ ] Compare the screenshots with your phone. They were taken on a PC.
