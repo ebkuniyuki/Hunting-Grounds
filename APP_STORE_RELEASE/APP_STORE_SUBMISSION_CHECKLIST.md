@@ -7,8 +7,8 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [ ] **Have a trademark attorney check Tinestead.** Read `LEGAL_CLEARANCE_REPORT.md`. You can test on TestFlight by yourself before this is settled. Nobody else should see the app until it is.
 - [x] The bundle ID: `io.github.ebkuniyuki.outdoors`, without the game's name in it.
 - [x] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.
-- [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities. Apple turns In-App Purchase on by itself, and the app uses it.
-- [ ] The same App ID needs **Declared Age Range** switched on before the next TestFlight build (developer.apple.com > Identifiers > the app > Capabilities). Without it the build stops before sending anything.
+- [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities at first. Apple turns In-App Purchase on by itself, and the app uses it.
+- [x] **Declared Age Range** is switched on for the same App ID (2026-12-24, confirmed after reloading Apple's page). The TestFlight build stops without it.
 - [x] The app's page in App Store Connect. Made on 24 December 2026: iOS, English (U.S.), SKU `outdoors-ios-1`. Apple accepted the name `Tinestead: Hunting Simulator`. That is not a trademark check.
 - [ ] **Stop: Paid Apps Agreement.** App Store Connect > Business. Sign it, then enter your bank and tax details yourself. Never send them to anyone in chat.
 - [x] Make the six purchases with the values in `PURCHASES.md`. Drafts since 24 December 2026, not submitted. They only work once the agreement above says **Active**.
