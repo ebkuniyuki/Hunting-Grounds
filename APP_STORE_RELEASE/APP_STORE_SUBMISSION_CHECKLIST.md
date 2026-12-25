@@ -10,7 +10,7 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities. Apple turns In-App Purchase on by itself, and the app uses it.
 - [x] The app's page in App Store Connect. Made on 24 December 2026: iOS, English (U.S.), SKU `outdoors-ios-1`. Apple accepted the name `Tinestead: Hunting Simulator`. That is not a trademark check.
 - [ ] **Stop: Paid Apps Agreement.** App Store Connect > Business. Sign it, then enter your bank and tax details yourself. Never send them to anyone in chat.
-- [ ] Make the six purchases with the values in `PURCHASES.md`. Product IDs can never be changed or used again.
+- [x] Make the six purchases with the values in `PURCHASES.md`. Drafts since 24 December 2026, not submitted. They only work once the agreement above says **Active**.
 
 ## TestFlight, on your own phone
 - [x] Way A in `IOS_SETUP.md`. The first build, 1.0.0 (5), went to Apple on 24 December 2026.

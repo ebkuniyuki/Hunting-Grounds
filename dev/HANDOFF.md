@@ -21,6 +21,7 @@ Cut from `wilderness` after living maps. The player's brief asks for an App Stor
 - **Play it on an iPad or phone over Wi-Fi:** `node ipad.mjs` serves only the game and writes speed and errors to `test/out/ipad.log`.
 - **Cloud builds:** `d12bf23` and `8cf9977` never ran, because GitHub had no `xcode-27` Mac free. `7e76340` compiled and passed the simulator checks on `macos-26-intel`, about 25 minutes in all; `macos-26` and `macos-15` were never free, so GitHub marks that run as failed. Both jobs now ask for `macos-26-intel`. `2069e89`, with the name Tinestead, passed everything there in 25 minutes (run 51709517842). If that dries up, change the label. Pictures and the build log need a GitHub sign-in to download.
 - **TestFlight:** tag `testflight-1` (`fe079d8`) was signed and sent as 1.0.0 (5) by `app/scripts/testflight.sh` (run 51715472880, five minutes). For the next one push `testflight-2`, only with the player's word. The build number is the run number of the workflow.
+- **App Store Connect (2026-12-24):** the six purchases are drafts, see `PURCHASES.md`.
 - **Not checked:** a real device, a real purchase, most of the Swift code. See `APP_STORE_RELEASE/TESTING_REPORT.md`.
 - **Lessons:** hook `Object.getPrototypeOf(HG)`, never `HG` itself, or developer mode's own hooks stop working. "exit 0" from a mission bot only means no crash; read the outcome line.
 

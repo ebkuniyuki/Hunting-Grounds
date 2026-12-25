@@ -3,11 +3,12 @@
 Everything here is in the iPhone and iPad app only. The web version keeps its practice store, where nothing costs money.
 In the app: Shop > Tokens and looks.
 
-## What to enter in App Store Connect
-Your app > Monetization > In-App Purchases > +. **Copy the product IDs exactly.** They can never be changed, and a deleted one can never be used again.
+## What is in App Store Connect
+**All six were created as drafts on 24 December 2026** and checked after reloading each page: ID, type, US price, name, description, reviewer picture. Nothing has been submitted.
+They are under your app > Monetization > In-App Purchases. **Never delete one:** a product ID can never be changed or used again.
 The number at the end of a token ID is the number of tokens the player gets. The app reads it from there.
 
-| Type | Reference name | Product ID | Display name | Description | Suggested price (US) |
+| Type | Reference name | Product ID | Display name | Description | Price (US) |
 |---|---|---|---|---|---|
 | Consumable | Tokens 50 | `io.github.ebkuniyuki.outdoors.tokens.50` | Pouch of tokens | 50 tokens to trade for game money | $0.99 |
 | Consumable | Tokens 300 | `io.github.ebkuniyuki.outdoors.tokens.300` | Box of tokens | 300 tokens to trade for game money | $4.99 |
@@ -18,7 +19,8 @@ The number at the end of a token ID is the number of tokens the player gets. The
 
 The app shows whatever price you set, in each player's own money. You can change prices later without a new version.
 Apple keeps a share of each sale. Look up its Small Business Program, which has a lower share and needs an application.
-**Picture for the reviewer:** one for each, in `APP_STORE_ASSETS/purchases/` (use `review-tokens.png` for all three sizes). They show the suggested prices. Take new ones if you change them.
+**Countries:** all 175 are ticked. A purchase can still only be bought where the app itself is sold.
+**Picture for the reviewer:** one for each, in `APP_STORE_ASSETS/purchases/` (`review-tokens.png` for all three sizes). They show these prices. Take new ones if you change them. After uploading one, wait until "Processing" is gone and reload the page: one was lost the first time.
 Family Sharing: leave it off. It cannot be turned off again once it is on.
 
 ## How it works
@@ -30,4 +32,4 @@ Family Sharing: leave it off. It cannot be turned off again once it is on.
 - **Refunds:** a refunded pack goes away. Refunded tokens are taken back as far as they are left.
 
 ## Not tested
-A real purchase. That needs the app page, these six products, the signed agreement and a TestFlight build.
+A real purchase. The app page, the products and a TestFlight build exist. Apple also wants the Paid Apps Agreement to be **Active** before purchases can be tested, and that needs the bank and tax details. Changes to a product can take an hour to reach the test store.
