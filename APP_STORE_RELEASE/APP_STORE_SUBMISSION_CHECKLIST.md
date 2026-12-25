@@ -38,7 +38,7 @@ Nobody has been able to test these yet.
 ## Before you submit
 - [x] `privacy.html` is online (`8f4e9cc` on `main`, 24 December 2026).
 - [ ] Read it once more yourself. It is a draft, not legal advice.
-- [ ] Put the newer `privacy.html` online. It now explains the age check, and the page on the web does not yet.
+- [x] The newer `privacy.html`, which explains the age check, is online (25 December 2026, `c87e574` on `main`; only that file changed).
 - [ ] Ask the attorney the three questions under "Age laws" in `PRIVACY_AND_COMPLIANCE.md`.
 - [ ] Choose a support address where people can reach you.
 - [ ] App Store Connect > App Information: age rating questions, content rights ("does not contain third-party content" is not right, because of the open-source parts: say yes, and that you have the rights).

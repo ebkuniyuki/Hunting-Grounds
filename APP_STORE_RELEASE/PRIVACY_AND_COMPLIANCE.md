@@ -15,7 +15,7 @@ The age check below does not change this answer. Apple counts data as collected 
 
 **What you must do for the policy.** It has to be on the web before you submit.
 1. Read `privacy.html` and change anything you do not agree with. It is a draft, not legal advice.
-2. It has been online at that address since 24 December 2026. A change to `privacy.html` has to go to `main` to show there.
+2. It has been online at that address since 24 December 2026, with the age check explained since 25 December. A change to `privacy.html` has to go to `main` to show there.
 3. Decide how people can reach you. The draft uses the public issues page. Apple wants a support address where people can really contact you, so a separate email address made for the game would be safer.
 
 ## Checklist
@@ -58,7 +58,7 @@ Apple's page: https://developer.apple.com/support/age-assurance/ (read 24 Decemb
 ## Not confirmed
 - Apple's page about "required reason" functions could not be read from here. The app's own code and Capacitor's code use none that I know of. Apple emails after an upload if something is missing.
 - **Xcode (confirmed on Apple's pages, 24 December 2026):** uploads need Xcode 26 since 28 April 2026, which this project uses. **From April 2027 uploads need the iOS 27 SDK (Xcode 27).** Any upload after that means moving to Xcode 27 and Capacitor 9.
-- **Privacy page, 24 December 2026:** the address the app links to opens and shows the same text as `privacy.html`.
+- **Privacy page, 24 December 2026:** the address the app links to opens and shows the same text as `privacy.html`. Checked again on 25 December 2026 after the age check was added, and the game on the website was unchanged.
 
 ## Left for you
 1. Sign the **Paid Apps Agreement** in App Store Connect > Business, and fill in your bank and tax details there yourself. Apple needs it active before purchases can be submitted or sold.
