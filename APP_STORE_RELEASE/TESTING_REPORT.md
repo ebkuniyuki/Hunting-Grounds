@@ -39,6 +39,8 @@ Two runs on a Mac at GitHub, Xcode 26, with the same results: version `7e76340` 
 | It starts and is still open after 40 seconds | Passed | Passed |
 | Going to the home screen writes a readable career file | Passed | Passed |
 
+**With the age check** (`9903260`, 25 December 2026 UTC, [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51723698598)): the same three checks passed on both, with no warnings. The app also does not depend on Apple's age feature, so iOS versions without it should still start. No older iOS was tried.
+
 GitHub marks the first run as failed, because two spare Macs were never free. The one that ran passed every step. The second run is marked as passed. The pictures from both have **not been looked at**, so nobody has seen the new icon, name and launch screen on a phone yet. Nobody played the app there: no touch, hunt, sound, speed or purchase was tested.
 
 ## Signing and sending to Apple
@@ -47,7 +49,7 @@ Tag `testflight-1` (`fe079d8`), 24 December 2026: [the run](https://github.com/e
 ## Not performed
 - **A real purchase.** The stand-in answers the way the Swift code is meant to. Apple's own part, and the wallet in the keychain, have never run.
 - Most of the native Swift code: the share sheet, files in and out, vibration, heat, low power and purchases. Only starting up and writing a career have run.
-- **The age check on Apple's side.** `AgeCheck.swift` was written from Apple's documentation on a PC and has **not been compiled yet**. The new signing step ran only with stand-ins for Apple's tools.
+- **The age check on Apple's side.** `AgeCheck.swift` compiles, but iOS has never been asked for a real age range. That needs a signed build and a sandbox account on iOS 26.2 or newer. The new signing step ran only with stand-ins for Apple's tools.
 - Screen readers beyond button names. Languages other than English.
 
 ## Needs a real iPhone or iPad
