@@ -14,8 +14,8 @@ In order. Steps marked **Stop** need a decision that only you can make.
 
 ## TestFlight, on your own phone
 - [x] Way A in `IOS_SETUP.md`. The first build, 1.0.0 (5), went to Apple on 24 December 2026.
-- [ ] Wait for Apple's email that processing is done. Read any warning in it.
-- [ ] App Store Connect > your app > TestFlight > Internal Testing > + > add yourself. Internal testers need no review.
+- [x] Apple finished processing build 5 within minutes. Still read any warning in its email.
+- [x] Internal group "Owner", with you as the only tester. New builds reach it by themselves.
 - [ ] Install Apple's TestFlight app on the iPhone, open the invitation, install the game.
 - [ ] Play with the list below. To report something in TestFlight, take a screenshot in the game and tap Share Beta Feedback.
 
