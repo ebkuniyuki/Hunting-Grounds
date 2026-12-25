@@ -2,7 +2,8 @@ import UIKit
 import Capacitor
 
 /// What the game asks of the device: career files, the share sheet, vibration, a screen that stays on,
-/// word of heat, low power, low memory and leaving the screen, and purchases through the App Store (Purchases.swift).
+/// word of heat, low power, low memory and leaving the screen, and purchases through the App Store (Purchases.swift),
+/// and the player's age group where a law asks for it (AgeCheck.swift).
 /// It collects nothing. Only the App Store itself uses the network.
 @objc(GameHost)
 final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
@@ -19,6 +20,7 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "awake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "state", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saved", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "age", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
@@ -175,6 +177,13 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
     }
 
     // MARK: - Purchases
+
+    @objc func age(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let screen = self.bridge?.viewController else { return call.resolve(["state": "none"]) }
+            call.resolve(await AgeCheck.ask(over: screen))
+        }
+    }
 
     @objc func products(_ call: CAPPluginCall) {
         let ids = call.getArray("ids", String.self) ?? []

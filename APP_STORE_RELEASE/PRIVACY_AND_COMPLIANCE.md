@@ -11,6 +11,8 @@ Read against Apple's App Review Guidelines as updated 16 October 2026. "Checked"
 
 Why "No" is true: the app itself makes no web requests and has no analytics or ad code, no account and no permissions. Purchases go through Apple, on the device. Nothing about them is sent to you or anyone else by the app. A test fails if the page asks for any web address. The privacy manifest `PrivacyInfo.xcprivacy` says the same.
 
+The age check below does not change this answer. Apple counts data as collected when it leaves the device, and the age group stays on it.
+
 **What you must do for the policy.** It has to be on the web before you submit.
 1. Read `privacy.html` and change anything you do not agree with. It is a draft, not legal advice.
 2. It has been online at that address since 24 December 2026. A change to `privacy.html` has to go to `main` to show there.
@@ -34,6 +36,24 @@ Why "No" is true: the app itself makes no web requests and has no analytics or a
 | 5.1.1 Privacy policy | In App Store Connect and inside the app | In Settings > About this game. Needs the page to be live |
 | 5.2 Other people's rights | Only content you may use | Renamed to Tinestead. An attorney should check it. Everything else is in the licensing audit |
 | Export rules | Encryption question | No encryption of its own. `ITSAppUsesNonExemptEncryption` is set to No |
+
+## Age laws
+Apple's page: https://developer.apple.com/support/age-assurance/ (read 24 December 2026). In some places an app must check the player's age group through Apple. Texas shares it for Apple Accounts made since 4 June 2026, California for accounts made from 1 January 2027. Utah, Louisiana and Alabama are "coming soon". Apple says this does not change App Review. You are responsible for following the law.
+
+**What the app does** (added 24 December 2026)
+- At every start it asks iOS whether a law applies to this player. If not, nothing more happens and nothing is shown.
+- If one does, iOS tells the app an age range, such as 13 to 15. In some places iOS may ask the player first.
+- **Under 13:** nothing on the "Tokens and looks" page can be bought. Things already paid for keep working. The rest of the game is the same.
+- **13 to 17, and when iOS gives no answer:** buying works, with a line that says to ask a parent or guardian. In Texas, Apple itself asks the parent to approve every purchase.
+- **18 and older:** no change.
+- The range is never stored and never sent. It is only used on the page that costs real money.
+
+**Ask the attorney**
+1. Is this enough for Texas (Business & Commerce Code chapter 121) and California, for a hunting game with purchases?
+2. Should buying also be closed for players of 13 to 17, or when iOS gives no answer?
+3. Texas also asks for an age rating with reasons for the app and for each purchase. Is Apple's age rating form enough?
+
+**Later updates:** a law can ask for a parent's consent again after a "significant change", such as a new kind of purchase, a new age rating or new data. Version 1.0 has none. Check this before each update. Apple's tool for it is PermissionKit, and it is not built in.
 
 ## Not confirmed
 - Apple's page about "required reason" functions could not be read from here. The app's own code and Capacitor's code use none that I know of. Apple emails after an upload if something is missing.

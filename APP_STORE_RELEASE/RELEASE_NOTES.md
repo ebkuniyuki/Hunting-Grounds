@@ -13,6 +13,7 @@ First version for iPhone and iPad. The game inside is the web game 2.1.
 - The screen stays on during a hunt. The game pauses and saves when you leave it.
 - Eases off when the device gets hot or is in Low Power Mode.
 - Optional purchases through Apple: tokens to trade for game money, and three packs that only change how things look. See `PURCHASES.md`.
+- Checks the player's age group through iOS where a law asks for it. Players under 13 cannot buy anything there.
 
 **Different from the website**
 - No developer mode, no practice store, no install or update buttons.

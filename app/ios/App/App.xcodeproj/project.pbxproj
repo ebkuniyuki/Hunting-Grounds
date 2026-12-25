@@ -20,6 +20,7 @@
 		4847B00302600000000A1000 /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A1000 /* GameViewController.swift */; };
 		4847B00302600000000A2000 /* GameHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A2000 /* GameHost.swift */; };
 		4847B00302600000000A3000 /* CareerFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A3000 /* CareerFiles.swift */; };
+		4847B00302600000000A8000 /* AgeCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A8000 /* AgeCheck.swift */; };
 		4847B00302600000000A7000 /* Wallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A7000 /* Wallet.swift */; };
 		4847B00302600000000A6000 /* Purchases.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A6000 /* Purchases.swift */; };
 		4847B00302600000000A4000 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4847F00302600000000A4000 /* PrivacyInfo.xcprivacy */; };
@@ -40,6 +41,8 @@
 		4847F00302600000000A1000 /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
 		4847F00302600000000A2000 /* GameHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHost.swift; sourceTree = "<group>"; };
 		4847F00302600000000A3000 /* CareerFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareerFiles.swift; sourceTree = "<group>"; };
+		4847F00302600000000A8000 /* AgeCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgeCheck.swift; sourceTree = "<group>"; };
+		4847F00302600000000A9000 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		4847F00302600000000A7000 /* Wallet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wallet.swift; sourceTree = "<group>"; };
 		4847F00302600000000A6000 /* Purchases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Purchases.swift; sourceTree = "<group>"; };
 		4847F00302600000000A4000 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -84,6 +87,8 @@
 				4847F00302600000000A3000 /* CareerFiles.swift */,
 				4847F00302600000000A6000 /* Purchases.swift */,
 				4847F00302600000000A7000 /* Wallet.swift */,
+				4847F00302600000000A8000 /* AgeCheck.swift */,
+				4847F00302600000000A9000 /* App.entitlements */,
 				4847F00302600000000A4000 /* PrivacyInfo.xcprivacy */,
 				9575E844302683A6004C1ED7 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -188,6 +193,7 @@
 				4847B00302600000000A3000 /* CareerFiles.swift in Sources */,
 				4847B00302600000000A6000 /* Purchases.swift in Sources */,
 				4847B00302600000000A7000 /* Wallet.swift in Sources */,
+				4847B00302600000000A8000 /* AgeCheck.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -318,6 +324,7 @@
 			baseConfigurationReference = 4847F00302600000000A5000 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -326,6 +333,11 @@
 					"@executable_path/Frameworks",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					DeclaredAgeRange,
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
@@ -338,12 +350,18 @@
 			baseConfigurationReference = 4847F00302600000000A5000 /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					DeclaredAgeRange,
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

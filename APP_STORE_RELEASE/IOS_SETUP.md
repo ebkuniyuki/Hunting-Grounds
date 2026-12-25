@@ -25,7 +25,7 @@ Keep these in your own accounts. Never paste them into a chat.
 | Thing | Where to find it |
 |---|---|
 | Team ID, 10 letters and digits | developer.apple.com > Account > Membership details |
-| App ID | developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > + > App IDs > App. Choose Explicit and type the bundleId. No capabilities need ticking |
+| App ID | developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > + > App IDs > App. Choose Explicit and type the bundleId. Tick **Declared Age Range**. Nothing else is needed |
 | The app's page | Made on 24 December 2026, SKU `outdoors-ios-1` |
 | An API key, for way A only | App Store Connect > Users and Access > Integrations > App Store Connect API. The first time, press Request Access and accept Apple's terms. Then Team Keys > Generate API Key. It downloads once, as a `.p8` file |
 
@@ -53,9 +53,11 @@ The recipe is `.github/workflows/ios.yml`.
 | `CareerFiles.swift` | Careers as files in Application Support, written whole or not at all, with three earlier copies |
 | `Purchases.swift` | Prices, buying, restoring and refunds through Apple's StoreKit. Believes only purchases with Apple's signature |
 | `Wallet.swift` | Tokens that were paid for, kept in a file and in the keychain. Each purchase and each trade counts once |
+| `AgeCheck.swift` | Asks iOS for the player's age range, only where a law asks for it. Needs iOS 26.2. Older iOS starts without it |
+| `App.entitlements` | The right to ask for that range. `testflight.sh` checks that it survives signing |
 | `PrivacyInfo.xcprivacy` | Says that nothing is collected |
 
-No permission questions are ever shown, because the app uses none.
+The app itself asks for no permissions. Where a law asks for the age check, iOS may show its own question about sharing an age range.
 
 ## Room for later
 - **iCloud:** every career is one text with its own time stamp, and the newest wins. A sync only has to move that text.

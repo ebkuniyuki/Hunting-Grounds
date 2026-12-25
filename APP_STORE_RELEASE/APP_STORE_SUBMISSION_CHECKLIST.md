@@ -8,6 +8,7 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [x] The bundle ID: `io.github.ebkuniyuki.outdoors`, without the game's name in it.
 - [x] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.
 - [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities. Apple turns In-App Purchase on by itself, and the app uses it.
+- [ ] The same App ID needs **Declared Age Range** switched on before the next TestFlight build (developer.apple.com > Identifiers > the app > Capabilities). Without it the build stops before sending anything.
 - [x] The app's page in App Store Connect. Made on 24 December 2026: iOS, English (U.S.), SKU `outdoors-ios-1`. Apple accepted the name `Tinestead: Hunting Simulator`. That is not a trademark check.
 - [ ] **Stop: Paid Apps Agreement.** App Store Connect > Business. Sign it, then enter your bank and tax details yourself. Never send them to anyone in chat.
 - [x] Make the six purchases with the values in `PURCHASES.md`. Drafts since 24 December 2026, not submitted. They only work once the agreement above says **Active**.
@@ -30,11 +31,14 @@ Nobody has been able to test these yet.
 - [ ] Bring your career from the website: copy its save code there, paste it here.
 - [ ] Turn on Airplane Mode and play.
 - [ ] Shop > Tokens and looks. Purchases are free in TestFlight. Buy each one, trade tokens, delete the game, install it again: are the tokens still there, and does Restore bring the packs back?
+- [ ] The age check, on iOS 26.2 or newer: Settings > Developer > Sandbox Apple Account > Manage > Age Assurance. Choose "Under 13", start the game again and open Shop > Tokens and looks: nothing can be bought. Choose "18+": everything can.
 - [ ] Turn the phone while playing. Try an iPad if you can borrow one.
 
 ## Before you submit
 - [x] `privacy.html` is online (`8f4e9cc` on `main`, 24 December 2026).
 - [ ] Read it once more yourself. It is a draft, not legal advice.
+- [ ] Put the newer `privacy.html` online. It now explains the age check, and the page on the web does not yet.
+- [ ] Ask the attorney the three questions under "Age laws" in `PRIVACY_AND_COMPLIANCE.md`.
 - [ ] Choose a support address where people can reach you.
 - [ ] App Store Connect > App Information: age rating questions, content rights ("does not contain third-party content" is not right, because of the open-source parts: say yes, and that you have the rights).
 - [x] App Privacy: "No, we do not collect data from this app" is published, with the policy address (24 December 2026). If the app ever starts to send data anywhere, change this answer and the privacy page first.

@@ -3,6 +3,11 @@
 #   bash scripts/simulator.sh path/to/App.app
 set -euo pipefail
 app="$1"; id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist"); mkdir -p shots; bad=0
+# iOS before 26 has no DeclaredAgeRange. If the app insisted on it, it would not start there
+case "$(otool -l "$app/App" | grep -B2 'DeclaredAgeRange.framework' || true)" in
+  *LC_LOAD_WEAK_DYLIB*) echo "Age check: in the app, and older iOS can start without it";;
+  *) echo "::error::DeclaredAgeRange is missing or not optional"; bad=1;;
+esac
 pick() { xcrun simctl list devices available -j | python3 -c "import json,sys
 d=[x for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for x in l if x['name'].startswith(sys.argv[1])]
 print(d[-1]['udid'] if d else '')" "$1"; }

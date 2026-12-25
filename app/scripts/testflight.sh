@@ -27,6 +27,8 @@ auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKey
 opts() { cp ExportOptions.plist "$tmp/$1.plist"; /usr/libexec/PlistBuddy -c "Add :teamID string $team" -c "Set :destination $1" "$tmp/$1.plist"; }
 
 run Build xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$tmp/App.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+# An unsigned app says nothing about the rights it needs, and the export only keeps rights that the app already names
+run Rights codesign --force --sign - --entitlements App/App.entitlements "$tmp/App.xcarchive/Products/Applications/App.app"
 opts export
 run Sign xcodebuild -exportArchive -archivePath "$tmp/App.xcarchive" -exportOptionsPlist "$tmp/export.plist" -exportPath "$tmp/ipa" "${auth[@]}"
 
@@ -36,6 +38,7 @@ codesign --verify --deep --strict "$app" 2> /dev/null || stop "The signature on 
 rights=$(codesign -d --entitlements - --xml "$app" 2> /dev/null || true); bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 [[ "$rights" == *"<key>application-identifier</key>"*"$team.$bundle"* ]] || stop "The signed app has no identifier of its own"
 [[ "$rights" == *"beta-reports-active"* ]] || stop "The signed app is not marked for TestFlight"
+[[ "$rights" == *"<key>com.apple.developer.declared-age-range</key>"* ]] || stop "The signed app may not ask for an age group. Switch on Declared Age Range for the app ID"
 echo "Signature and rights: fine"
 
 opts upload
