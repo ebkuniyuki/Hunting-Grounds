@@ -46,10 +46,12 @@ GitHub marks the first run as failed, because two spare Macs were never free. Th
 ## Signing and sending to Apple
 Tag `testflight-1` (`fe079d8`), 24 December 2026: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51715472880) built, signed and sent version 1.0.0, build 5 in under five minutes. Before sending, it checked that the signature is whole and that the app has its own identifier and the TestFlight mark. App Store Connect lists the build. Nobody has opened a signed build on a real device yet.
 
+Tag `testflight-2` (`9903260`), 24 December 2026: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51735084884) built, signed and sent version 1.0.0, build 7 in six and a half minutes. The new signing step worked with Apple's real tools: before sending, the script confirmed that the signed app has the right to ask for an age range. App Store Connect finished processing the build and lists it in the Owner group. It has not been opened on a real device yet.
+
 ## Not performed
 - **A real purchase.** The stand-in answers the way the Swift code is meant to. Apple's own part, and the wallet in the keychain, have never run.
 - Most of the native Swift code: the share sheet, files in and out, vibration, heat, low power and purchases. Only starting up and writing a career have run.
-- **The age check on Apple's side.** `AgeCheck.swift` compiles, but iOS has never been asked for a real age range. That needs a signed build and a sandbox account on iOS 26.2 or newer. The new signing step ran only with stand-ins for Apple's tools.
+- **The age check on Apple's side.** Build 7 is signed with the right to ask, but iOS has never been asked for a real age range. That needs build 7 on a device with iOS 26.2 or newer and a sandbox account.
 - Screen readers beyond button names. Languages other than English.
 
 ## Needs a real iPhone or iPad
