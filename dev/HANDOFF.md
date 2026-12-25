@@ -1,4 +1,10 @@
-# Handoff: Hunting Grounds
+# Handoff: Tinestead (was Hunting Grounds)
+
+## The rename (branch `tinestead`, from `ios-release`, 2026-12-24)
+- Name: `dev/shell_head.html`, `dev/shell_tail.html`, `home.js`, `notices.js`, `manifest.webmanifest`, `privacy.html`, `app/app.json`. The App Store name with search words is `storeName` there.
+- Logo: `node art/icon.mjs` in `app/` draws the icons and writes the small mark into `shell_tail.html` between the `mark` notes. Copy the pictures into `Assets.xcassets` after a change. `node art/brand.mjs <folder>` makes the logo files.
+- Kept on purpose: the browser database label `hunting-grounds` (backup copies live there), `hg_save_*`, the old developer code next to the new one, the repository and the web address.
+- Check: `node test/rename.mjs [old commit]` updates a real career from an old version to this one, then tries backup, offline play and both codes.
 
 `main` is the live game. Africa stage 1 went live on 2026-12-22, the wetlands, Wilderness stages 1 to 3 with the 2.0 brief, the wildlife stage, and the seasons, camping, mud and events stage on 2026-12-23, and My Ranch 2.0 with the new shop items on 2026-12-24 (`475decf`), with the ranch fixes (`3620cc2`), the hunting update (`b775c38`) and the ranch update (`686396c`) the same day. Do not merge new work until the player says so. After a merge, run `live.mjs`, `live2.mjs`, `live3.mjs`, `live4.mjs`, `live5.mjs`, `live6.mjs`, `live7.mjs`, `live8.mjs` and `live9.mjs` (`live7` and `live9` start from `test/out/keep_save.json`, made by `node test/keep.mjs make <old page>`).
 

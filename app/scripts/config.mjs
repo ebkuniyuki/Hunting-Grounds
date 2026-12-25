@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const at = (p) => new URL('../' + p, import.meta.url), a = JSON.parse(readFileSync(at('app.json'), 'utf8'));
 if (!/^[A-Za-z0-9.-]+$/.test(a.bundleId) || !/^\d+\.\d+(\.\d+)?$/.test(a.version) || !Number.isInteger(a.build)) throw new Error('Check bundleId, version and build in app.json');
-if (a.name.length > 30) throw new Error('App Store names can have 30 characters at most');
+if (a.name.length > 30 || a.storeName.length > 30) throw new Error('App Store names can have 30 characters at most');
 const build = process.env.BUILD_NUMBER || a.build;
 writeFileSync(at('ios/App/Config.xcconfig'), `// Made by scripts/config.mjs from app.json. Change app.json, not this file.
 APP_DISPLAY_NAME = ${a.name}

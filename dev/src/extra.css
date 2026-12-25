@@ -120,6 +120,7 @@ body.dev #devbtn{display:block}
 #fade{position:fixed;inset:0;background:#0b120d;opacity:0;pointer-events:none}
 .home{display:grid!important;grid-template:"l r" minmax(0,1fr) "p p" auto/minmax(300px,440px) minmax(0,1fr);gap:0 30px;background:linear-gradient(90deg,#0c1710e8 0,#0f1b1399 32%,#0000 58%),linear-gradient(0deg,#0c1710cc 0,#0000 26%);--gold:#dcb667;overflow:hidden}
 .home h1{font-size:clamp(38px,5.4vw,70px);line-height:.92;color:#f3ecd6;margin-bottom:clamp(8px,2.4vh,22px)}
+.tmark{width:.86em;height:1em;flex:none}#boot .tmark{font-size:clamp(84px,20vh,150px)}.home h1{display:flex;align-items:center;gap:.2em}
 .home .hl{grid-area:l;min-height:0;display:flex;flex-direction:column}
 .home .go{display:grid;gap:1px;justify-items:start;text-align:left;background:var(--orange);color:#fff;border-radius:4px;padding:12px 22px 13px;align-self:stretch;max-width:380px}.home .go b{font-size:24px;line-height:1.15}.home .go small{font-size:15.5px;opacity:.92}.home .go:hover,.home .go:focus-visible{background:var(--orange2)}
 .home nav.mains{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin:clamp(8px,2vh,20px) 0 clamp(6px,1.4vh,14px);max-width:420px;justify-items:stretch}.home nav.mains button{font-size:clamp(18px,2.7vh,22px);text-align:left;min-height:44px;padding:4px 0;border-bottom:1px solid #f3ecd62e;color:#f3ecd6;white-space:nowrap}

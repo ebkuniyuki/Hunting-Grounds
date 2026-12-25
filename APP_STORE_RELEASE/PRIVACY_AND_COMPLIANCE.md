@@ -24,7 +24,7 @@ Why "No" is true: the app itself makes no web requests and has no analytics or a
 | 1.3 / age rating | Honest answers | See `APP_STORE_METADATA.md` |
 | 2.1 Complete | No crashes, no placeholders | The page passes the tests in `TESTING_REPORT.md`. **Not checked on a real iPhone** |
 | 2.3 Honest listing | Screenshots of the real app | Pictures come from the app's own page, drawn on a PC. **Replace them with pictures from a device or simulator if they differ** |
-| 2.3.7 Name | 30 characters at most, unique | 15 characters. Close to "Hunting Grounds!", another game |
+| 2.3.7 Name | 30 characters at most, unique | 28 characters. No other app by the name Tinestead was found on 24 December 2026 |
 | 2.5.1 Public APIs | Only Apple's public functions | Fine by reading the code. Apple's upload check has the last word |
 | 2.5.2 Self-contained | No downloaded code | Fine. The whole game is in the app |
 | 2.5.19 Nothing hidden | No hidden or undocumented features | Developer mode and the practice store are **cut out** of the app, not hidden. The build stops if any trace is left |
@@ -32,7 +32,7 @@ Why "No" is true: the app itself makes no web requests and has no analytics or a
 | 2.3.2 Honest about purchases | Say in the description that some things cost extra | Done in `APP_STORE_METADATA.md` |
 | 4.2 More than a website | Must feel like an app | Works offline, own save files, share sheet, vibration, reacts to heat and Low Power Mode, screen stays on in a hunt, iPad and both directions. **Still a reviewer's judgment** |
 | 5.1.1 Privacy policy | In App Store Connect and inside the app | In Settings > About this game. Needs the page to be live |
-| 5.2 Other people's rights | Only content you may use | **Open: the name.** Everything else is in the licensing audit |
+| 5.2 Other people's rights | Only content you may use | Renamed to Tinestead. An attorney should check it. Everything else is in the licensing audit |
 | Export rules | Encryption question | No encryption of its own. `ITSAppUsesNonExemptEncryption` is set to No |
 
 ## Not confirmed

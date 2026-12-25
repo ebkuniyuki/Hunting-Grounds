@@ -1,4 +1,4 @@
-# Turning Hunting Grounds into an app
+# Turning Tinestead into an app
 
 **Update 2026-12-24:** the player chose iPhone and iPad first. That work is on branch `ios-release`, and `APP_STORE_RELEASE/` replaces the steps below for Apple. This page still holds for Android and Windows.
 

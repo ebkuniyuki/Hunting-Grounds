@@ -5,6 +5,7 @@ var SAFE = { store: null, on: !1, top: {}, seen: {}, note: null, wait: {}, last:
 var SAFE_OLD = 3;
 SAFE.store = {
   db: null,
+  /* The label below is where backup copies already live on players' devices. It keeps the old name on purpose: a new one would lose them. */
   open() { return (this.db ||= new Promise((ok, no) => { let q = indexedDB.open(`hunting-grounds`, 1); q.onupgradeneeded = () => q.result.createObjectStore(`careers`); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => no(q.error); })); },
   async run(mode, f) { let db = await this.open(); return new Promise((ok, no) => { let t = db.transaction(`careers`, mode), out = f(t.objectStore(`careers`)); t.oncomplete = () => ok(out?.result); t.onerror = t.onabort = () => no(t.error); }); },
   async read(slot) { let r = await this.run(`readonly`, (s) => s.get(`c${slot}`)); return r ? [r.now, ...(r.old || [])].filter(Boolean) : []; },

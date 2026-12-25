@@ -1,5 +1,5 @@
 // Made by scripts/config.mjs from app.json. Change app.json, not this file.
-APP_DISPLAY_NAME = Hunting Grounds
+APP_DISPLAY_NAME = Tinestead
 PRODUCT_BUNDLE_IDENTIFIER = io.github.ebkuniyuki.outdoors
 MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1

@@ -22,7 +22,7 @@ const css = r('src/extra.css');
 const tail = r('shell_tail.html').replace('</style>', () => (APP ? css.replace(/\/\*[\s\S]*?\*\//g, '') : css) + '</style>');
 let page = head + '<script type="module">' + js + '</script>' + tail;
 if (APP) {
-  if (info.name !== 'Hunting Grounds') page = page.replaceAll('Hunting Grounds', info.name);
+  if (info.name !== 'Tinestead') page = page.replaceAll('Tinestead', info.name);
   const bad = ['GODMODE', 'Developer mode', 'gold tags', 'Test store', 'beforeinstallprompt', 'serviceWorker', 'manifest.webmanifest', 'claude:search', ...(MODE === 'app' ? ['window.HG'] : [])].filter((w) => page.includes(w));
   if (bad.length) { console.error('These must not be in the app: ' + bad.join(', ')); process.exit(1); }
   const to = new URL(MODE === 'app' ? '../app/www/index.html' : 'test/out/app.html', import.meta.url); mkdirSync(new URL('.', to), { recursive: true }); wf(to, page); console.log(MODE, page.length); process.exit(0);

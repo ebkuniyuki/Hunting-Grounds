@@ -1,7 +1,8 @@
 // ===== Developer mode: a test career kept apart from the real ones =====
 // The code can be changed here, or in the developer panel (kept on this device). Anybody can read this file, so the code
 // only keeps the panel out of the way. It is not a lock.
-var DEV_CODE = `HUNTINGGROUNDS-GODMODE`;
+// The code from before the rename still opens it, unless the player has set their own
+var DEV_CODE = `TINESTEAD-GODMODE`, DEV_OLD = `HUNTINGGROUNDS-GODMODE`;
 var DEV0 = {
   god: !1, breath: !1, ammo: !1, noreload: !1, norules: !1, openall: !0, money: !1,
   undetect: !1, freeze: !1, aware: 1, size: 1, trophy: 50, spsp: `whitetail`, spsex: `m`, spn: 1, spd: 40,
@@ -132,7 +133,7 @@ var dbt = (...l) => `<div class="devb">${l.map(([d, n, c = `alt`]) => `<button c
 var spName = (k) => gv[k].name, devSpecies = () => Object.keys(gv).filter((k) => f2[gv[k].plan]).sort((a, b) => spName(a).localeCompare(spName(b))).map((k) => [k, spName(k)]);
 Object.assign(o6.prototype, {
   do_devgate() { if (DEV.ok) return this.do_devdoor(); this.show(`devgate`, `<section class="sheet small">${i6(`Developer access`, ``, `settings`)}<div class="body stack"><p>Enter the developer code to open the test tools.</p><label class="stack"><b>Code</b><input type="text" id="devcode" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn" data-do="devcheck" style="justify-self:start">Unlock</button><p id="devmsg" role="status"></p></div></section>`); },
-  do_devcheck() { let v = this.el.querySelector(`#devcode`).value.trim().toUpperCase(), m = this.el.querySelector(`#devmsg`); if (v !== DEV.code.toUpperCase()) { m.className = `bad`; m.textContent = `That code is not right.`; return; } DEV.ok = !0; devSave(); this.do_devdoor(!0); },
+  do_devcheck() { let v = this.el.querySelector(`#devcode`).value.trim().toUpperCase(), m = this.el.querySelector(`#devmsg`); if (v !== DEV.code.toUpperCase() && !(DEV.code === DEV_CODE && v === DEV_OLD)) { m.className = `bad`; m.textContent = `That code is not right.`; return; } DEV.ok = !0; devSave(); this.do_devdoor(!0); },
   // The way in and out, with what happens to the save spelled out
   do_devdoor(first) {
     let on = devOn(), has = !!hy(`dev`), b = this.sure === `off`;

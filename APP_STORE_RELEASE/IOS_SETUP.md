@@ -14,10 +14,10 @@ This Windows PC can change the game and test its page. It cannot build or sign a
 ## First: your app's identity
 Everything is in `app/app.json`:
 ```json
-{ "name": "Hunting Grounds", "version": "1.0.0", "build": 1,
+{ "name": "Tinestead", "storeName": "Tinestead: Hunting Simulator", "version": "1.0.0", "build": 1,
   "bundleId": "io.github.ebkuniyuki.outdoors", "privacyUrl": "...", "supportUrl": "..." }
 ```
-- **name**: on hold until the trademark question is answered. Changing it here changes it in the whole app.
+- **name**: under the icon and inside the app. **storeName**: what you type as the name in App Store Connect.
 - **bundleId**: chosen on 24 December 2026. It leaves the game's name out on purpose, so the name can still change. The ID can **never** be changed after the first upload.
 
 ## What Apple needs from you

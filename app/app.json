@@ -1,5 +1,6 @@
 {
-  "name": "Hunting Grounds",
+  "name": "Tinestead",
+  "storeName": "Tinestead: Hunting Simulator",
   "version": "1.0.0",
   "build": 1,
   "bundleId": "io.github.ebkuniyuki.outdoors",

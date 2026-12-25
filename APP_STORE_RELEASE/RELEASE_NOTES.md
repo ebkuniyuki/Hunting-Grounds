@@ -3,6 +3,8 @@
 ## App 1.0.0, build 1 (not released)
 First version for iPhone and iPad. The game inside is the web game 2.1.
 
+**New name:** Hunting Grounds is now Tinestead, with a new logo, icon and loading screen. Careers, backup copies and offline play carry over.
+
 **New for iPhone and iPad**
 - Plays fully offline, upright or sideways.
 - Careers are kept as files on the device, with three earlier copies, and are part of the device backup.

@@ -1,4 +1,6 @@
-# Hunting Grounds, source
+# Tinestead, source
+
+The game was called Hunting Grounds until 24 December 2026. The GitHub repository, the website address and the labels that saves are stored under still use the old name on purpose.
 
 The original source was not saved, only the compiled page. `src/game.js` is that compiled game, formatted so it can be edited, so its names are short (`o2` is the player, `u3` a hunt, `C2` an animal, `wv` the world). New work is in readable files:
 

@@ -15,7 +15,7 @@
   }
   // A career as a file, for keeping or moving
   let sv = P.do_saves; P.do_saves = function (...a) { let r = sv.apply(this, a), c = this.el.querySelector(`#code`); if (!c || l6.dev?.on) return r; let d = document.createElement(`div`); d.innerHTML = `<div class="devb"><button class="btn alt sm" data-do="savefile">Save to a file</button><button class="btn alt sm" data-do="openfile">Load from a file</button></div>`; c.closest(`.stack`).append(d.firstChild); return r; };
-  P.do_savefile = function () { let s = this.g.save, a = document.createElement(`a`), u = URL.createObjectURL(new Blob([xy(s)], { type: `text/plain` })); a.href = u; a.download = `hunting-grounds-${(s.name || `hunter`).toLowerCase().replace(/[^a-z0-9]+/g, `-`)}-${dayKey()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); let m = this.el.querySelector(`#smsg`); m && (m.textContent = `Saved to your downloads.`); };
+  P.do_savefile = function () { let s = this.g.save, a = document.createElement(`a`), u = URL.createObjectURL(new Blob([xy(s)], { type: `text/plain` })); a.href = u; a.download = `tinestead-${(s.name || `hunter`).toLowerCase().replace(/[^a-z0-9]+/g, `-`)}-${dayKey()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); let m = this.el.querySelector(`#smsg`); m && (m.textContent = `Saved to your downloads.`); };
   P.do_openfile = function () { let i = document.createElement(`input`); i.type = `file`; i.accept = `.txt,text/plain`; i.onchange = async () => { let f = i.files[0]; if (!f || f.size > 8e6) return; let c = this.el.querySelector(`#code`); c && ((c.value = await f.text()), this.do_import()); }; i.click(); };
   // The new version is already on the device by the time this shows; it only needs a restart
   if (!__APP__) {

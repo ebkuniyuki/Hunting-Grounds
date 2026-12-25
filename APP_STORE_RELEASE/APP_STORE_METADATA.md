@@ -1,14 +1,15 @@
 # App Store listing
 
-Ready to paste. Character counts were checked by a script. The name is on hold, see the licensing audit.
+Ready to paste. Character counts were checked by a script. The game was renamed on 24 December 2026. Have a trademark attorney check the new name before anyone else sees the app.
 
 ## Name (30 at most)
 ```
-Hunting Grounds
+Tinestead: Hunting Simulator
 ```
+On the home screen of the phone the app is just called Tinestead.
 ## Subtitle (30 at most)
 ```
-Track, hunt, build your ranch
+Deer, safari & your own ranch
 ```
 ## Promotional text (170 at most)
 ```
@@ -18,7 +19,7 @@ Nine wild maps from Texas to the Luangwa. Read the wind, follow the tracks, brin
 ```
 Read the wind. Follow the tracks. Take the shot, or take the picture.
 
-Hunting Grounds is a hunting and outdoors game that you can play anywhere, with no signal and no account.
+Tinestead is a hunting and outdoors game that you can play anywhere, with no signal and no account.
 
 HUNT NINE WILD PLACES
 Stalk whitetail in the Texas brush, elk in the Colorado high country, ducks in the southern wetlands, and kudu, buffalo and more across six African regions. 53 kinds of animals feed, drink, rest and move by the hour, the weather and the season. Herds remember. Take too many and they thin out. Leave them be and they come back.
@@ -46,7 +47,7 @@ Optional purchases: tokens to trade for game money, and packs that only change h
 ```
 ## Keywords (100 at most, commas and no spaces)
 ```
-deer,safari,africa,elk,rifle,bow,wildlife,photo,simulator,texas,offline,tracking,camping,duck,trophy
+hunter,animal,offline,wild,shooting,rifle,bow,elk,duck,africa,wildlife,photo,trophy,tracking,farm
 ```
 ## What's New
 Not asked for on a first version. For the next one, start from `RELEASE_NOTES.md`.
@@ -71,7 +72,7 @@ Expect 13+ or higher. Set the higher one if in doubt.
 
 ## Notes for the reviewer
 ```
-Hunting Grounds is a complete offline game. No account or connection is needed.
+Tinestead is a complete offline game. No account or connection is needed.
 Hunting is shown without gore: an animal lies down, and a trail is small marks on the ground. Protected animals cannot be hunted, only photographed. Photo safari on the main menu has no hunting at all.
 Purchases: main menu > Shop > Tokens and looks (the last tab). Tokens trade for game money. Packs only change looks. "Restore purchases" is on the same page.
 Dollar amounts elsewhere in the game are game money.
@@ -80,7 +81,7 @@ To see the main parts quickly: on the main menu, tap New hunt for a mission, Pho
 ## Addresses
 | Field | Value | State |
 |---|---|---|
-| Privacy policy | https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html | Live only after a merge into `main` |
+| Privacy policy | https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html | Live only after a merge into `main`. The address still holds the old name |
 | Support | https://github.com/ebkuniyuki/Hunting-Grounds/issues | Exists. A page or email for the game is better |
 | Marketing | leave empty, or the web game | Optional |
 | Copyright | 2026 and your legal name | You fill this in |
