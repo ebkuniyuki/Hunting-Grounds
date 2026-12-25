@@ -26,8 +26,8 @@ Keep these in your own accounts. Never paste them into a chat.
 |---|---|
 | Team ID, 10 letters and digits | developer.apple.com > Account > Membership details |
 | App ID | developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > + > App IDs > App. Choose Explicit and type the bundleId. No capabilities need ticking |
-| The app's page | App Store Connect > Apps > + > New App. iOS, English, your bundle ID, any SKU such as `hg-ios-1` |
-| An API key, for way A only | App Store Connect > Users and Access > Integrations > App Store Connect API > Team Keys. It downloads once, as a `.p8` file |
+| The app's page | Made on 24 December 2026, SKU `outdoors-ios-1` |
+| An API key, for way A only | App Store Connect > Users and Access > Integrations > App Store Connect API. The first time, press Request Access and accept Apple's terms. Then Team Keys > Generate API Key. It downloads once, as a `.p8` file |
 
 For way A the key has to be allowed to sign with Apple's cloud certificates. The Admin role can do this. I have not tested which smaller roles can.
 

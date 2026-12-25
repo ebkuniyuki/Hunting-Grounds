@@ -8,7 +8,7 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [x] The bundle ID: `io.github.ebkuniyuki.outdoors`, without the game's name in it.
 - [x] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.
 - [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities. Apple turns In-App Purchase on by itself, and the app uses it.
-- [ ] App Store Connect > Apps > + > New App. Name: `Tinestead: Hunting Simulator`. Apple tells you here whether the name is free.
+- [x] The app's page in App Store Connect. Made on 24 December 2026: iOS, English (U.S.), SKU `outdoors-ios-1`. Apple accepted the name `Tinestead: Hunting Simulator`. That is not a trademark check.
 - [ ] **Stop: Paid Apps Agreement.** App Store Connect > Business. Sign it, then enter your bank and tax details yourself. Never send them to anyone in chat.
 - [ ] Make the six purchases with the values in `PURCHASES.md`. Product IDs can never be changed or used again.
 
