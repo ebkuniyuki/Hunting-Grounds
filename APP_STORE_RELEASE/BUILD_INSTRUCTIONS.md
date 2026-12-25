@@ -41,4 +41,4 @@ xcodebuild -exportArchive -archivePath ../../build/App.xcarchive -exportOptionsP
 | Command | Run? |
 |---|---|
 | Everything under "On any computer" | Yes, on this PC |
-| Everything under "On a Mac" | **No. There is no Mac here.** The first cloud build will show whether it works |
+| Everything under "On a Mac" | The simulator build and `simulator.sh`: yes, on a Mac at GitHub on 24 December 2026. Signing, archiving and uploading: **no** |

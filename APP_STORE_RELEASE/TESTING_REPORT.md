@@ -1,6 +1,6 @@
 # Testing report
 
-24 December 2026, on a Windows PC with Chrome. **No iPhone, iPad, Mac or simulator was used.** Chrome is not Safari, so an iPhone can still behave differently.
+24 December 2026, on a Windows PC with Chrome. **No real iPhone or iPad was used.** Chrome is not Safari, so an iPhone can still behave differently. The app was also compiled and started once on a Mac at GitHub: see "On a simulated iPhone and iPad".
 
 ## Passed
 | What | Result |
@@ -30,10 +30,20 @@
 - The bots are placed near animals in Texas, Colorado and the wetlands. They walk the whole way behind the guide in Africa. They do not show how hard a mission feels.
 - In the shop on a small phone, the row of departments scrolls sideways. That is on purpose.
 
+## On a simulated iPhone and iPad
+One run on a Mac at GitHub, 24 December 2026, version `7e76340`, Xcode 26: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51689937201).
+| Check | iPhone | iPad |
+|---|---|---|
+| The app compiles, without signing | Passed | Passed |
+| It starts and is still open after 40 seconds | Passed | Passed |
+| Going to the home screen writes a readable career file | Passed | Passed |
+
+GitHub marks the whole run as failed, because two spare Macs were never free. The one that ran passed every step. Its pictures have **not been looked at**. Nobody played the app there: no touch, hunt, sound, speed or purchase was tested.
+
 ## Not performed
-- **Compiling the iPhone app.** The project files were checked for structure only: every reference exists, brackets match, the XML files are well formed.
+- **Signing the app and sending it to Apple.** That needs the owner's keys.
 - **A real purchase.** The stand-in answers the way the Swift code is meant to. Apple's own part, and the wallet in the keychain, have never run.
-- The native Swift code has never run. It was read against Capacitor's source.
+- Most of the native Swift code: the share sheet, files in and out, vibration, heat, low power and purchases. Only starting up and writing a career have run.
 - Screen readers beyond button names. Languages other than English.
 
 ## Needs a real iPhone or iPad
