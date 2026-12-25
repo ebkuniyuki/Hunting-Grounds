@@ -42,7 +42,7 @@ Nobody has been able to test these yet.
 - [ ] Ask the attorney the three questions under "Age laws" in `PRIVACY_AND_COMPLIANCE.md`.
 - [ ] Choose a support address where people can reach you.
 - [x] Content rights: "Yes, it contains third-party content, and I have the necessary rights" (saved 25 December 2026, because of the open-source parts).
-- [ ] App Store Connect > App Information: the age rating questions. The answers are in `APP_STORE_METADATA.md`.
+- [x] App Store Connect > App Information: the age rating is saved as 13+ (25 December 2026). The answers are in `APP_STORE_METADATA.md`, with one suggested change: realistic violence "Infrequent".
 - [x] App Privacy: "No, we do not collect data from this app" is published, with the policy address (24 December 2026). If the app ever starts to send data anywhere, change this answer and the privacy page first.
 - [x] Pricing and Availability: $0.00, United States only (saved 25 December 2026). Apple switched on Apple silicon Macs and Apple Vision Pro by itself. The game was never tried on either, so decide before you submit.
 - [x] The texts, category and 20 screenshots are in the draft.
