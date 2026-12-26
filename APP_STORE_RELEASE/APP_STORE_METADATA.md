@@ -58,7 +58,7 @@ Not asked for on a first version. For the next one, start from `RELEASE_NOTES.md
 Games. First: Simulation. Second: Adventure.
 
 ## Price
-Free, with purchases inside: three sizes of tokens and three packs of looks. IDs, names, prices and pictures to enter are in `PURCHASES.md`.
+Free, with purchases inside: three sizes of tokens and four packs of looks. IDs, names, prices and pictures to enter are in `PURCHASES.md`.
 
 ## Age rating answers
 Saved on 25 December 2026: **13+** (Vietnam 16+, Brazil 12, Korea 12+). Devices older than iOS 26 show **12+**, because Apple's older scale does not count guns but does count infrequent realistic violence. Answer what is true:

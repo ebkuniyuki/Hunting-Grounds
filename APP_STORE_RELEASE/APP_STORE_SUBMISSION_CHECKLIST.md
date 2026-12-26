@@ -11,7 +11,8 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [x] **Declared Age Range** is switched on for the same App ID (2026-12-24, confirmed after reloading Apple's page). The TestFlight build stops without it.
 - [x] The app's page in App Store Connect. Made on 24 December 2026: iOS, English (U.S.), SKU `outdoors-ios-1`. Apple accepted the name `Tinestead: Hunting Simulator`. That is not a trademark check.
 - [x] **Paid Apps Agreement.** App Store Connect > Business shows it as Active (checked 25 December 2026), so the purchases can be tested in TestFlight.
-- [x] Make the six purchases with the values in `PURCHASES.md`. Drafts since 24 December 2026, not submitted. They only work once the agreement above says **Active**.
+- [ ] Make the seventh purchase, the Fall Camp pack, with the values in `PURCHASES.md`.
+- [x] Make the first six purchases with the values in `PURCHASES.md`. Drafts since 24 December 2026, not submitted. They only work once the agreement above says **Active**.
 
 ## TestFlight, on your own phone
 - [x] Way A in `IOS_SETUP.md`. The first build, 1.0.0 (5), went to Apple on 24 December 2026.
@@ -40,7 +41,7 @@ Nobody has been able to test these yet.
 - [ ] Read it once more yourself. It is a draft, not legal advice.
 - [x] The newer `privacy.html`, which explains the age check, is online (25 December 2026, `c87e574` on `main`; only that file changed).
 - [x] The three age-law questions are answered from the law texts in `PRIVACY_AND_COMPLIANCE.md` (25 December 2026, not checked by an attorney).
-- [ ] Tell Apple the age rating of the six purchases in the notes for the reviewer (Texas asks for it).
+- [ ] Tell Apple the age rating of the seven purchases in the notes for the reviewer (Texas asks for it).
 - [ ] Just before you submit, read https://developer.apple.com/support/age-assurance/ again, above all Alabama.
 - [ ] Choose a support address where people can reach you.
 - [x] Content rights: "Yes, it contains third-party content, and I have the necessary rights" (saved 25 December 2026, because of the open-source parts).
@@ -50,7 +51,7 @@ Nobody has been able to test these yet.
 - [x] The texts, category and 20 screenshots are in the draft.
 - [ ] Compare the screenshots with your phone. They were taken on a PC.
 - [x] On the version page: copyright and the contact details for the reviewer (saved 25 December 2026, taken from the owner's Apple account).
-- [ ] Choose the build that you tested. Add all six purchases to this first version, because Apple reviews the first ones together with the app.
+- [ ] Choose the build that you tested. Add all seven purchases to this first version, because Apple reviews the first ones together with the app.
 - [x] "Version Release" is set to **Manually release this version**, so nothing goes public by itself.
 - [ ] **Stop: Add for Review, then Submit.** Only you press this.
 

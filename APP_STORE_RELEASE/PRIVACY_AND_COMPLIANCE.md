@@ -52,7 +52,7 @@ Apple's page: https://developer.apple.com/support/age-assurance/ (read 24 Decemb
 
 1. **Is the check enough? Yes, as we read it.** Texas (chapter 121, section 121.054) and California (Civil Code 1798.501) want the app to ask the store or iOS for the age group and to use the answer. The app asks at every start, stores nothing and shares nothing. Neither law tells a game to turn players of 13 to 17 away.
 2. **Should buying be closed for 13 to 17, or when iOS gives no answer? No law here asks for that.** In Texas, Apple gets a parent's approval for every purchase by a minor. Closing it under 13 is stricter than the law. Texas protects a developer who relies in good faith on what the store reports (121.056).
-3. **Is Apple's rating form enough? For the app, yes:** Texas accepts a widely used industry standard, applied in good faith. **For the six purchases, one gap:** Texas also wants a rating and the reasons for each purchase, and Apple has no box for that. They are rated 13+ like the app: tokens only become game money, looks packs only change colors and patterns. Telling Apple so in the notes for the reviewer closes the gap as well as Apple's forms allow.
+3. **Is Apple's rating form enough? For the app, yes:** Texas accepts a widely used industry standard, applied in good faith. **For the seven purchases, one gap:** Texas also wants a rating and the reasons for each purchase, and Apple has no box for that. They are rated 13+ like the app: tokens only become game money, looks packs only change colors and patterns. Telling Apple so in the notes for the reviewer closes the gap as well as Apple's forms allow.
 
 | State | From | What to know |
 |---|---|---|

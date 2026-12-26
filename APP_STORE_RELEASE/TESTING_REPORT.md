@@ -10,6 +10,7 @@
 | All 72 missions, played by bots with real shots and photographs | Every one finished at least once on this branch: 10 Texas, 8 Colorado, 9 wetlands, 45 Africa. Some needed more than one try (see Known limits) |
 | **The app's own page** with a stand-in for the phone: files, share sheet, leaving the app, heat, low power, low memory, a hunt cut short, files that fail | 24 checks, on 4 screen sizes from phone to iPad |
 | **Purchases, with a stand-in for the App Store**: packs and tokens, cancelling, approval by someone else, refunds, restoring, no connection, quick double taps, the game closed in the middle of a trade, forged careers | 86 checks. The token part on three screen sizes, the packs on two |
+| **The Fall Camp pack, with a stand-in for the App Store** (25 December 2026): all seven looks shown before paying, buying, earning one with game money, closing the app, a hunt, refund, sharing a career, nobody pays for what they have | 23 checks on each of three screen sizes. The other 120 purchase and age checks passed again |
 | **The age check, with a stand-in for iOS**: every row of Apple's own test table, declined, no answer, an error, an answer that never comes, buying around it, and that nothing is stored | 34 checks on each of three screen sizes, 24 December 2026 |
 | Nothing left over from the website, and no web requests | Checked at every build and in the test |
 | Saves: damaged, missing, older, full storage, three careers, moving over from the website | 17 checks |

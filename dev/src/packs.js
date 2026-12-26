@@ -17,12 +17,17 @@ var LOOKS = {
     prints: { knee: [`Cypress Knee`, [0x5a5348, 0x7f7768, 0x33302b, 0x6d7a5c], [18, 4]], weed: [`Duckweed`, [0x6f8f35, 0x9cb94c, 0x3c5122, 0x26331c], [13, 13]], heron: [`Blue Heron`, [0x5f7688, 0x93a7b3, 0x364654, 0xcdd3d2], [8, 11]] },
     fins: { fin_drift: [`Driftwood finish`, [0.45, 0.42, 0.37], [0.26, 0.27, 0.28]], fin_night: [`Night black finish`, [0.05, 0.05, 0.055], [0.08, 0.08, 0.09]] },
     paints: { 121: [`Deep teal`, 0x1f5f63], 122: [`Cypress`, 0x5e6b52] } },
+  // The looks the website sells in its practice store. Here each one can be earned with game money (host.js), and this pack is a shortcut to all of them.
+  fallcamp: { name: `Fall Camp pack`, say: `Ember leaves, the first frost and the last blue light, with four classic gun finishes.`, earn: 1,
+    prints: { ember: 1, frost: 1, dusk: 1 }, fins: { fin_walnut: 1, fin_sand: 1, fin_olive: 1, fin_silver: 1 }, paints: {} },
 };
 // One token is worth this much game money. The number of tokens is the end of the product ID; Purchases.swift reads it from there.
 var TOKEN = 100, TOKENS = { 50: `Pouch of tokens`, 300: `Box of tokens`, 700: `Crate of tokens` };
-var PACKOF = {};
+// PACKOF: pieces that only a pack has. EARNOF: pieces a pack gives that can also be earned.
+var PACKOF = {}, EARNOF = {};
 for (let id in LOOKS) {
   let L = LOOKS[id]; L.goods = [];
+  if (L.earn) { for (let k of [...Object.keys(L.prints).map((k) => `p_` + k), ...Object.keys(L.fins)]) { EARNOF[k] = id; L.goods.push(k); } continue; }
   for (let k in L.prints) { let [name, c, f] = L.prints[k]; PRINTS[k] = { name, price: 0, gold: 1, on: [], where: ``, c, f }; ay[`p_` + k] = { slot: `g_print`, name: `${name} camo pattern`, price: 0, gold: 1, level: 1, print: k, cosmetic: 1, desc: `Looks only. Every camo piece can wear it.` }; PACKOF[`p_` + k] = id; L.goods.push(`p_` + k); }
   for (let k in L.fins) { let [name, stock, metal] = L.fins[k]; FINISH[k] = { name, gold: 1, stock, metal }; ay[k] = { slot: `finish`, name, price: 0, gold: 1, level: 1, cosmetic: 1, desc: `Looks only. Put it on any gun you own from its page in the shop.` }; PACKOF[k] = id; L.goods.push(k); }
 }
@@ -37,7 +42,11 @@ var packOwned = (id) => (id === `any` ? Object.keys(LOOKS).some(packOwned) : !!P
 function packSync(s) {
   if (!s || !PACKS.known) return s;
   for (let k in PACKOF) { let at = s.owned.indexOf(k), own = packOwned(PACKOF[k]); own ? at < 0 && s.owned.push(k) : at >= 0 && s.owned.splice(at, 1); }
-  for (let w in s.finish || {}) PACKOF[s.finish[w]] && !s.owned.includes(s.finish[w]) && delete s.finish[w];
+  // s.given: what a pack gave and the player had not earned. Only that goes away again after a refund.
+  let given = (Array.isArray(s.given) ? s.given : []).filter((k) => EARNOF[k] && s.owned.includes(k));
+  for (let k in EARNOF) { let own = packOwned(EARNOF[k]); if (own && !s.owned.includes(k)) { s.owned.push(k); given.push(k); } else if (!own && given.includes(k)) { s.owned.splice(s.owned.indexOf(k), 1); given.splice(given.indexOf(k), 1); } }
+  given.length ? (s.given = given) : delete s.given;
+  for (let w in s.finish || {}) (PACKOF[s.finish[w]] || EARNOF[s.finish[w]]) && !s.owned.includes(s.finish[w]) && delete s.finish[w];
   return s;
 }
 function packKnow(ids, tokens) {
@@ -45,7 +54,7 @@ function packKnow(ids, tokens) {
   for (let id in LOOKS) { packOwned(id) && delete PACKS.waiting[id]; for (let i in LOOKS[id].paints) packOwned(id) ? (PAINTS[i] = LOOKS[id].paints[i]) : delete PAINTS[i]; }
   packTee(packOwned(`any`)); l6.save && packSync(l6.save);
 }
-{ let was = py, fresh = fy, code = xy; py = (e) => packSync(was(e)); fy = (n) => packSync(fresh(n)); xy = (s) => { let o = { ...s, owned: s.owned.filter((k) => !PACKOF[k]) }; delete o.owe; return code(o); }; }
+{ let was = py, fresh = fy, code = xy; py = (e) => packSync(was(e)); fy = (n) => packSync(fresh(n)); xy = (s) => { let o = { ...s, owned: s.owned.filter((k) => !PACKOF[k] && !s.given?.includes(k)) }; delete o.owe; delete o.given; return code(o); }; }
 // A trade is written into the career before the tokens are taken. If the game is closed in between, this finishes it at the next start.
 async function packSettle(s) {
   let o = s?.owe; if (!o || !HOST) return; if (!(o.n > 0) || typeof o.id != `string`) { delete s.owe; return; }
@@ -63,7 +72,7 @@ var ageAsk = () => (AGE.asking ||= hostDo(`age`).catch(() => null).then((r) => {
 { let was = finishOf; finishOf = (id) => FINISH[l6.tryOn?.fin] || was(id); }
 // A finish is shown on a real gun: the one being carried, or the first rifle
 var packGun = (s) => (ry[s.weapon].kind === `rifle` ? s.weapon : `lever3030`);
-{ let was = l6.thumb; l6.thumb = function (k) { if (!PACKOF[k] || !FINISH[k]) return was.call(this, k); let s = this.save, worn = s.finish, gun = packGun(s); s.finish = { [gun]: k }; try { return this.weaponShot(gun); } finally { s.finish = worn; } }; }
+{ let was = l6.thumb; l6.thumb = function (k) { if (!(PACKOF[k] || EARNOF[k]) || !FINISH[k]) return was.call(this, k); let s = this.save, worn = s.finish, gun = packGun(s); s.finish = { [gun]: k }; try { return this.weaponShot(gun); } finally { s.finish = worn; } }; }
 DEPTS.packs = [`Tokens and looks`];
 {
   let P = o6.prototype, shop = P.do_shop, item = P.do_item, buy = P.do_buyit, ask = async (name, o) => { let r = HOST?.[name]?.(o || {}); if (!r) throw new Error(`no store`); return r; };
@@ -80,7 +89,7 @@ DEPTS.packs = [`Tokens and looks`];
   };
   let owned = async () => { try { let r = await ask(`owned`); packKnow(r?.ids, r?.tokens); draw(); } catch {} };
   let note = () => (PACKS.note ? `<p class="${PACKS.bad ? `bad` : `good`}" role="status"><b>${PACKS.note}</b></p>` : ``);
-  let count = (L) => `${Object.keys(L.prints).length} camo patterns, ${Object.keys(L.fins).length} gun finishes, ${Object.keys(L.paints).length} vehicle paints and a camo shirt`;
+  let count = (L) => `${[[L.prints, `camo patterns`], [L.fins, `gun finishes`], [L.paints, `vehicle paints`]].map(([o, n]) => [Object.keys(o).length, n]).filter(([n]) => n).map((e) => e.join(` `)).join(`, `)} and a camo shirt`;
   let store = () => (young() ? `` : !AGE.group ? `<p class="muted">Asking iOS for your age group.</p>` : !PACKS.allowed ? `<p class="muted">Purchases are turned off on this device.</p>` : PACKS.shop === `off` ? `<p class="muted">The App Store did not answer. Check your connection.</p><button class="btn alt sm" data-do="packask">Try again</button>` : ``);
   let swatch = (c) => `<i style="display:block;width:100%;height:100%;border-radius:3px;background:#${c.toString(16).padStart(6, `0`)}"></i>`;
   let many = (n) => `${n.toLocaleString(`en-US`)} token${n === 1 ? `` : `s`}`, tag = (id) => PACKS.price[id] ? e6(PACKS.price[id]) : PACKS.shop === `asking` ? `Asking for the price` : PACKS.shop === `ready` ? `Not for sale right now` : ``;
@@ -101,11 +110,12 @@ DEPTS.packs = [`Tokens and looks`];
     let top = this.name === `fit` && this.packId === id ? this.el.querySelector(`.body`)?.scrollTop || 0 : 0, s = this.g.save, own = packOwned(id), p = PACKS.price[PACKID + id], all = [...L.goods, ...Object.keys(L.paints)]; all.includes(k) || (k = all[0]); this.packId = id; this.packK = k;
     if (L.paints[k]) { let V = garageOf(s); this.g.tryOn = null; this.g.showVehicle({ k: V.k, V: V.V, up: V.up, paint: L.paints[k][1] }); }
     else { let e = ay[k], gun = packGun(s); this.g.tryOn = e.print ? { top: `t_pack`, vest: `v_none`, print: e.print } : { gun, fin: k, dye: { ...s.wear?.dye, fin: k } }; this.g.showHunter(); }
-    let row = (q) => { let paint = L.paints[q]; return `<button data-do="packsee:${q}" aria-pressed="${q === k}">${paint ? `<div class="pic">${swatch(paint[1])}</div>` : this.picOf(q)}<b>${paint ? `${paint[0]} paint` : ay[q].name}</b></button>`; };
+    let row = (q) => { let paint = L.paints[q]; return `<button data-do="packsee:${q}" aria-pressed="${q === k}">${paint ? `<div class="pic">${swatch(paint[1])}</div>` : this.picOf(q)}<b>${paint ? `${paint[0]} paint` : ay[q].name}</b>${L.earn && !own && s.owned.includes(q) ? `<small class="good">Yours already</small>` : ``}</button>`; };
     let use = L.paints[k] ? [`garage`, `Paint a vehicle`] : ay[k].print ? [`packwear:${k}`, `Wear this pattern`] : [`item:${k}`, `Put it on a gun`];
-    let pay = own ? `<p><b class="good">This pack is yours.</b> You can use it in every career.</p><div class="devb"><button class="btn" data-do="${use[0]}">${use[1]}</button><button class="btn alt" data-do="backshop">Back to the shop</button></div>`
+    let done = L.earn && !own && L.goods.every((q) => s.owned.includes(q)), pay = done ? `<p><b class="good">You have all of these already,</b> so there is nothing to buy here.</p><div class="devb"><button class="btn" data-do="${use[0]}">${use[1]}</button><button class="btn alt" data-do="backshop">Back to the shop</button></div>`
+      : own ? `<p><b class="good">This pack is yours.</b> You can use it in every career.</p><div class="devb"><button class="btn" data-do="${use[0]}">${use[1]}</button><button class="btn alt" data-do="backshop">Back to the shop</button></div>`
       : `<dl class="facts"><div><dt>Price</dt><dd>${p ? e6(p) : PACKS.shop === `asking` ? `Asking the App Store` : `Not available`}</dd></div><div><dt>Paid with</dt><dd>Real money, once, through Apple</dd></div><div><dt>Helps you hunt</dt><dd>No, looks only</dd></div></dl>${AGE.group === `adult` ? `` : `<p class="muted">If you are under 18, ask a parent or guardian before you buy.</p>`}${PACKS.waiting[id] ? `<p class="muted">Waiting for approval. The pack opens by itself when it is approved.</p>` : ``}${store()}<div class="devb"><button class="btn" data-do="packbuy:${id}" ${p && PACKS.allowed && AGE.group && !PACKS.busy && !PACKS.waiting[id] ? `` : `disabled`}>${PACKS.busy === id ? `Waiting for Apple` : p ? `Buy for ${e6(p)}` : `Buy`}</button><button class="btn alt" data-do="backshop">Not now</button></div>`;
-    this.show(`fit`, `<section class="sheet side" data-pack="${id}">${i6(L.name, ``, `backshop`)}<div class="body"><p>${L.say} ${count(L)}.</p>${note()}${FINISH[k] ? this.picOf(k, `big wide`) : ``}<div class="lock">${all.map(row).join(``)}</div><div class="buybox">${pay}</div></div></section>`);
+    this.show(`fit`, `<section class="sheet side" data-pack="${id}">${i6(L.name, ``, `backshop`)}<div class="body"><p>${L.say} ${count(L)}.</p>${L.earn && !own ? `<p>You can also earn each look with game money, from level 3. The pack opens them all at once.</p>` : ``}${note()}${FINISH[k] ? this.picOf(k, `big wide`) : ``}<div class="lock">${all.map(row).join(``)}</div><div class="buybox">${pay}</div></div></section>`);
     this.fillPics(); this.el.querySelector(`.body`).scrollTop = top; PACKS.shop || prices();
   };
   P.do_packsee = function (k) { this.do_pack(this.packId, k); };
@@ -120,7 +130,7 @@ DEPTS.packs = [`Tokens and looks`];
     else if (r?.state !== `cancelled`) say(`The purchase did not go through. If Apple did charge you, close the game and open it again. What you paid for will arrive.`, !0);
     draw();
   };
-  P.do_packbuy = function (id) { if (LOOKS[id] && !packOwned(id)) return pay(PACKID + id, id, () => { packOwned(id) || packKnow([...(PACKS.known || []), PACKID + id]); say(`Thank you. The ${LOOKS[id].name} is yours.`); }); };
+  P.do_packbuy = function (id) { let L = LOOKS[id]; if (L?.earn && L.goods.every((k) => this.g.save.owned.includes(k))) return; if (L && !packOwned(id)) return pay(PACKID + id, id, () => { packOwned(id) || packKnow([...(PACKS.known || []), PACKID + id]); say(`Thank you. The ${LOOKS[id].name} is yours.`); }); };
   P.do_tokbuy = function (n) { let id = `${PACKID}tokens.${n}`; if (TOKENS[n]) return pay(id, id, () => say(`Thank you. ${many(+n)} added. You have ${PACKS.tokens}.`)); };
   // Tokens become game money in the career that is open
   P.do_trade = async function (n) {
