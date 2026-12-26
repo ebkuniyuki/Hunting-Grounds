@@ -1,8 +1,8 @@
 # App Store listing
 
-**Entered in App Store Connect as a draft on 24 December 2026:** name, subtitle, promotional text, description, keywords, support address, category, notes for the reviewer, ten iPhone and ten iPad pictures, the privacy policy address and App Privacy ("Data Not Collected"). Release is set to manual. Not entered: copyright, contact details, age rating, content rights, price and countries, the build.
+**Entered in App Store Connect as a draft on 24 December 2026:** name, subtitle, promotional text, description, keywords, support address, category, notes for the reviewer, ten iPhone and ten iPad pictures, the privacy policy address and App Privacy ("Data Not Collected"). Release is set to manual. Added on 25 December 2026: copyright, contact details, age rating, content rights, price and countries. Not entered: the build.
 
-Character counts were checked by a script. The game was renamed on 24 December 2026. Have a trademark attorney check the new name before anyone else sees the app.
+Character counts were checked by a script. The game was renamed on 24 December 2026. The new name was checked by our own research, not by an attorney.
 
 ## Name (30 at most)
 ```
@@ -88,7 +88,7 @@ To see the main parts quickly: on the main menu, tap New hunt for a mission, Pho
 | Privacy policy | https://ebkuniyuki.github.io/Hunting-Grounds/privacy.html | Live since 24 December 2026. The address still holds the old name |
 | Support | https://github.com/ebkuniyuki/Hunting-Grounds/issues | Exists. A page or email for the game is better |
 | Marketing | leave empty, or the web game | Optional |
-| Copyright | 2026 and your legal name | You fill this in |
+| Copyright | 2026 and your legal name | Entered |
 
 ## Screenshots
 In `APP_STORE_ASSETS/`, sideways. On 24 December 2026 Apple's page required the mid-size iPhone (2622 x 1206) and the 13 inch iPad, and used those for every other size. `iphone-medium/` holds the uploaded set: the 6.9 inch pictures in `iphone/`, made smaller without stretching.

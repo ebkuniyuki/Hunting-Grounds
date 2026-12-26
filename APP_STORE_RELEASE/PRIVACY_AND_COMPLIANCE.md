@@ -34,7 +34,7 @@ The age check below does not change this answer. Apple counts data as collected 
 | 2.3.2 Honest about purchases | Say in the description that some things cost extra | Done in `APP_STORE_METADATA.md` |
 | 4.2 More than a website | Must feel like an app | Works offline, own save files, share sheet, vibration, reacts to heat and Low Power Mode, screen stays on in a hunt, iPad and both directions. **Still a reviewer's judgment** |
 | 5.1.1 Privacy policy | In App Store Connect and inside the app | In Settings > About this game. Needs the page to be live |
-| 5.2 Other people's rights | Only content you may use | Renamed to Tinestead. An attorney should check it. Everything else is in the licensing audit |
+| 5.2 Other people's rights | Only content you may use | Renamed to Tinestead. Checked by our own research, not by an attorney. Everything else is in the licensing audit |
 | Export rules | Encryption question | No encryption of its own. `ITSAppUsesNonExemptEncryption` is set to No |
 
 ## Age laws
@@ -48,10 +48,25 @@ Apple's page: https://developer.apple.com/support/age-assurance/ (read 24 Decemb
 - **18 and older:** no change.
 - The range is never stored and never sent. It is only used on the page that costs real money.
 
-**Ask the attorney**
-1. Is this enough for Texas (Business & Commerce Code chapter 121) and California, for a hunting game with purchases?
-2. Should buying also be closed for players of 13 to 17, or when iOS gives no answer?
-3. Texas also asks for an age rating with reasons for the app and for each purchase. Is Apple's age rating form enough?
+**Checked against the law texts on 25 December 2026.** This is our own reading. The owner chose not to use an attorney, and none has checked it.
+
+1. **Is the check enough? Yes, as we read it.** Texas (chapter 121, section 121.054) and California (Civil Code 1798.501) want the app to ask the store or iOS for the age group and to use the answer. The app asks at every start, stores nothing and shares nothing. Neither law tells a game to turn players of 13 to 17 away.
+2. **Should buying be closed for 13 to 17, or when iOS gives no answer? No law here asks for that.** In Texas, Apple gets a parent's approval for every purchase by a minor. Closing it under 13 is stricter than the law. Texas protects a developer who relies in good faith on what the store reports (121.056).
+3. **Is Apple's rating form enough? For the app, yes:** Texas accepts a widely used industry standard, applied in good faith. **For the six purchases, one gap:** Texas also wants a rating and the reasons for each purchase, and Apple has no box for that. They are rated 13+ like the app: tokens only become game money, looks packs only change colors and patterns. Telling Apple so in the notes for the reviewer closes the gap as well as Apple's forms allow.
+
+| State | From | What to know |
+|---|---|---|
+| Texas | In force since 4 June 2026 | A court case is still open. No final ruling was found |
+| California | 1 January 2027 | No parent's approval needed. Installs from before that date must be asked before 1 July 2027; the app already asks |
+| Alabama | 1 January 2027 | Apple has paused its tools there because the state's rules are not finished, so iOS may give no answer. A court challenge is open. Read Apple's page again before you submit |
+| Utah | 6 May 2027 | Apple: coming soon |
+| Louisiana | 1 July 2027 | Apple: coming soon |
+
+The app keeps no list of states. It asks iOS, so new places count as soon as Apple switches them on. Alabama also says when an app may ask for the age group. Asking at every start fits California and Texas; look at it again when Alabama's rules are out.
+
+**Children's privacy (COPPA):** the app collects nothing from anyone, so there is nothing about a child to ask consent for.
+
+Sources: Texas SB 2420 (capitol.texas.gov), California Civil Code 1798.500 and on (as published by FindLaw, before the 2026 changes), Alabama HB161 (enrolled text), Apple's age assurance page.
 
 **Later updates:** a law can ask for a parent's consent again after a "significant change", such as a new kind of purchase, a new age rating or new data. Version 1.0 has none. Check this before each update. Apple's tool for it is PermissionKit, and it is not built in.
 

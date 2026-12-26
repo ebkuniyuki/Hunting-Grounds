@@ -4,7 +4,7 @@ In order. Steps marked **Stop** need a decision that only you can make.
 
 ## Before the first upload
 - [ ] **Register tinestead.com now.** The new name has been public on GitHub since 24 December 2026, and the address was still not registered that day.
-- [ ] **Have a trademark attorney check Tinestead.** Read `LEGAL_CLEARANCE_REPORT.md`. You can test on TestFlight by yourself before this is settled. Nobody else should see the app until it is. The player said on 25 December 2026 that Tinestead is good. Tick this once it is clear that the attorney said so, and keep their answer in writing.
+- [x] **The name.** On 25 December 2026 the owner chose Tinestead without an attorney, on our own research. No exact match was found. That lowers the risk but is not legal clearance.
 - [x] The bundle ID: `io.github.ebkuniyuki.outdoors`, without the game's name in it.
 - [x] Approve the first cloud build, which means uploading the `ios-release` branch. It shows whether the app compiles, using no secrets.
 - [x] developer.apple.com: register the App ID (`IOS_SETUP.md`). Done on 24 December 2026, with no extra capabilities at first. Apple turns In-App Purchase on by itself, and the app uses it.
@@ -39,7 +39,9 @@ Nobody has been able to test these yet.
 - [x] `privacy.html` is online (`8f4e9cc` on `main`, 24 December 2026).
 - [ ] Read it once more yourself. It is a draft, not legal advice.
 - [x] The newer `privacy.html`, which explains the age check, is online (25 December 2026, `c87e574` on `main`; only that file changed).
-- [ ] Ask the attorney the three questions under "Age laws" in `PRIVACY_AND_COMPLIANCE.md`.
+- [x] The three age-law questions are answered from the law texts in `PRIVACY_AND_COMPLIANCE.md` (25 December 2026, not checked by an attorney).
+- [ ] Tell Apple the age rating of the six purchases in the notes for the reviewer (Texas asks for it).
+- [ ] Just before you submit, read https://developer.apple.com/support/age-assurance/ again, above all Alabama.
 - [ ] Choose a support address where people can reach you.
 - [x] Content rights: "Yes, it contains third-party content, and I have the necessary rights" (saved 25 December 2026, because of the open-source parts).
 - [x] App Store Connect > App Information: the age rating is saved as 13+, and 12+ on devices older than iOS 26 (25 December 2026). The answers are in `APP_STORE_METADATA.md`.
@@ -47,7 +49,7 @@ Nobody has been able to test these yet.
 - [x] Pricing and Availability: $0.00, United States only (saved 25 December 2026). Apple silicon Macs and Apple Vision Pro are switched off, because the game was never tried on either. You can switch them on later on the same page.
 - [x] The texts, category and 20 screenshots are in the draft.
 - [ ] Compare the screenshots with your phone. They were taken on a PC.
-- [ ] On the version page: copyright (2026 and your legal name) and your contact details for the reviewer.
+- [x] On the version page: copyright and the contact details for the reviewer (saved 25 December 2026, taken from the owner's Apple account).
 - [ ] Choose the build that you tested. Add all six purchases to this first version, because Apple reviews the first ones together with the app.
 - [x] "Version Release" is set to **Manually release this version**, so nothing goes public by itself.
 - [ ] **Stop: Add for Review, then Submit.** Only you press this.
