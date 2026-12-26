@@ -1,6 +1,6 @@
 # Release notes
 
-## A new look (built 25 December 2026 on branch `polish`, not in any build yet)
+## A new look (built 25 December 2026, first in build 11, 26 December 2026)
 - One look for the whole game: clearer menus and headers, one lettering, text sizes that are easier to read.
 - Shorter words. "Select location", "Resume", "End hunt".
 - Loading and travel screens show the place with a tip or a fact. They never last longer than the loading does.
