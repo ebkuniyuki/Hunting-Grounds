@@ -61,11 +61,11 @@ Games. First: Simulation. Second: Adventure.
 Free, with purchases inside: three sizes of tokens and three packs of looks. IDs, names, prices and pictures to enter are in `PURCHASES.md`.
 
 ## Age rating answers
-Saved on 25 December 2026: **13+** (Vietnam 16+, Brazil 12, Korea 12+). Devices older than iOS 26 show **4+**, because Apple's older scale does not count guns. Answer what is true:
+Saved on 25 December 2026: **13+** (Vietnam 16+, Brazil 12, Korea 12+). Devices older than iOS 26 show **12+**, because Apple's older scale does not count guns but does count infrequent realistic violence. Answer what is true:
 | Topic | Answer | Why |
 |---|---|---|
 | Guns or other weapons | **Frequent** | The rifle is on screen in most hunts |
-| Realistic violence | None saved, **Infrequent** suggested | Apple's wording covers harm to humans only. Nobody is shown hurt, but a dangerous animal can run the player down: a message says Riaan pulled you clear, the doctor charges money, "Nothing broken" |
+| Realistic violence | **Infrequent** | Apple's wording covers harm to humans only. Nobody is shown hurt, but a dangerous animal can run the player down: a message says Riaan pulled you clear, the doctor charges money, "Nothing broken" |
 | Cartoon or fantasy violence | None | |
 | Horror, sexual content, drugs, gambling, bad language | None | |
 | Contests | None | The ranch shows are played against the game |
