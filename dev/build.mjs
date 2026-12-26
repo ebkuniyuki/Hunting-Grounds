@@ -18,7 +18,7 @@ const js = transformSync(full, { minify: true, charset: 'utf8', target: 'safari1
 const swap = r('build.py').match(/\.replace\('(a Texas ranch\. .*?)','(.*?)'\)/);
 let head = r('shell_head.html').replace(swap[1], () => swap[2]);
 if (APP) head = head.replace(/<meta name="claude:search"[^>]*>\s*/, '').replace(/<link rel="manifest"[\s\S]*?<\/script>/, '').replace(/<meta name="(apple-)?mobile-web-app[^>]*>\s*/g, '');
-const css = r('src/extra.css');
+const css = r('src/extra.css') + r('src/theme.css');
 const tail = r('shell_tail.html').replace('</style>', () => (APP ? css.replace(/\/\*[\s\S]*?\*\//g, '') : css) + '</style>');
 let page = head + '<script type="module">' + js + '</script>' + tail;
 if (APP) {

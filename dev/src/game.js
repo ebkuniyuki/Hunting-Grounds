@@ -5477,7 +5477,7 @@ var _2 = { fl: 7, fr: 10, bl: 13, br: 16 },
   T2 = {
     free: {
       name: `Open season`,
-      brief: `No list, no clock. Walk the ranch and take what you like.`,
+      brief: `No list, no clock. Take what you like.`,
       difficulty: 1,
       level: 1,
       open: !0,
@@ -7045,7 +7045,7 @@ var f3 = (e, t = ``) =>
         (this.q(`#sHear`).style.width = X(n.noise / 60) * 100 + `%`),
         (this.q(`#wnd`).textContent = `Wind ${Math.round(i.wind * 2.24)} mph`),
         (this.q(`.gun`).innerHTML =
-          fly ? `` : t.m.photoOnly && !n.ride ? `<b>${t.sold || 0}</b>${t.sold === 1 ? `picture` : `pictures`} sold` : n.ride ? `<b>${Math.round(Math.abs(n.ride.v) * 2.237)}</b>mph` : o && a ? `` : `<b>${n.ammo}<span style="font-size:17px;opacity:.8"> / ${t.reserve}</span></b>${n.weapon.label || n.weapon.name}`));
+          fly ? `` : t.m.photoOnly && !n.ride ? `<b>${t.sold || 0}</b>${t.sold === 1 ? `picture` : `pictures`} sold` : n.ride ? `<b>${Math.round(Math.abs(n.ride.v) * 2.237)}</b>mph` : o && a ? `` : `<b>${n.ammo}<span style="font-size:var(--t3);opacity:.8"> / ${t.reserve}</span></b>${n.weapon.label || n.weapon.name}`));
       let p = this.q(`#prompt`),
         m = t.action;
       if (((p.hidden = !m), m)) {
@@ -7629,7 +7629,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``);
       (this.show(
         `board`,
-        `<section class="sheet">${i6(`Pick your hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><button class="wherebtn" data-do="where"><b>${n.tab || n.name}</b><span>Change map</span></button><div class="cap"><span>${n.name}<br><small>${seaLine(rid, e)}</small></span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.open && n.safari ? `No list and no clock. Themba finds the tracks, you decide what is worth taking.` : r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
+        `<section class="sheet">${i6(`Select hunt`, t6(e.money))}<div class="board"><div class="mapside"><canvas></canvas><button class="wherebtn" data-do="where"><b>${n.tab || n.name}</b><span>Change map</span></button><div class="cap"><span>${n.name}<br><small>${seaLine(rid, e)}</small></span><span>${n.place}</span></div></div><div class="plan"><div class="missions">${s}</div><div class="load"><p>${r.open && n.safari ? `No list, no clock. Themba finds the tracks, you choose.` : r.brief}</p>${r.start === void 0 ? `<div class="seg" role="group" aria-label="Start time">${a6.map(([e, t]) => `<button data-do="time:${t}" aria-pressed="${this.time === t}">${e}</button>`).join(``)}</div>` : ``}<div class="seg" role="group" aria-label="Weapon">${a && !i.includes(a) ? `<button aria-pressed="true">${ry[a].name} (on loan)</button>` : i.map((t) => `<button data-do="carry:${t}" aria-pressed="${(a || e.weapon) === t}">${ry[t].name}</button>`).join(``)}</div>${this.scopeRow(a || e.weapon, r.lendScope)}${this.canRow(a || e.weapon)}<button class="btn" data-do="start">Head out</button></div></div></div></section>`,
       ),
         (this.el.querySelector(`.missions`).scrollTop = o),
         E3(this.el.querySelector(`canvas`), this.topo(), n, { known: e.landmarks }));
@@ -7716,7 +7716,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       if ((this.sort === `best` ? t.sort((e, t) => t.rating - e.rating) : t.reverse(), !t.length)) {
         this.show(
           `journal`,
-          `<section class="sheet center">${i6(`Hunting journal`)}<div class="body stack"><p>Nothing in the book yet. Every animal you tag is written down here with its score, the date and how you took it, and you can look it over in 3D.</p><button class="btn" data-do="board">Go hunting</button></div></section>`,
+          `<section class="sheet center">${i6(`Hunting journal`)}<div class="body stack"><p>Nothing here yet. Every animal you tag goes in the book with its score, and you can look it over in 3D.</p><button class="btn" data-do="board">Go hunting</button></div></section>`,
         );
         return;
       }
@@ -7787,7 +7787,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
           .join(``);
       (this.show(
         `saves`,
-        `<section class="sheet small">${i6(`Saved careers`)}<div class="body"><label class="stack" style="margin-bottom:6px"><b>Hunter name</b><input type="text" id="hname" maxlength="24" value="${e6(this.g.save.name)}"></label>${n}<div class="stack" style="margin-top:18px"><b>Move a career between devices</b><p class="muted">The game saves by itself on this device. To carry on somewhere else, copy the save code here and paste it there.</p><textarea id="code" rows="3" placeholder="Paste a save code" aria-label="Save code"></textarea><div class="row"><button class="btn sm" data-do="import">Load code into this career</button><span id="smsg" class="${e === `bad` ? `bad` : `good`}">${{ ok: `Career loaded.`, bad: `That code did not work. Check that you copied all of it.` }[e] || ``}</span></div>${uy ? `` : `<p class="bad">This device is blocking storage, so progress will be lost when you close the page. Copy your save code before you leave.</p>`}</div></div></section>`,
+        `<section class="sheet small">${i6(`Saved careers`)}<div class="body"><label class="stack" style="margin-bottom:6px"><b>Hunter name</b><input type="text" id="hname" maxlength="24" value="${e6(this.g.save.name)}"></label>${n}<div class="stack" style="margin-top:18px"><b>Move a career between devices</b><p class="muted">Saved on this device as you play. To move, copy the code here and paste it there.</p><textarea id="code" rows="3" placeholder="Paste a save code" aria-label="Save code"></textarea><div class="row"><button class="btn sm" data-do="import">Load code</button><span id="smsg" class="${e === `bad` ? `bad` : `good`}">${{ ok: `Career loaded.`, bad: `That code did not work. Check that you copied all of it.` }[e] || ``}</span></div>${uy ? `` : `<p class="bad">This device is blocking storage, so progress will be lost when you close the page. Copy your save code before you leave.</p>`}</div></div></section>`,
       ),
         this.el.querySelector(`#hname`).addEventListener(`change`, (e) => {
           ((this.g.save.name = e.target.value.trim() || `Hunter`), this.g.persist());
@@ -7874,7 +7874,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       e &&
         this.show(
           `pause`,
-          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><button class="btn" data-do="resume">Back to the hunt</button><button class="btn alt" data-do="map">Map</button><button class="btn alt" data-do="guide">Field guide</button>${this.g.world.region.ranch ? `<button class="btn alt" data-do="plan">Plan and build</button>` : ``}<button class="btn alt" data-do="settings">Settings and controls</button><button class="btn alt" data-do="leave">Head back to the lodge</button></div></section>`,
+          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><div class="pausebtns"><button class="btn" data-do="resume">Resume</button><button class="btn alt" data-do="map">Map</button><button class="btn alt" data-do="guide">Field guide</button>${this.g.world.region.ranch ? `<button class="btn alt" data-do="plan">Plan and build</button>` : ``}<button class="btn alt" data-do="settings">Settings</button><button class="btn alt" data-do="leave">End hunt</button></div></div></section>`,
         );
     }
     do_resume() {
@@ -7890,7 +7890,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         r = n.sky;
       this.show(
         `map`,
-        `<section class="sheet"><header><h2>${n.region.place.split(`,`)[0]}</h2><button class="x" data-do="resume" aria-label="Close map">${p3.close}</button></header><div class="mapfull"><div class="cv"><canvas></canvas></div><aside class="stack">${mapSide(e) || `<p>Tap the map to set a waypoint.</p>`}<p><b>Orange fan</b><br>Where the wind carries your scent.</p><p><b>${r.daylight > 0.5 ? `Daylight` : `Dark`}, wind ${Math.round(r.wind * 2.24)} mph</b><br>${gv[e.run.goals[0]?.species]?.tip || gv[n.region.species[0]].tip}</p>${e.waypoint ? `<button class="btn alt sm" data-do="unway">Clear waypoint</button>` : ``}<button class="btn" data-do="resume">Back to the hunt</button></aside></div></section>`,
+        `<section class="sheet"><header><h2>${n.region.place.split(`,`)[0]}</h2><button class="x" data-do="resume" aria-label="Close map">${p3.close}</button></header><div class="mapfull"><div class="cv"><canvas></canvas></div><aside class="stack">${mapSide(e) || `<p>Tap the map to set a waypoint.</p>`}<p><b>Orange fan</b><br>Where the wind carries your scent.</p><p><b>${r.daylight > 0.5 ? `Daylight` : `Dark`}, wind ${Math.round(r.wind * 2.24)} mph</b><br>${gv[e.run.goals[0]?.species]?.tip || gv[n.region.species[0]].tip}</p>${e.waypoint ? `<button class="btn alt sm" data-do="unway">Clear waypoint</button>` : ``}<button class="btn" data-do="resume">Resume</button></aside></div></section>`,
       );
       let i = this.el.querySelector(`canvas`),
         a = n.tracks.trail
@@ -7948,7 +7948,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
         r = v4(e.lvl0, n);
       this.show(
         `summary`,
-        `<section class="sheet small">${i6(e.payout ? `Mission complete` : e.run.failed ? `Back empty on this one` : `Back at the lodge`, t6(t.money))}<div class="body stack"><div class="figs" style="margin:0">${[
+        `<section class="sheet small">${i6(e.payout ? `Mission complete` : e.run.failed ? `Mission failed` : `Hunt over`, t6(t.money))}<div class="body stack"><div class="figs" style="margin:0">${[
           [`Earned`, t6(e.stat.money)],
           [`XP`, e.stat.xp],
           [`Reputation`, (e.stat.rep >= 0 ? `+` : ``) + e.stat.rep],

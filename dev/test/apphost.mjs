@@ -1,10 +1,10 @@
 // The app build with a stand-in for the phone: career files, share sheet, leaving the screen, hot and low battery, and nothing left over from the web version.
 //   node build.mjs apptest && node test/apphost.mjs [w h]
-import { chromium } from 'playwright-core';
+import { chromium } from 'playwright-core'; import { plain } from './plain.mjs';
 import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path';
 const [w, h] = [+process.argv[2] || 844, +process.argv[3] || 390], bad = [], errs = [], ok = (n, v, x = '') => { v || bad.push(n); console.log(v ? 'ok  ' : 'BAD ', n, x); };
 const files = {}, calls = [], old = { v: 1, name: 'Web player', money: 9000, xp: 5000, rep: 5, owned: ['lever3030', 'binos6', 'grunt', 'bolt308'], weapon: 'bolt308', gold: 40, missions: {}, journal: [], landmarks: ['camp'], best: {}, stats: { hunts: 3 }, seenHelp: true };
-const b = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), g = await c.newPage();
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), g = await c.newPage(); await g.addInitScript(plain);
 g.on('pageerror', (e) => errs.push(String(e.stack || e).slice(0, 500))); g.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 300))); g.on('request', (r) => /^https?:/.test(r.url()) && errs.push('NETWORK ' + r.url()));
 await g.exposeFunction('hostCall', (n, o) => { calls.push([n, o]); const f = (files[o?.slot] ||= { now: null, old: [] }); if (n === 'readCareer') return { copies: [f.now, ...f.old].filter(Boolean) }; if (n === 'writeCareer') { o.keep && f.now && (f.old = [f.now, ...f.old].slice(0, 3)); f.now = o.data; } if (n === 'wipeCareer') files[o.slot] = null; if (n === 'keepDamaged') f.hurt = o.data; if (n === 'state') return { heat: 0, low: false }; if (n === 'share') return { done: true }; return {}; });
 await g.addInitScript(() => { const L = {}; window.Capacitor = { Plugins: { GameHost: new Proxy({ addListener: (n, f) => { L[n] = f; } }, { get: (t, k) => t[k] || ((o) => window.hostCall(k, o || {})) }) } }; window.tell = (n, d) => L[n]?.(d || {}); });

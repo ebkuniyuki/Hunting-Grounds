@@ -1,5 +1,14 @@
 # Release notes
 
+## A new look (built 25 December 2026 on branch `polish`, not in any build yet)
+- One look for the whole game: clearer menus and headers, one lettering, text sizes that are easier to read.
+- Shorter words. "Select location", "Resume", "End hunt".
+- Loading and travel screens show the place with a tip or a fact. They never last longer than the loading does.
+- Money counts up and down, purchases and rewards have their own sound, and a hunt shows how far it moved your level.
+- **Fixed: footwear and accessories were missing from the shop's shelves.**
+- Fixed: a field guide line that said "undefined", menu names that ran off an upright phone, photo buttons over the compass.
+- Nothing changed in hunting, animals, prices, purchases or careers.
+
 ## App 1.0.0, build 1 (not released)
 First version for iPhone and iPad. The game inside is the web game 2.1.
 
@@ -29,7 +38,7 @@ First version for iPhone and iPad. The game inside is the web game 2.1.
 
 **Known limits**
 - No controller support, no cloud saves, no multiplayer.
-- Never run on a real device yet, and no real purchase has been made.
+- Never played long on a real device yet, and no real purchase has been made.
 - Bought tokens stay on the device and in its backup. They do not move between two devices in use.
 
 ## Changes to saves

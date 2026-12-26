@@ -2,6 +2,27 @@
 
 24 December 2026, on a Windows PC with Chrome. **No real iPhone or iPad was used.** Chrome is not Safari, so an iPhone can still behave differently. The app was also compiled and started once on a Mac at GitHub: see "On a simulated iPhone and iPad".
 
+## The new look, 25 December 2026 (branch `polish`, in no build yet)
+Same PC, same Chrome, no real phone. Compared with build 9 wherever results are partly random.
+| What | Result |
+|---|---|
+| All 52 regular test scripts, on both versions | No new errors |
+| All 72 missions, played by bots | 71 finished. "Island hoppers" was not finished in 7 tries, nor in 4 tries on build 9 |
+| "Ghost Buck", which looked worse at first | 32 tries on each: 3 finished on the new version, 4 on build 9. No difference |
+| "Longbeard" | 2 of 6 on each |
+| Careers, cut-short hunts, steady frames | 17, 6 and 10 checks passed |
+| The app's page with a stand-in for the phone | 24 checks passed |
+| Purchases and age check with a stand-in for the App Store | 145 checks passed |
+| Speed, three maps, twice each, taking turns | 6 to 8 ms a frame in both, with one slower reading on each (10.1 new, 8.4 build 9) |
+| Memory over ten hunts | Steady at 18 to 20 MB of script memory |
+| Polish check, every screen at three sizes | 0 to fix, 20 matters of taste |
+
+**Found and fixed on the way**
+| What | Cause | Was it released? |
+|---|---|---|
+| Footwear and accessories missing from the shop, clothing showed only patterns | The shelves looked for the wrong names | **Yes: on the live website and in builds 5, 7 and 9** |
+| A token trade cut short was not finished at the next start | The new loading screen replaced a start-up step of the purchases | No. The purchase test caught it the same day |
+
 ## Passed
 | What | Result |
 |---|---|
@@ -45,9 +66,11 @@ Two runs on a Mac at GitHub, Xcode 26, with the same results: version `7e76340` 
 GitHub marks the first run as failed, because two spare Macs were never free. The one that ran passed every step. The second run is marked as passed. The pictures from both have **not been looked at**, so nobody has seen the new icon, name and launch screen on a phone yet. Nobody played the app there: no touch, hunt, sound, speed or purchase was tested.
 
 ## Signing and sending to Apple
-Tag `testflight-1` (`fe079d8`), 24 December 2026: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51715472880) built, signed and sent version 1.0.0, build 5 in under five minutes. Before sending, it checked that the signature is whole and that the app has its own identifier and the TestFlight mark. App Store Connect lists the build. Nobody has opened a signed build on a real device yet.
+Tag `testflight-1` (`fe079d8`), 24 December 2026: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51715472880) built, signed and sent version 1.0.0, build 5 in under five minutes. Before sending, it checked that the signature is whole and that the app has its own identifier and the TestFlight mark. App Store Connect lists the build. Nobody opened this build on a real device.
 
-Tag `testflight-2` (`9903260`), 24 December 2026: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51735084884) built, signed and sent version 1.0.0, build 7 in six and a half minutes. The new signing step worked with Apple's real tools: before sending, the script confirmed that the signed app has the right to ask for an age range. App Store Connect finished processing the build and lists it in the Owner group. It has not been opened on a real device yet.
+Tag `testflight-2` (`9903260`), 24 December 2026: [the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51735084884) built, signed and sent version 1.0.0, build 7 in six and a half minutes. The new signing step worked with Apple's real tools: before sending, the script confirmed that the signed app has the right to ask for an age range. App Store Connect finished processing the build and lists it in the Owner group. It was later installed on the owner's phone, with no crash reported (checked 25 December 2026). What was tried there is not on record.
+
+Tag `testflight-3` (`9e2fbf5`), 25 December 2026: built, signed and sent version 1.0.0, build 9 with the Fall Camp pack. App Store Connect lists it as ready. The simulator check of the same version ([the run](https://github.com/ebkuniyuki/Hunting-Grounds/actions/runs/51879233571)) passed on iPhone and iPad. Not installed on a device yet.
 
 ## Not performed
 - **A real purchase.** The stand-in answers the way the Swift code is meant to. Apple's own part, and the wallet in the keychain, have never run.

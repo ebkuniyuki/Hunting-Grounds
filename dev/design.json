@@ -1,0 +1,14 @@
+{
+  "about": "What the game is allowed to look like. test/polish.mjs reads this. Change it on purpose, not to silence the check.",
+  "fonts": ["National Park Variable"],
+  "fontExceptions": { "ui-monospace": "license texts and the developer display only" },
+  "sizes": { "t1": 13, "t2": 15, "t3": 16, "t4": 18, "t5": 21, "t6": 26, "t7": 34, "t8": 44 },
+  "weights": [500, 600, 700, 800],
+  "radius": 3,
+  "contrast": { "text": 4.5, "large": 3 },
+  "touch": 40,
+  "words": { "paragraph": 150, "button": 26, "toast": 110 },
+  "banned": ["lorem", "todo", "tbd", "fixme", "placeholder", "coming soon", "not implemented", "undefined", "NaN", "[object", "debug", "dummy", "asdf", "click here", "please note", "in order to"],
+  "plainer": { "Your current balance": "Balance", "Purchase this": "Buy", "Return to the previous": "Back", "Select the location": "Select location", "You are able to": "You can", "at this time": "now" },
+  "labels": { "back": ["Back", "Back to the hunt"], "buy": ["Buy"], "close": ["Close"] }
+}

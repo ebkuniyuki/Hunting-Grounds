@@ -1,17 +1,15 @@
-// What the ranch has, counted from the running game. node test/facts.mjs
-import { start, RICH } from './lib.mjs';
-const { b, g } = await start({ save: RICH() });
-console.log(await g.evaluate(() => {
-  const r = HG.r2, B = r.BUILDS, c = {};
-  for (const k in B) (c[B[k].cat] ||= []).push(B[k].name);
-  return [
-    Object.values(r.PLOTS).map((p) => p.name + ' $' + p.price + ' level ' + p.level).join('; '),
-    Object.keys(B).length + ' things to build',
-    ...Object.entries(c).map(([k, v]) => k + ': ' + v.join(', ')),
-    Object.values(r.LAYOUTS).map((l) => l.name).join(', '),
-    'animals to stock ' + Object.keys(r.STOCK).length,
-    'staff ' + Object.values(r.ROLES).map((q) => q.name + ' $' + q.wage).join(', '),
-    'kinds of jobs ' + Object.keys(r.CHORE).length + ', goals ' + r.MARKS.length,
-  ].join('\n');
-}));
-await b.close();
+// What is really in the game, read from the running game itself: node test/facts.mjs [counts]
+// Writes test/out/facts.json. The notes in the project vault are checked against it (see vault.mjs).
+import { readFileSync as rf, writeFileSync as wf, readdirSync, statSync } from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+const { transformSync } = createRequire(import.meta.url)('esbuild'), addons = rf('build.py', 'utf8').match(/r\('src\/(?!game|vendor|extra)[a-z_]+\.js'\)/g).map((s) => s.slice(3, -2));
+const TABLES = 'gv,T2,Tv,ry,SCOPES,GEAR,CANS,NEWCALLS,THERMAL,DRONES,GARB,MOREGARB,MOREGEAR,PRINTS,VEH,VUP,PAINTS,WSLOTS,FINISH,BUNDLES,DEPTS,OUTFITS,PLANS,LOADS,STOCKS,PLOTS,LAYOUTS,STOCK,BUILDS,ROLES,CHORE,MARKS,RATES,GUESTS,CHECKS,AIMS,SHOWS,CLASSES,RANKS,JOBS,CLIENTS,PHOTO_LEVELS,STUDY,FESTS,SITES,COOK,GOODS,SEA_N,SEA_A,SKIES,BLOOD,EARS,PINS,FINDS,HUDP,LODGE,MAPS,MOVES,ROADS,LAND0,FREE_DIFF,GOLDPACKS'.split(',');
+let full = rf('src/vendor.js', 'utf8') + rf('src/game.js', 'utf8').replace('/*ADDONS*/', () => addons.map((a) => rf(a, 'utf8')).join(''));
+if (full.split('((window.HG = l6),').length !== 2) throw new Error('the hook in game.js moved');
+full = full.replace('((window.HG = l6),', () => `((window.FACTS = {${TABLES.map((t) => `${t}: typeof ${t} === 'undefined' ? null : ${t}`)}}), (window.HG = l6),`);
+const js = transformSync(full, { charset: 'utf8', target: 'safari15', logLevel: 'error', define: { __APP__: 'false' } }).code.replaceAll('</script', '<\\/script');
+const page = rf('../index.html', 'utf8').replace(/<script type="module">[\s\S]*?<\/script>/, () => '<script type="module">' + js + '</script>'); wf('test/out/facts.html', page);
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] }), g = await b.newPage(); await g.goto(pathToFileURL(resolve('test/out/facts.html')).href); await g.waitForFunction('window.HG && window.FACTS', null, { timeout: 60000 });
+const F = await g.evaluate(() => { const tidy = (v, d = 0) => { if (v == null || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') return v; if (typeof v === 'function') return undefined; if (d > 3) return undefined; if (Array.isArray(v)) return v.map((x) => tidy(x, d + 1)); if (Object.getPrototypeOf(v) !== Object.prototype) return undefined; const o = {}; for (const k in v) { const t = tidy(v[k], d + 1); if (t !== undefined) o[k] = t; } return o; }; const o = {}; for (const k in FACTS) o[k] = tidy(FACTS[k]); return o; }); await b.close();
+const lines = (p) => rf(p, 'utf8').split('\n').length, src = readdirSync('src'); F.files = Object.fromEntries(src.map((f) => [f, lines('src/' + f)])); F.order = addons; F.tests = readdirSync('test').filter((f) => f.endsWith('.mjs')); F.pageBytes = statSync('../index.html').size;
+F.counts = Object.fromEntries(TABLES.map((t) => [t, F[t] && Object.keys(F[t]).length])); wf('test/out/facts.json', JSON.stringify(F, null, 1)); console.log(JSON.stringify(F.counts), 'files', src.length, 'tests', F.tests.length, 'page', F.pageBytes);

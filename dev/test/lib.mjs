@@ -12,6 +12,8 @@ export async function start({ w = 844, h = 390, save, touch = true, live = false
   g.on('pageerror', (e) => errs.push('PE ' + String(e.stack || e).slice(0, 700)));
   g.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/ERR_|GPU stall|service worker/i.test(m.text()) && errs.push(m.text().slice(0, 500)));
   if (!live) await g.addInitScript(() => { const R = requestAnimationFrame; window.requestAnimationFrame = (f) => (window.__stop ? 0 : R(f)); });
+  // The look prints titles and buttons in capitals; tests read the words as they are written
+  await g.addInitScript(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerText'); let st; window.__plain = 1; Object.defineProperty(HTMLElement.prototype, 'innerText', { ...d, get() { if (!st) { st = document.createElement('style'); st.textContent = '*,*::before,*::after{text-transform:none!important}'; } document.head?.append(st); const t = d.get.call(this); st.remove(); return t; } }); });
   if (save) await g.addInitScript((s) => { if (!localStorage.hg_save_1) { localStorage.hg_save_1 = s; localStorage.hg_last = '1'; } }, JSON.stringify(save));
   await g.goto(pathToFileURL(process.env.HG_PAGE || resolve('../index.html')).href);
   await g.waitForFunction("window.HG&&HG.ui&&HG.ui.name==='menu'", null, { timeout: 60000 }).catch(async () => { console.log('BOOT FAIL', errs.slice(0, 4), await g.evaluate('document.body.innerText.slice(0,200)')); process.exit(1); });
