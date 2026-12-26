@@ -2,6 +2,14 @@
 
 In order. Steps marked **Stop** need a decision that only you can make.
 
+## The day you submit (written 26 December 2026)
+**Do not submit build 11, or 9 or 7.** The ranch stops with an error in all three. The fix is ready on this PC and needs a new build.
+1. Say yes to sending the fixed version to TestFlight. Building and sending has taken 5 to 7 minutes, then Apple processes it.
+2. Install it and play for about 30 minutes: buy a ranch and open its pages, hunt in Africa with the sound on, put the app away and come back, try the purchases.
+3. Sign in to App Store Connect. Four things there still have to change: the 20 screenshots (the uploaded ones show the old look), the notes for the reviewer (they say "Shop", the button is now "Outfitter"), the build, and the seven purchases, which must be added to version 1.0.
+4. **Stop: Add for Review, then Submit.** Only you press this. Apple says it reviews at least 50% of apps within 24 hours and 90% within 48 hours, so the app cannot be public the same minute.
+5. After approval, **Stop: Release This Version.** Only you press this.
+
 ## Before the first upload
 - [ ] **Register tinestead.com now.** The new name has been public on GitHub since 24 December 2026, and the address was still not registered that day.
 - [x] **The name.** On 25 December 2026 the owner chose Tinestead without an attorney, on our own research. No exact match was found. That lowers the risk but is not legal clearance.
@@ -49,6 +57,8 @@ Nobody has been able to test these yet.
 - [x] App Privacy: "No, we do not collect data from this app" is published, with the policy address (24 December 2026). If the app ever starts to send data anywhere, change this answer and the privacy page first.
 - [x] Pricing and Availability: $0.00, United States only (saved 25 December 2026). Apple silicon Macs and Apple Vision Pro are switched off, because the game was never tried on either. You can switch them on later on the same page.
 - [x] The texts, category and 20 screenshots are in the draft.
+- [ ] Replace the 20 screenshots with the ones taken on 26 December 2026 (`iphone-medium/` and `ipad/`), and the five purchase pictures if you like. The uploaded ones show the old look.
+- [ ] Replace the notes for the reviewer with the newer text in `APP_STORE_METADATA.md`.
 - [ ] Compare the screenshots with your phone. They were taken on a PC.
 - [x] On the version page: copyright and the contact details for the reviewer (saved 25 December 2026, taken from the owner's Apple account).
 - [ ] Choose the build that you tested. Add all seven purchases to this first version, because Apple reviews the first ones together with the app.

@@ -117,3 +117,8 @@ kbd{background:var(--paper2)}#hud kbd,#prompt kbd,#keys kbd,#ear kbd{background:
 #rng,#zm{white-space:nowrap}
 .pausebtns{display:grid;gap:8px}@media (max-height:480px){.pausebtns{grid-template-columns:1fr 1fr}.pausebtns>:first-child{grid-column:1/-1}}
 @media (max-width:760px) and (orientation:portrait){.home nav.mains{grid-template-columns:auto auto;gap:0 14px}.home nav.mains button{font-size:clamp(13px,4.1vw,17px);letter-spacing:.03em;gap:8px}.home nav.mains svg{width:18px;height:18px}#expo{top:calc(114px + var(--st))}}
+/* On touch screens the goals and the "seen and heard" lines share the left edge. polish.js measures them: --gh is the height of the goals, --sb2 the lower edge of the lines */
+.sense .wide{aspect-ratio:auto;border-radius:0}
+@media (min-width:761px),(orientation:landscape){.touch .sense{top:max(calc(96px + var(--st)),calc(20px + var(--st) + var(--gh,0px)))}.touch #aware{top:max(calc(178px + var(--st)),calc(var(--sb2,0px) + 8px))}}
+@media (max-height:480px) and (orientation:landscape){.touch .sense{top:max(calc(88px + var(--st)),calc(18px + var(--st) + var(--gh,0px)))}}
+@media (max-width:760px) and (orientation:portrait){.gstill .goals{top:calc(62px + var(--st))}.gstill #compass{top:calc(max(120px,74px + var(--gh,0px)) + var(--st))}.touch #expo{top:calc(114px + var(--st))}.touch .gstill #expo{top:calc(max(174px,128px + var(--gh,0px)) + var(--st))}.touch #aware,.touch #trail{top:calc(max(268px,182px + var(--gh,0px)) + var(--st))}}

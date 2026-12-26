@@ -41,9 +41,20 @@ Same PC, same Chrome, no real phone. Compared with build 9 wherever results are 
 | Touch targets on four screen sizes | 16 screens checked, none under 40 by 40 points |
 | Speed against the live version, two maps, twice each | 5 to 8 ms a frame in both. No difference beyond normal variation |
 
+## The app version after build 11, 26 December 2026
+| Check | Result |
+|---|---|
+| 120 runs of the regular tests, for the first time on the app's own page | No page errors. One stopped because it tests the website's practice store. In one, two herds in the Delta did not cross in time; repeated three times on each version, that happened again once, on the website version |
+| Guided hunts, wetlands bots and safaris played like a person, part of those runs | Every one finished |
+| After the last fix: purchases, the phone stand-in, ranch pages, saves, display layouts, polish check, on both versions where it matters | 32 runs, all passed |
+| Panels running into each other, four layouts, six screen sizes | None, except the optional Tactical layout on the smallest upright phone |
+
 ## Failed, then fixed
 | What | Cause | Now |
 |---|---|---|
+| **The ranch stopped with an error in the app** (builds 7, 9 and 11) | Two files used the name `ageOf`: an animal's age and the player's age group. The app loads the second one last, so it won. The build looked for such clashes only when it made the website, and the regular tests ran only on the website version | Fixed 26 December 2026. Every build now checks both versions, and the regular tests were run on the app version too |
+| The gear check in the app said "undefined is ready" (every app build) | The same kind of clash, with `packGun` | Fixed 26 December 2026 |
+| A long list of goals ran into other lines | A fixed position, and a style for map pictures that also hit two lines of text | Fixed 26 December 2026, measured by `test/overlap.mjs` on six screen sizes |
 | Developer tools such as unlimited ammunition did nothing | The new frame-pacing code replaced their hook | Fixed. Never reached the live game |
 
 ## Known limits

@@ -64,15 +64,15 @@ async function packSettle(s) {
 // The player's age group, asked at every start and kept only while the game runs (app/ios/App/App/AgeCheck.swift). iOS tells it where a law asks for it.
 // Under 13: nothing on the paid page can be bought. Everyone but known adults is asked to check with a parent. What was already paid for always works.
 var AGE = { group: ``, asking: null };
-var ageOf = (r) => (r?.state !== `shared` ? ([`free`, `declined`].includes(r?.state) ? r.state : `none`) : r.from >= 18 ? `adult` : r.from >= 13 ? `teen` : r.from >= 0 || r.to >= 0 ? `child` : `none`);
-var ageAsk = () => (AGE.asking ||= hostDo(`age`).catch(() => null).then((r) => { AGE.asking = null; AGE.group = ageOf(r); return AGE.group; }));
+var ageGroup = (r) => (r?.state !== `shared` ? ([`free`, `declined`].includes(r?.state) ? r.state : `none`) : r.from >= 18 ? `adult` : r.from >= 13 ? `teen` : r.from >= 0 || r.to >= 0 ? `child` : `none`);
+var ageAsk = () => (AGE.asking ||= hostDo(`age`).catch(() => null).then((r) => { AGE.asking = null; AGE.group = ageGroup(r); return AGE.group; }));
 // Nothing from a pack can be had with game money
 { let was = _4; _4 = (s, k) => (PACKOF[k] ? !1 : was(s, k)); }
 // The look being tried on in the shop
 { let was = finishOf; finishOf = (id) => FINISH[l6.tryOn?.fin] || was(id); }
 // A finish is shown on a real gun: the one being carried, or the first rifle
-var packGun = (s) => (ry[s.weapon].kind === `rifle` ? s.weapon : `lever3030`);
-{ let was = l6.thumb; l6.thumb = function (k) { if (!(PACKOF[k] || EARNOF[k]) || !FINISH[k]) return was.call(this, k); let s = this.save, worn = s.finish, gun = packGun(s); s.finish = { [gun]: k }; try { return this.weaponShot(gun); } finally { s.finish = worn; } }; }
+var packShowGun = (s) => (ry[s.weapon].kind === `rifle` ? s.weapon : `lever3030`);
+{ let was = l6.thumb; l6.thumb = function (k) { if (!(PACKOF[k] || EARNOF[k]) || !FINISH[k]) return was.call(this, k); let s = this.save, worn = s.finish, gun = packShowGun(s); s.finish = { [gun]: k }; try { return this.weaponShot(gun); } finally { s.finish = worn; } }; }
 DEPTS.packs = [`Tokens and looks`];
 {
   let P = o6.prototype, shop = P.do_shop, item = P.do_item, buy = P.do_buyit, ask = async (name, o) => { let r = HOST?.[name]?.(o || {}); if (!r) throw new Error(`no store`); return r; };
@@ -109,7 +109,7 @@ DEPTS.packs = [`Tokens and looks`];
     let L = LOOKS[id]; if (!L || (young() && !packOwned(id))) return this.do_shop(`packs`); if (this.name === `shop`) this.shopTop = this.el.querySelector(`.body`)?.scrollTop || 0; id !== this.packId && this.name !== `shop` && say();
     let top = this.name === `fit` && this.packId === id ? this.el.querySelector(`.body`)?.scrollTop || 0 : 0, s = this.g.save, own = packOwned(id), p = PACKS.price[PACKID + id], all = [...L.goods, ...Object.keys(L.paints)]; all.includes(k) || (k = all[0]); this.packId = id; this.packK = k;
     if (L.paints[k]) { let V = garageOf(s); this.g.tryOn = null; this.g.showVehicle({ k: V.k, V: V.V, up: V.up, paint: L.paints[k][1] }); }
-    else { let e = ay[k], gun = packGun(s); this.g.tryOn = e.print ? { top: `t_pack`, vest: `v_none`, print: e.print } : { gun, fin: k, dye: { ...s.wear?.dye, fin: k } }; this.g.showHunter(); }
+    else { let e = ay[k], gun = packShowGun(s); this.g.tryOn = e.print ? { top: `t_pack`, vest: `v_none`, print: e.print } : { gun, fin: k, dye: { ...s.wear?.dye, fin: k } }; this.g.showHunter(); }
     let row = (q) => { let paint = L.paints[q]; return `<button data-do="packsee:${q}" aria-pressed="${q === k}">${paint ? `<div class="pic">${swatch(paint[1])}</div>` : this.picOf(q)}<b>${paint ? `${paint[0]} paint` : ay[q].name}</b>${L.earn && !own && s.owned.includes(q) ? `<small class="good">Yours already</small>` : ``}</button>`; };
     let use = L.paints[k] ? [`garage`, `Paint a vehicle`] : ay[k].print ? [`packwear:${k}`, `Wear this pattern`] : [`item:${k}`, `Put it on a gun`];
     let done = L.earn && !own && L.goods.every((q) => s.owned.includes(q)), pay = done ? `<p><b class="good">You have all of these already,</b> so there is nothing to buy here.</p><div class="devb"><button class="btn" data-do="${use[0]}">${use[1]}</button><button class="btn alt" data-do="backshop">Back to the shop</button></div>`

@@ -5,6 +5,9 @@
 import { readFileSync as rf, writeFileSync as wf, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+// Two files using one name would silently break each other (it broke the ranch in the app builds 7 to 11), so every build looks for that, website and app
+const names = () => { try { execFileSync('node', [new URL('test/names.mjs', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'), 'quiet'], { stdio: 'inherit', cwd: new URL('.', import.meta.url) }); } catch { process.exitCode = 1; } };
 const need = (d) => { try { return createRequire(new URL(d, import.meta.url))('esbuild'); } catch { return null; } }, { transformSync } = need('./x.js') || need('../app/x.js') || (console.error('Run npm install in app/ or npm i esbuild in dev/ first.'), process.exit(1));
 const MODE = process.argv[2] || 'web', APP = MODE !== 'web';
 const r = (p) => rf(new URL(p, import.meta.url), 'utf8');
@@ -25,11 +28,10 @@ if (APP) {
   if (info.name !== 'Tinestead') page = page.replaceAll('Tinestead', info.name);
   const bad = ['GODMODE', 'Developer mode', 'gold tags', 'Test store', 'beforeinstallprompt', 'serviceWorker', 'manifest.webmanifest', 'claude:search', ...(MODE === 'app' ? ['window.HG'] : [])].filter((w) => page.includes(w));
   if (bad.length) { console.error('These must not be in the app: ' + bad.join(', ')); process.exit(1); }
-  const to = new URL(MODE === 'app' ? '../app/www/index.html' : 'test/out/app.html', import.meta.url); mkdirSync(new URL('.', to), { recursive: true }); wf(to, page); console.log(MODE, page.length); process.exit(0);
+  const to = new URL(MODE === 'app' ? '../app/www/index.html' : 'test/out/app.html', import.meta.url); mkdirSync(new URL('.', to), { recursive: true }); wf(to, page); console.log(MODE, page.length); names(); process.exit();
 }
 wf(new URL('../index.html', import.meta.url), page);
 const v = createHash('sha256').update(page).digest('hex').slice(0, 10), sw = new URL('../sw.js', import.meta.url);
 wf(sw, rf(sw, 'utf8').replace(/[0-9a-f]{10}/g, v));
 console.log(page.length, v, ADDONS.join(' '));
-// Two files using one name would silently break each other, so look for that every time
-try { (await import('node:child_process')).execFileSync('node', [new URL('test/names.mjs', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'), 'quiet'], { stdio: 'inherit', cwd: new URL('.', import.meta.url) }); } catch { process.exitCode = 1; }
+names();

@@ -78,7 +78,7 @@ By Apple's table, frequent guns alone make it 13+. Set the higher one if in doub
 ```
 Tinestead is a complete offline game. No account or connection is needed.
 Hunting is shown without gore: an animal lies down, and a trail is small marks on the ground. Protected animals cannot be hunted, only photographed. Photo safari on the main menu has no hunting at all.
-Purchases: main menu > Shop > Tokens and looks (the last tab). Tokens trade for game money. Packs only change looks. "Restore purchases" is on the same page.
+Purchases: main menu > Outfitter > Tokens and looks (the last tab). Tokens trade for game money. Packs only change looks. "Restore purchases" is on the same page. All seven purchases are rated 13+ like the app: tokens only become game money, packs only change colors and patterns.
 Dollar amounts elsewhere in the game are game money.
 To see the main parts quickly: on the main menu, tap New hunt for a mission, Photo safari for photography, and Buy a ranch to look at land. African maps need a trip paid with money earned in the game.
 ```
@@ -93,7 +93,7 @@ To see the main parts quickly: on the main menu, tap New hunt for a mission, Pho
 ## Screenshots
 In `APP_STORE_ASSETS/`, sideways. On 24 December 2026 Apple's page required the mid-size iPhone (2622 x 1206) and the 13 inch iPad, and used those for every other size. `iphone-medium/` holds the uploaded set: the 6.9 inch pictures in `iphone/`, made smaller without stretching.
 
-Ten for each device, in this order. All are real pictures from the app's own build, with nothing painted in. They were taken in Chrome on a PC, so compare them with your phone before you upload.
+Ten for each device, in this order. All are real pictures from the app's own build, with nothing painted in. They were taken in Chrome on a PC, so compare them with your phone before you upload. Retaken on 26 December 2026, because the look changed; **the set in App Store Connect is still the old one.**
 1. Zebra on the savanna at dawn
 2. Whitetail through the scope, Texas
 3. Elk in Colorado
@@ -101,7 +101,7 @@ Ten for each device, in this order. All are real pictures from the app's own bui
 5. Sable in the woodland
 6. Photo safari: a lion
 7. The drone over Colorado
-8. The hunt map
+8. Choosing a hunt
 9. The house on your ranch
 10. The trophy room
 

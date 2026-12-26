@@ -1,5 +1,11 @@
 # Release notes
 
+## Fixes after build 11 (26 December 2026, in no build yet)
+- **Fixed: the ranch did not work in the app.** Buying a ranch stopped with an error, and so did every ranch page. Builds 7, 9 and 11 have this fault. The website never had it.
+- **Fixed: the gear check before a hunt said "undefined is ready"** and never warned about a gun that is too light. Every app build so far has this fault. The website never had it.
+- Fixed: a long list of goals ran into the lines under it and, on an upright phone, into the compass and the photo buttons.
+- Nothing changed in hunting, animals, prices, purchases or careers.
+
 ## A new look (built 25 December 2026, first in build 11, 26 December 2026)
 - One look for the whole game: clearer menus and headers, one lettering, text sizes that are easier to read.
 - Shorter words. "Select location", "Resume", "End hunt".

@@ -1,6 +1,9 @@
 // Top-level names declared more than once across the bundle, which would overwrite each other without a warning. node test/names.mjs
+// The app has two files of its own (host.js, packs.js) and leaves dev.js out, so it is checked as a second list, and so is anything it uses that only dev.js has.
 import { readFileSync } from 'node:fs';
-const order = [...readFileSync('build.py', 'utf8').matchAll(/r\('(src\/[a-z_]+\.js)'\)/g)].map((m) => m[1]), files = [...new Set(['src/vendor.js', 'src/game.js', ...order])], seen = {}; let bad = 0;
+let web = [];
+for (const kind of ['website', 'app']) {
+const order = [...readFileSync('build.py', 'utf8').matchAll(/r\('(src\/[a-z_]+\.js)'\)/g)].map((m) => m[1]), list = [...new Set(['src/vendor.js', 'src/game.js', ...order])], files = kind === 'app' ? list.flatMap((f) => (f === 'src/dev.js' ? ['src/host.js', 'src/packs.js'] : [f])) : list, seen = {}; let bad = 0;
 for (const f of files) {
   const t = readFileSync(f, 'utf8'), add = (n) => { (seen[n] ||= []).push(f); };
   // Walk the text once, skipping strings and comments, and read declarations at depth 0
@@ -14,4 +17,6 @@ for (const f of files) {
     i++; }
   if (d !== 0) console.log('could not follow', f, d);
 }
-for (const [n, fs] of Object.entries(seen)) if (fs.length > 1 && n !== 'extends' && new Set(fs).size > 1) { bad++; console.log(n.padEnd(12), fs.join(', ')); } bad ? ((process.exitCode = 1), console.log('STOP:', bad, 'names are declared in two files. Rename the newer one.')) : process.argv[2] === 'quiet' || console.log(Object.keys(seen).length, 'names, none used twice');
+for (const [n, fs] of Object.entries(seen)) if (fs.length > 1 && n !== 'extends' && new Set(fs).size > 1) { bad++; console.log(n.padEnd(12), fs.join(', ')); }
+if (kind === 'app') { const all = files.filter((f) => f !== 'src/vendor.js').map((f) => readFileSync(f, 'utf8')).join('\n').split('\n').filter((l) => !l.includes('if (!__APP__)')).join('\n'); for (const n of web) if (!seen[n] && n !== 'DEV' && new RegExp('(?<![\\w$.`\'"])' + n.replace(/\$/g, '\\$') + '(?![\\w$`\'":])').test(all)) { bad++; console.log(n.padEnd(12), 'is only in dev.js, but the app uses it'); } } else web = Object.keys(seen).filter((n) => seen[n].includes('src/dev.js'));
+bad ? ((process.exitCode = 1), console.log('STOP:', bad, 'names clash in the ' + kind + '. Rename the newer one.')) : process.argv[2] === 'quiet' || console.log(kind + ':', Object.keys(seen).length, 'names, none used twice'); }

@@ -73,3 +73,8 @@ trip = async (title, text, work, key) => {
     return r;
   };
 }
+// A long list of goals pushes the lines under it down instead of running into them, unless the player has moved either one
+{
+  let P = _3.prototype, place = P.place, push = (H) => { let L = H.lay, still = (k) => L?.[k] && !L[k].x && !L[k].y, h = still(`goals`) && L.goals.on && still(`sense`) ? H.parts().goals.offsetHeight : 0; h !== H.goalsH && H.el.style.setProperty(`--gh`, (H.goalsH = h) + `px`), H.el.classList.toggle(`gstill`, h > 0); let e = H.parts().sense, b = still(`sense`) && still(`aware`) && e.offsetHeight ? e.offsetTop + e.offsetHeight : 0; b !== H.senseB && H.el.style.setProperty(`--sb2`, (H.senseB = b) + `px`); };
+  P.place = function () { let r = place.call(this); if (!this.goalsSee) { this.goalsSee = new ResizeObserver(() => push(this)); this.goalsSee.observe(this.parts().goals); } push(this); return r; };
+}

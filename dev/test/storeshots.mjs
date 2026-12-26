@@ -8,6 +8,8 @@ const ent = (sp, i) => ({ id: 'e' + i, g: { species: sp, seed: 1000 + i * 77, se
 const save = RICH({ journal: ['whitetail', 'elk', 'kudu', 'buffalo', 'gemsbok', 'warthog', 'mallard', 'lion', 'bear', 'gator', 'turkey', 'sable'].map(ent), name: 'Hunter', money: 48200, xp: 260000, rep: 640, owned: ['lever3030', 'binos6', 'binos10', 'grunt', 'bolt308', 'scope39', 'range1', 'gps', 'drone', 'v_atv', 'r375', 'safari16', 'pump20', 't_hoodie', 'headlamp'], africa: { paid: true, trips: { savanna: 1, berg: 1, miombo: 1, delta: 1, luangwa: 1 } }, stats: { hunts: 64, shots: 80 } });
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
 const SC = {
+  board: ['12-board', async () => { await HG.travel('savanna'); HG.ui.do_board(); for (let i = 0; i < 20; i++) HG.frame(0.05); }],
+  shop: ['13-outfitter', async () => { HG.ui.do_shop('rifles'); for (let i = 0; i < 20; i++) HG.frame(0.05); }],
   menu: ['11-menu', async () => { HG.menuT = 19; for (let i = 0; i < 60; i++) HG.frame(0.04); }],
   savanna: ['01-savanna', async () => { await go('savanna', 7.1); near(['zebra'], 11, 0.44); }],
   aim: ['02-whitetail', async () => { await go('texas', 7.4); near(['whitetail'], 27, 0, 'm'); HG.player.setMode('aim'); step(30); aimAt(); }],
@@ -40,7 +42,7 @@ for (const one of list.split(',')) { const [name, seed = 1] = one.split(':');
     };
   });
   const [file, run] = SC[name]; await g.evaluate(`(${run})()`).catch((e) => errs.push(name + ' ' + String(e).slice(0, 300)));
-  await g.evaluate(() => { for (const m of HG.world?.animals || []) m.known = m === window.__one; if (HG.hud) { HG.hud.q('#toasts').innerHTML = ''; HG.hud.q('#banner').hidden = true; HG.hud.wait = []; } HG.frame(1 / 60); HG.frame(1 / 60); });
+  await g.evaluate(() => { for (const m of HG.world?.animals || []) m.known = m === window.__one; if (HG.hud) { HG.hud.q('#toasts').innerHTML = ''; HG.hud.q('#banner').hidden = true; HG.hud.wait = []; } HG.frame(1 / 60); HG.frame(1 / 60); for (const q of ['.ear', '.guide', '.talk', '#guide', '#ear']) for (const e of document.querySelectorAll(q)) e.style.visibility = 'hidden'; });
   await g.screenshot(small === 'try' ? { path: `test/out/cand/${dev}_${name}_${seed}.png`, type: 'png' } : small ? { path: `test/out/ss_${dev}_${name}_${seed}.jpg`, type: 'jpeg', quality: 85 } : { path: `${out}/${file}.png`, type: 'png' }); await c.close();
 }
 console.log(errs.length ? errs.slice(0, 5) : 'no errors', list); await b.close();
