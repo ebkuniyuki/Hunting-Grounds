@@ -11,7 +11,7 @@ In order. Steps marked **Stop** need a decision that only you can make.
 - [x] **Declared Age Range** is switched on for the same App ID (2026-12-24, confirmed after reloading Apple's page). The TestFlight build stops without it.
 - [x] The app's page in App Store Connect. Made on 24 December 2026: iOS, English (U.S.), SKU `outdoors-ios-1`. Apple accepted the name `Tinestead: Hunting Simulator`. That is not a trademark check.
 - [x] **Paid Apps Agreement.** App Store Connect > Business shows it as Active (checked 25 December 2026), so the purchases can be tested in TestFlight.
-- [ ] Make the seventh purchase, the Fall Camp pack, with the values in `PURCHASES.md`.
+- [x] Make the seventh purchase, the Fall Camp pack, with the values in `PURCHASES.md`. Draft since 25 December 2026, not submitted.
 - [x] Make the first six purchases with the values in `PURCHASES.md`. Drafts since 24 December 2026, not submitted. They only work once the agreement above says **Active**.
 
 ## TestFlight, on your own phone

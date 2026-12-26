@@ -4,7 +4,7 @@ Everything here is in the iPhone and iPad app only. The web version keeps its pr
 In the app: Shop > Tokens and looks.
 
 ## What is in App Store Connect
-**The first six were created as drafts on 24 December 2026** and checked after reloading each page: ID, type, US price, name, description, reviewer picture. **Fall Camp is not in App Store Connect yet.** Until it is, the app shows the pack with "Not for sale right now". Nothing has been submitted.
+**All seven are drafts:** six since 24 December 2026, Fall Camp since 25 December 2026. Each was checked after reloading its page: ID, type, US price, name, description, reviewer picture. Nothing has been submitted. Build 7 does not know Fall Camp yet, the next build does.
 They are under your app > Monetization > In-App Purchases. **Never delete one:** a product ID can never be changed or used again.
 The number at the end of a token ID is the number of tokens the player gets. The app reads it from there.
 
