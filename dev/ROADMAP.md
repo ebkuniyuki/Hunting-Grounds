@@ -73,7 +73,7 @@ Left for later: decorating the inside of the ranch house (the trophy room lodge 
 | Hunt map | Seven kinds of pins, twelve per map, layers, where your animals fell, tap a marker to go to it | `src/scout.js` |
 | Finds | Three old pages and one keepsake on each of the nine maps, a shelf in the trophy room | `src/finds.js` |
 
-## The ranch update (built on `wilderness`, waiting for the player's OK to go live)
+## The ranch update (live since 2026-12-24)
 | Idea | What exists now | File |
 |---|---|---|
 | Family trees | Names, parents and grandparents even after they are sold or gone, young, brothers and sisters | `src/family.js` |
@@ -81,10 +81,17 @@ Left for later: decorating the inside of the ranch house (the trophy room lodge 
 | Yearly shows | April and November, three classes each, three levels, ribbons in the trophy room | `src/shows.js` |
 | Guest reviews | Written from what is really on the ranch, a button that goes to the fix, guests who come back, better or worse pay | `src/reviews.js` |
 
-Next, each only when the player says so: **living maps** (populations that remember, then migration), **trips of several days** (with clients who come back, and a page of career firsts).
+## Living maps (built on `wilderness` 2026-12-24, not merged)
+| Idea | What exists now | File |
+|---|---|---|
+| Maps that remember | Every kind has its own numbers on every map. Take too many and it thins out, leave it and it comes back | `src/living.js` |
+| Seasonal movement | More or fewer of some kinds by season, and long lines crossing the savanna, Colorado, the Berg and the Delta | `src/living.js` |
+| Herd report | The Herds tab, herd orders, and setting ranch animals free on a thin map | `src/living.js` |
+
+Next, only when the player says so: **trips of several days** (with clients who come back, and a page of career firsts).
 
 ## App
-Follow `APP_PLAN.md`: test on real phones, then a store build, then Capacitor for Android. Controller support and cloud saves.
+iPhone and iPad: project, store text, pictures and documents are made on `ios-release` (2026-12-24), not compiled yet. Next: settle the name, build on a Mac, TestFlight, real devices. After that: Android with the same page, controller support, cloud saves.
 
 ## Later
 Multiplayer (keep state in the save object and changes in small functions), competitions, trading, leaderboards.

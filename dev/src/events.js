@@ -64,7 +64,7 @@ function festMesh(id, hAt) {
   let O = o6.prototype, wj = O.work_jobs, menu = O.menu;
   O.work_jobs = function (e, J) {
     let E = festOf(e), out = wj.call(this, e, J); if (!E) return out; let row = this.jobRow(e, J), had = e.owned.includes(`p_f_` + E.id);
-    return `<div class="fest"><small>Until ${MONTHS[E.F.to[0] - 1]} ${E.F.to[1]}</small><h3>${E.F.name}</h3>${E.f.jobs.map((j) => row(j)).join(``)}<p>${E.f.done ? `All finished. Put ${E.F.cam} on any camo piece in your wardrobe.` : `Finish all three for ${had ? t6(1200) : `the <b>${E.F.cam}</b> camo pattern and ${t6(400)}`}. ${had ? `` : `You cannot buy it.`}`}</p></div>${out}`;
+    return `<div class="fest"><small>Until ${MONTHS[E.F.to[0] - 1]} ${E.F.to[1]}</small><h3>${E.F.name}</h3>${E.f.jobs.map((j) => row(j)).join(``)}<p>${E.f.done ? `All finished. Put ${E.F.cam} on any camo piece in your wardrobe.` : `Finish all three for ${had ? t6(1200) : `the <b>${E.F.cam}</b> camo pattern and ${t6(400)}`}. ${had ? `` : `It is never sold.`}`}</p></div>${out}`;
   };
   O.menu = function () { let r = menu.call(this), s = this.g.save, E = festOf(s), f = this.el.querySelector(`.feats`); if (E && f) { let n = E.f.jobs.filter((j) => j.done).length; f.insertAdjacentHTML(`afterbegin`, `<button class="on" data-do="work:jobs"><small>${E.F.name}, until ${MONTHS[E.F.to[0] - 1].slice(0, 3)} ${E.F.to[1]}</small><b>${E.f.done ? `All finished` : `${n} of 3 goals done`}</b><span>${E.f.done ? `You earned ${E.F.cam}` : `Earn the ${E.F.cam} camo pattern`}</span></button>`); this.g.persist(); } return r; };
 }

@@ -1,0 +1,2 @@
+// The look prints titles and buttons in capitals. Tests read the words the way they are written: await page.addInitScript(plain)
+export const plain = () => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerText'); let st; Object.defineProperty(HTMLElement.prototype, 'innerText', { ...d, get() { if (!st) { st = document.createElement('style'); st.textContent = '*,*::before,*::after{text-transform:none!important}'; } document.head?.append(st); const t = d.get.call(this); st.remove(); return t; } }); };

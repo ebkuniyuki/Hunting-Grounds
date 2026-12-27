@@ -1,0 +1,10 @@
+// Do the panels on the left edge run into each other when the list of goals is long? Every display layout. node test/overlap.mjs [w h]
+import { start, RICH, shot, report } from './lib.mjs';
+const [w, h] = [+process.argv[2] || 844, +process.argv[3] || 390], { b, g } = await start({ w, h, touch: true, save: RICH({ xp: 260000, africa: { paid: true, trips: { savanna: 1 } } }) }), E = (f, a) => g.evaluate(f, a); let bad = 0;
+await E(async () => { await HG.travel('savanna'); HG.ui.do_photo(); HG.ui.do_gophoto(); HG.hunt.weatherT = 1e9; HG.input.poll = () => {}; step(40); });
+for (const L of ['classic', 'minimal', 'immersive', 'tactical']) for (const glass of [0, 1]) {
+  await E(([L, glass]) => { HG.ui.do_huduse(L); HG.ui.do_resume(); HG.player.setMode(glass ? 'binos' : 'walk'); step(20); HG.frame(1 / 60); }, [L, glass]); await g.waitForTimeout(250);
+  const r = await E(() => { HG.frame(1 / 60); /* the ends of the compass fade out, so a few pixels there do not count */ const S = ['.goals', '.sense', '#aware', '#trail', '#compass', '.gun', '.corner', '#expo'].map((q) => { const e = HG.hud.el.querySelector(q), r = e && e.getBoundingClientRect(), c = e && getComputedStyle(e); return r && r.height > 2 && r.width > 2 && c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05 && !e.classList.contains('hoff') ? { q, l: r.left, t: r.top, r: r.right, b: r.bottom } : null; }).filter(Boolean), hit = []; for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const a = S[i], c = S[j], x = Math.min(a.r, c.r) - Math.max(a.l, c.l), y = Math.min(a.b, c.b) - Math.max(a.t, c.t); x > (/compass/.test(a.q + c.q) ? 12 : 1) && y > 1 && hit.push(`${a.q} over ${c.q} by ${Math.round(y)}`); } return { on: S.map((s) => s.q + ' ' + Math.round(s.t) + '-' + Math.round(s.b)), hit }; });
+  bad += r.hit.length; console.log(r.hit.length ? 'FAIL' : 'ok  ', L, glass ? 'binoculars' : 'walking', r.hit.join(', '), '|', r.on.join(', ')); if (L === 'classic') await shot(g, `ov_${w}_${glass}`);
+}
+console.log(bad ? bad + ' overlaps' : 'no overlaps'); report(); await b.close();

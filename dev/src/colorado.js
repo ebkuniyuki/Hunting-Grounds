@@ -95,12 +95,12 @@ Object.assign(f2, {
 f2.deer.rut = 1;
 Object.assign(gv, {
   elk: { name: `Rocky Mountain elk`, short: `Elk`, plan: `elk`, track: `hoof`, trackK: 1.5, group: [3, 5], herds: 4, difficulty: 4, value: 420, xp: 240,
-    scoreUnit: `B&C`, toughness: 2.1, walk: 1.5, trot: 4.6, run: 12.5, gait: `gallop`, senses: { sight: 125, hearing: 85, smell: 175, fov: 2.6 },
+    scoreUnit: `rack`, toughness: 2.1, walk: 1.5, trot: 4.6, run: 12.5, gait: `gallop`, senses: { sight: 125, hearing: 85, smell: 175, fov: 2.6 },
     nerve: 0.45, curiosity: 0.4, habitat: { woods: 0.75, brush: 0.4, pasture: 0.6 }, feeder: 0, water: 0.8, activity: mv,
     calls: { bugle: 0.85, cowcall: 0.75 }, weight: { m: [690, 85], f: [490, 45] }, noise: `bugle`,
     tip: `Bulls bugle at first and last light. Get downwind, then answer. Shoot tight behind the shoulder, they are tough.` },
   muley: { name: `Mule deer`, short: `Mule deer`, plan: `muley`, track: `hoof`, trackK: 1.1, group: [2, 4], herds: 4, difficulty: 3, value: 230, xp: 160,
-    scoreUnit: `B&C`, toughness: 1.15, walk: 1.2, trot: 3.8, run: 11, gait: `bound`, senses: { sight: 135, hearing: 90, smell: 140, fov: 2.7 },
+    scoreUnit: `rack`, toughness: 1.15, walk: 1.2, trot: 3.8, run: 11, gait: `bound`, senses: { sight: 135, hearing: 90, smell: 140, fov: 2.7 },
     nerve: 0.55, curiosity: 0.4, habitat: { woods: 0.35, brush: 0.9, pasture: 0.55 }, feeder: 0, water: 0.4, activity: mv,
     calls: { grunt: 0.35, rattle: 0.4 }, weight: { m: [190, 28], f: [130, 14] }, noise: `snort`,
     tip: `Lives in the open sage and sees a long way. Glass first, then use the folds in the ground.` },
