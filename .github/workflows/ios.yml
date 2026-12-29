@@ -5,7 +5,7 @@
 name: iOS app
 on:
   push:
-    branches: [ios-release]
+    branches: [ios-release, xcode27]
     tags: ['testflight-*']
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
   simulator:
     if: github.ref_type == 'branch'
     # GitHub's Macs are often all taken. On 24 December 2026 this kind was free at once, while xcode-27, macos-26 and macos-15 were not.
-    runs-on: macos-26-intel
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -29,7 +29,7 @@ jobs:
         working-directory: app/ios/App
         run: |
           set -o pipefail
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26.*.app | sort -V | tail -1)"
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../../build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../../build.log | tail -60
       - name: Show build errors on the summary
@@ -49,7 +49,7 @@ jobs:
           if-no-files-found: ignore
   testflight:
     if: github.ref_type == 'tag'
-    runs-on: macos-26-intel
+    runs-on: xcode-27
     timeout-minutes: 60
     environment: testflight
     steps:
@@ -68,5 +68,5 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26.*.app | sort -V | tail -1)"
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           bash ../../scripts/testflight.sh
