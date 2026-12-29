@@ -7,7 +7,7 @@ export const errs = [], OUT = process.env.HG_OUT || resolve('test/out');
 mkdirSync(OUT, { recursive: true });
 export const RICH = (o = {}) => ({ v: 1, name: 'Erik', money: 90000, xp: 30000, rep: 120, owned: ['lever3030', 'binos6', 'grunt', 'bolt308', 'range1'], weapon: 'bolt308', missions: { firstlight: { done: 2 } }, journal: [], landmarks: ['camp'], best: {}, stats: { hunts: 3 }, seenHelp: true, ...o });
 export async function start({ w = 844, h = 390, save, touch = true, live = false } = {}) {
-  const b = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ ...(process.env.HG_EXE ? { executablePath: process.env.HG_EXE } : { channel: 'chrome' }), args: [...(process.env.HG_EXE ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []), '--use-gl=angle', '--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), g = await c.newPage();
   g.on('pageerror', (e) => errs.push('PE ' + String(e.stack || e).slice(0, 700)));
   g.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/ERR_|GPU stall|service worker/i.test(m.text()) && errs.push(m.text().slice(0, 500)));
