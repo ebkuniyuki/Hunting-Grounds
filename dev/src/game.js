@@ -6949,13 +6949,14 @@ var f3 = (e, t = ``) =>
         q.some((n) => n[0] === e) || q.push([e, t]);
         return;
       }
-      // On a phone one message at a time, and small talk waits while you aim
-      let phone = this.g.input.touch;
-      if (phone && this.g.player?.aiming && (!t || t === `ear`)) return;
+      // On a phone one message at a time. A warning stays next to the one after it, and animal sounds are left out while you aim or read a warning
+      let phone = this.g.input.touch,
+        box = this.q(`#toasts`);
+      if (phone && t === `ear` && (this.g.player?.aiming || box.querySelector(`.bad`))) return;
       let n = document.createElement(`div`);
       ((n.className = `toast ${t}`), (n.textContent = e));
-      let r = this.q(`#toasts`);
-      for (r.append(n); r.children.length > (phone ? 1 : 3);) r.firstChild.remove();
+      if (phone) for (let o of [...box.children]) (t === `bad` || !o.classList.contains(`bad`)) && o.remove();
+      for (box.append(n); box.children.length > 3;) box.firstChild.remove();
       setTimeout(() => n.remove(), 3200 + e.length * 34);
     }
     banner(e, t, n = ``) {
@@ -6971,7 +6972,9 @@ var f3 = (e, t = ``) =>
           ((r.hidden = !0), (this.bEnd = 0));
           let q = (this.wait || []).slice(-3);
           this.wait = [];
-          this.g.hunt && q.forEach((e) => this.toast(...e));
+          let h = this.g.hunt;
+          // One after another on a phone, so none is wiped by the next
+          h && q.forEach((e, i) => (i && this.g.input.touch ? setTimeout(() => this.g.hunt === h && this.toast(...e), i * 2400) : this.toast(...e)));
         }, 3600)));
     }
     flash(e) {
