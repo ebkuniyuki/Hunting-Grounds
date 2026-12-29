@@ -6894,7 +6894,7 @@ var f3 = (e, t = ``) =>
         if ((t.preventDefault(), t.stopPropagation(), n.id === `prompt`)) return r.emit(`use`);
         if (n.dataset.call) return ((this.q(`#calls`).hidden = !0), e.hunt?.call(n.dataset.call));
         let i = n.dataset.act;
-        if (i === `aim`) return e.player.mode === `aim` || (e.player.mode === `binos` && (e.hunt?.guide || e.player.photoOnly)) ? r.emit(`fire`) : r.emit(`aim`);
+        if (i === `aim`) return e.player.mode === `aim` || e.player.mode === `binos` ? r.emit(`fire`) : r.emit(`aim`);
         let hk = { up: `rise`, down: `sink` }[i];
         if (hk) {
           (r.hold.add(hk), n.classList.add(`on`));
@@ -6949,10 +6949,13 @@ var f3 = (e, t = ``) =>
         q.some((n) => n[0] === e) || q.push([e, t]);
         return;
       }
+      // On a phone one message at a time, and small talk waits while you aim
+      let phone = this.g.input.touch;
+      if (phone && this.g.player?.aiming && (!t || t === `ear`)) return;
       let n = document.createElement(`div`);
       ((n.className = `toast ${t}`), (n.textContent = e));
       let r = this.q(`#toasts`);
-      for (r.append(n); r.children.length > 3;) r.firstChild.remove();
+      for (r.append(n); r.children.length > (phone ? 1 : 3);) r.firstChild.remove();
       setTimeout(() => n.remove(), 3200 + e.length * 34);
     }
     banner(e, t, n = ``) {
@@ -7874,7 +7877,7 @@ var e6 = (e) => String(e).replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`),
       e &&
         this.show(
           `pause`,
-          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><div class="pausebtns"><button class="btn" data-do="resume">Resume</button><button class="btn alt" data-do="map">Map</button><button class="btn alt" data-do="guide">Field guide</button>${this.g.world.region.ranch ? `<button class="btn alt" data-do="plan">Plan and build</button>` : ``}<button class="btn alt" data-do="settings">Settings</button><button class="btn alt" data-do="leave">End hunt</button></div></div></section>`,
+          `<section class="sheet center"><header><h2>Paused</h2><button class="x" data-do="resume" aria-label="Resume">${p3.close}</button></header><div class="body stack"><p><b>${e.run.m.name}</b><br><span class="muted">${e.haul.length} tagged, ${t6(e.stat.money)} earned so far</span></p><div class="pausebtns"><button class="btn" data-do="resume">Resume</button><button class="btn alt" data-do="map">Map</button><button class="btn alt" data-do="guide">Field guide</button>${this.g.world.region.ranch ? `<button class="btn alt" data-do="plan">Plan and build</button>` : ``}<button class="btn alt" data-do="hud">Screen layout</button><button class="btn alt" data-do="settings">Settings</button><button class="btn alt" data-do="leave">End hunt</button></div></div></section>`,
         );
     }
     do_resume() {

@@ -46,7 +46,7 @@ var fixEars = (s) => { let o = s.ears && typeof s.ears == `object` && !Array.isA
     if (d > E.far * (0.6 + 0.4 * Math.min(1, w.sky.w.hear)) || this.fly || this.cine || (p.ride && Math.abs(p.ride.v) > 1)) return; let inView = a.tagged > 0 && d < 130 && a.spot > 0.3;
     if (!s.ears[k]) {
       if (E.free) return this.knowSound(k, a, 20, `You know that sound now: ${soundName(w.region, k).toLowerCase()}.`); if (inView) return this.knowSound(k, a, 20, `So that is the sound of ${many(a.g.species, 2)} ${E.v}.`);
-      if (this.waiting || p.aiming || t < this.askT || (this.askN[k] || 0) >= 3 || this.guide && [`shoot`, `set`, `blood`].includes(this.guide.step)) return; this.askT = t + 80; this.askN[k] = (this.askN[k] || 0) + 1;
+      if (l6.settings.earq === !1 || this.waiting || p.aiming || t < this.askT || (this.askN[k] || 0) >= 3 || this.guide && [`shoot`, `set`, `blood`].includes(this.guide.step)) return; this.askT = t + 80; this.askN[k] = (this.askN[k] || 0) + 1;
       this.ask = { k, sp: a.g.species, x: a.pos.x, z: a.pos.z, d, size: a.g.size, dir: l3(dx, dz), ang: Math.atan2(dx, dz), hour: w.sky.hour, till: t + 26, not: [] }; this.save.earTip || ((this.save.earTip = 1), this.hud.toast(this.game.input.touch ? `Something called. Tap the ear to work out what it was.` : `Something called. Press L to work out what it was.`, `sign`)); return;
     }
     s.ears[k]++; if (inView || E.free || t < this.sayT || t < (this.nameT[k] || 0)) return; this.sayT = t + 38; this.nameT[k] = t + 150; this.markHeard(k, a.pos.x, a.pos.z, d); if (this.guide && this.guide.herd === a.herd) return; let n = soundName(w.region, k); this.hud.toast(`${n}, ${l3(dx, dz)}. ${heardFar(d).split(`,`)[0]}.`, `ear`);
@@ -63,10 +63,10 @@ var fixEars = (s) => { let o = s.ears && typeof s.ears == `object` && !Array.isA
 HUDP.ear = { n: `Sounds heard`, el: `#ear` }; HUDL.immersive.p.ear = { on: 0 };
 {
   let P = _3.prototype, parts = P.parts, upd = P.update, comp = P.compass, ICON = f3(`<path d="M7.500 9.500a4.800 4.800 0 0 1 9.600 0c0 3.600-3.300 4.200-3.300 7.300a2.900 2.900 0 0 1-5.400 1.500M10 10a2.300 2.300 0 0 1 4.600 0c0 1.700-1.800 2-1.800 3.600"/>`);
-  P.parts = function () { if (!this.pt) { let b = document.createElement(`button`); b.id = `ear`; b.hidden = !0; b.addEventListener(`pointerdown`, (e) => { e.preventDefault(); e.stopPropagation(); l6.input.emit(`listen`); }); this.el.append(b); } return parts.call(this); };
+  P.parts = function () { if (!this.pt) { let b = document.createElement(`button`); b.id = `ear`; b.hidden = !0; b.addEventListener(`pointerdown`, (e) => { e.preventDefault(); e.stopPropagation(); if (e.target.closest(`.no`)) { let h = l6.hunt; h && ((h.ask = null), (h.askT = h.w.time + 240)); b.hidden = !0; return; } l6.input.emit(`listen`); }); this.el.append(b); } return parts.call(this); };
   P.update = function (dt) {
     let r = upd.call(this, dt), h = this.g.hunt, L = this.lay; if (!h || !L || (this.eT = (this.eT || 0) - dt) > 0) return r; this.eT = 0.2; let el = this.parts().ear, q = h.ask, hide = !q || !L.ear.on || this.g.player.aiming || !!h.fly || !!h.cine; el.hidden !== hide && (el.hidden = hide);
-    if (!hide && this.earK !== q) { this.earK = q; el.innerHTML = `${ICON}<span><b>What was that?</b><small>${this.g.input.touch ? `` : `<kbd>L</kbd> `}It came from the ${q.dir}</small></span>`; } return r;
+    if (!hide && this.earK !== q) { this.earK = q; el.innerHTML = `${ICON}<span><b>What was that?</b><small>${this.g.input.touch ? `` : `<kbd>L</kbd> `}It came from the ${q.dir}</small></span>${this.g.input.touch ? `<i class="no" role="button" aria-label="Not now">&times;</i>` : ``}`; } return r;
   };
   P.compass = function (h, p, sky) {
     comp.call(this, h, p, sky); let q = h.ask ? { ang: Math.atan2(h.ask.x - p.pos.x, h.ask.z - p.pos.z) } : h.earAt && h.w.time < h.earAt.t ? { ang: Math.atan2(h.earAt.x - p.pos.x, h.earAt.z - p.pos.z) } : null; if (!q) return;
@@ -75,7 +75,9 @@ HUDP.ear = { n: `Sounds heard`, el: `#ear` }; HUDL.immersive.p.ear = { on: 0 };
 }
 // ----- Screens -----
 {
-  let P = o6.prototype, guide = P.do_guide;
+  let P = o6.prototype, guide = P.do_guide, sets = P.do_settings, flip = P.do_flip;
+  P.do_settings = function (...a) { let r = sets.apply(this, a); this.el.querySelector(`[data-do="flip:assist"]`)?.closest(`.ln`).insertAdjacentHTML(`afterend`, `<div class="ln"><span>Name that sound<br><small class="muted">The ear button, which asks what called</small></span><button class="sw" role="switch" aria-checked="${this.g.settings.earq !== !1}" aria-label="Name that sound" data-do="flip:earq"></button></div>`); return r; };
+  P.do_flip = function (k) { k === `earq` && this.g.settings.earq === void 0 && (this.g.settings.earq = !0); let r = flip.call(this, k), h = this.g.hunt; k === `earq` && h && (h.ask = null); return r; };
   let playAt = (k, q) => { let A = l6.audio, L = A.listener || { x: 0, z: 0 }, d = q ? Math.min(q.d, EARS[k].far * 0.45) : 3, a = q ? q.ang : 0; A.voice(k, L.x + Math.sin(a) * d, L.z + Math.cos(a) * d, q?.size || 1); };
   let ground = (T, x, z) => { let w = T.waterDepth(x, z) > 0.05, d = T.woods(x, z), b = T.brush(x, z); return w ? `Water` : d > 0.5 ? `Trees` : b > 0.5 ? `Thick brush` : d > 0.25 || b > 0.25 ? `Scattered cover` : `Open ground`; };
   P.do_listen = function () {
