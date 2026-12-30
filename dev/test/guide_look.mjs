@@ -3,7 +3,7 @@
 import { start, RICH, shot, report, errs } from './lib.mjs';
 const [w, h] = [+process.argv[2] || 844, +process.argv[3] || 390], { b, g } = await start({ w, h, save: RICH({ africa: { paid: true, trips: { bushveld: 1, savanna: 1 } } }) }), E = (f, a) => g.evaluate(f, a); let bad = 0;
 const say = (ok, t) => { bad += !ok; console.log(ok ? 'ok  ' : 'FAIL', t); };
-for (const [map, kinds] of [['texas', ['whitetail', 'rabbit']], ['bushveld', ['painted', 'impala', 'kudu', 'buffalo']]]) {
+for (const [map, kinds] of [['texas', ['whitetail', 'rabbit']], ['bushveld', ['painted', 'duiker', 'impala', 'kudu', 'buffalo']]]) {
   await E(async (m) => { HG.world.regionKey === m || (await HG.travel(m)); }, map);
   for (const sp of kinds) {
     const r = await E((sp) => {
