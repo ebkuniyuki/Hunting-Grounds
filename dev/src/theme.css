@@ -53,7 +53,7 @@ kbd{background:var(--paper2)}#hud kbd,#prompt kbd,#keys kbd,#ear kbd{background:
 .muted,.mis small,.entry small{color:var(--ink2)}
 .mis:hover,.entry:hover{background:#f3ecd612}
 .mis.sel,.entry.sel{background:linear-gradient(90deg,#e8560f3d,#e8560f0f);color:var(--ink);box-shadow:inset 4px 0 var(--blaze)}.mis.sel small,.mis.sel .lv,.entry.sel small{color:var(--ink)}
-.mis .pay,.good-i .price,.jb .pay,.price{color:var(--gold)}.mis.lock{opacity:1}.mis.lock b,.mis.lock .pay{color:var(--ink2)}.sel .tier{color:inherit}.t4{color:var(--blaze)}
+.mis .pay,.good-i .price,.jb .pay,.price{color:var(--gold)}.mis .pay{text-align:right}/* .lock alone is the wardrobe grid, so a locked hunt needs its own columns back */.mis.lock{opacity:1;grid-template-columns:1fr auto;gap:1px 12px;margin:0}.mis.lock b,.mis.lock .pay{color:var(--ink2)}.sel .tier{color:inherit}.t4{color:var(--blaze)}
 .mapside,.mapfull .cv{background:var(--well)}.mapside{border-right:1px solid var(--edge)}.mapside .cap{border-top:1px solid var(--edge);background:var(--well)}
 .load,.mapfull aside,.pa,.buybox,.cmpbar{border-color:var(--edge)!important}.load{background:var(--well)}.mapfull aside,.pa{border-left-width:1px}.stick,.load .btn{--paper:var(--well)}.stick{background:linear-gradient(#0000,var(--paper) 22%)}
 .wherebtn{background:var(--well);box-shadow:inset 0 0 0 1px var(--edge);border-radius:var(--r)}.wherebtn:hover{background:var(--paper2)}
