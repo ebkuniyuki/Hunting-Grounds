@@ -1228,6 +1228,7 @@ var C0 = {
         tHeight: { value: this.t.heightTex },
         tCol: { value: this.t.colorTex },
         uClear: { value: 0 },
+        uNear: { value: 0 },
         uClearPos: { value: new H() },
         uPush: { value: new H() },
         uTall: { value: (this.t.region.tall || 1) * 1.06 },
@@ -1239,7 +1240,7 @@ var C0 = {
             .replace(
               `#include <common>`,
               `#include <common>
-attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform vec3 uSunD,uSunC,uSeaC; uniform float uTall,uSnow,uSeaK,uDay; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
+attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear,uNear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform vec3 uSunD,uSunC,uSeaC; uniform float uTall,uSnow,uSeaK,uDay; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
             )
             .replace(
               `#include <begin_vertex>`,
@@ -1247,7 +1248,7 @@ attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear;
         vec2 wp=mod(off.xy-uCenter+uArea*.5,uArea)-uArea*.5+uCenter; vec2 guv=wp/uSize+.5; vec4 gc=texture2D(tCol,guv);
         float gh=texture2D(tHeight,guv*${((c - 1) / c).toFixed(6)}+${(0.5 / c).toFixed(6)}).r;
         float ed=length(wp-uCenter)/(uArea*.5); float sc=(1.-smoothstep(.72,1.,ed))*step(off.z,gc.a*1.02)*(.34+off.w*.5)*uTall*(.78+.5*texture2D(tCol,guv*7.3).g);
-        if(uClear>.01){ float cd=length(wp-uClearPos); sc*=smoothstep(uClear*.6,uClear,cd)*(uClear>4.?mix(.38,.8,smoothstep(uClear,uClear*9.,cd)):1.); } if(abs(guv.x-.5)>.5||abs(guv.y-.5)>.5) sc=0.;
+        if(uClear>.01){ float cd=length(wp-uClearPos); sc*=smoothstep(uClear*.6,uClear,cd)*(uClear>4.?mix(.38,.8,smoothstep(uClear,uClear*9.,cd)):1.); } if(uNear>.5) sc*=smoothstep(.7,2.,length(wp-cameraPosition.xz)); if(abs(guv.x-.5)>.5||abs(guv.y-.5)>.5) sc=0.;
         float ca=cos(off.w*6.28),sa=sin(off.w*6.28); vec3 transformed=position; transformed.xz=mat2(ca,-sa,sa,ca)*transformed.xz*1.5; transformed*=sc;
         float gu=sin(uTime*1.7+wp.x*.16*uWind.x+wp.y*.16*uWind.y)*.5+sin(uTime*3.7+off.z*6.28)*.22+.6; transformed.xz+=uWind*gu*tip*tip*.06*sc;
         vec2 pp=wp-uPush; float pd=length(pp); transformed.xz+=pp/(pd+.01)*tip*(1.-smoothstep(.1,.9,pd))*.5*sc; transformed.y*=1.-.6*(1.-smoothstep(.1,.8,pd));
@@ -2252,6 +2253,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
       let u = this.veg.uG,
         d = a < 0 ? t : c.position;
       ((u.uClear.value = Math.abs(a)),
+        /* Only while an animal is shown off (field guide, tag card): no blade right in front of the camera */ (u.uNear.value = +(a < 0)),
         u.uClearPos.value.set(d.x, d.z),
         u.uPush.value.set(t.x, t.z),
         this.veg.update(e, c, n, r),
