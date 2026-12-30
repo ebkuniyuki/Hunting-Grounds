@@ -7171,12 +7171,13 @@ var f3 = (e, t = ``) =>
         a = innerWidth,
         o = innerHeight,
         s = 0,
-        c = (e, t, n, c, l, u) => {
+        c = (e, t, n, c, l, u, key) => {
           let d = this.v.set(e, t, n).project(r);
           if (d.z > 1 || Math.abs(d.x) > 1.05 || Math.abs(d.y) > 1.05) return;
           let f = this.pool[s];
           (f ||
             ((f = document.createElement(`div`)),
+            (f.className = `mk`),
             (f.innerHTML = `<div><span></span><small></small>${m3}</div>`),
             i.append(f),
             this.pool.push(f),
@@ -7184,7 +7185,8 @@ var f3 = (e, t = ``) =>
             (f.m = f.querySelector(`small`))),
             s++,
             (f.hidden = !1),
-            (f.className = `mk ${c}`),
+            (f.c = `mk ${c}`),
+            (f.key = key || c + l),
             (f.x = (d.x * 0.5 + 0.5) * a),
             (f.y = (0.5 - d.y * 0.5) * o),
             f.s.textContent !== l && ((f.s.textContent = l), (f.w = 0)),
@@ -7199,7 +7201,7 @@ var f3 = (e, t = ``) =>
             !e.harvested &&
               e.info &&
               (e.seenFall || n < 55) &&
-              c(e.pos.x, e.pos.y + 0.8, e.pos.z, `dead`, `Down`, `${Math.round(n * p4)} yd`);
+              c(e.pos.x, e.pos.y + 0.8, e.pos.z, `dead`, `Down`, `${Math.round(n * p4)} yd`, e);
             continue;
           }
           if (!(e.tagged > 0) || this.g.hunt.isMarked(e)) continue;
@@ -7222,6 +7224,7 @@ var f3 = (e, t = ``) =>
             e.known
               ? `${t.hasRange ? `${Math.round(n * p4)} yd` : ``}${a && o.rating >= 20 ? `${t.hasRange ? `, ` : ``}rates about ${Math.round(o.rating / 10) * 10}` : ``}`
               : ``,
+            e,
           );
         }
       e.cine || e.guide?.marks(c, t);
@@ -7231,57 +7234,59 @@ var f3 = (e, t = ``) =>
         let r = Math.hypot(e.waypoint[0] - t.pos.x, e.waypoint[1] - t.pos.z);
         r < 5
           ? (e.waypoint = null)
-          : c(e.waypoint[0], n.terrain.heightAt(...e.waypoint) + 2.5, e.waypoint[1], `way`, `${Math.round(r * p4)} yd`, ``);
+          : c(e.waypoint[0], n.terrain.heightAt(...e.waypoint) + 2.5, e.waypoint[1], `way`, `${Math.round(r * p4)} yd`, ``, `way`);
       }
       for (let e = s; e < this.pool.length; e++) this.pool[e].hidden = !0;
-      this.spread(s);
+      this.spread(s, a, o);
     }
-    // Labels that would print over each other: the lowest stays at its animal. The next moves up if there is room below the compass, or else to the side, with a line to its own arrow or animal. Without room only the arrow is left.
-    spread(n) {
-      let on = this.pool.slice(0, n),
-        L = (this.order = (this.order || []).filter((f) => on.includes(f))),
+    // Labels that would print over each other: the lowest stays at its animal (one you marked goes first). The next moves up if there is room below the compass, or else to the side, with a line to its own arrow or animal. Without room only the arrow is left.
+    spread(n, W, H) {
+      let L = this.pool.slice(0, n),
+        was = this.spots || new Map(),
         put = [],
-        top = innerWidth < innerHeight ? 110 : 56,
+        first = (f) => (/quarry|way/.test(f.c) ? 1 : 0),
+        rank = (f) => was.get(f.key)?.rank ?? 1e9,
         hit = (f, x, y) => put.find((q) => Math.abs(q.x - x) < (q.w + f.w) / 2 + 4 && y > q.at - q.h && y - f.h < q.at);
-      for (let f of on) L.includes(f) || L.push(f);
-      // The order only changes when two labels are clearly the other way round, so that they do not trade places all the time
-      for (let i = 1; i < L.length; i++) for (let j = i; j > 0 && L[j].y > L[j - 1].y + 8; j--) [L[j], L[j - 1]] = [L[j - 1], L[j]];
+      if (!n) return;
+      // Where the compass ends depends on the screen and the list of goals; looking it up now and then is enough
+      if (this.topFor !== W * 1e4 + H || (this.topT = (this.topT || 0) + 1) > 30) ((this.topFor = W * 1e4 + H), (this.topT = 0), (this.topY = Math.max(4, this.q(`#compass`).getBoundingClientRect().bottom)));
+      L.sort((a, b) => first(b) - first(a) || b.y - a.y);
+      // Two labels at nearly the same height keep the order they had, so that they do not trade places all the time
+      for (let i = 1; i < n; i++) for (let j = i; j > 0 && first(L[j]) === first(L[j - 1]) && L[j - 1].y - L[j].y < 8 && rank(L[j]) < rank(L[j - 1]); j--) [L[j], L[j - 1]] = [L[j - 1], L[j]];
       for (let f of L) f.w || ((f.w = f.firstChild.offsetWidth), (f.h = f.firstChild.offsetHeight));
-      for (let f of L) {
+      this.spots = new Map();
+      L.forEach((f, rank) => {
         let q = hit(f, f.x, f.y),
           x = f.x,
           y = f.y,
+          side = 0,
           bare = !1;
         if (q) {
-          let near = f.side || (f.x < q.x ? -1 : 1);
+          let near = was.get(f.key)?.side || (f.x < q.x ? -1 : 1);
           for (; q; q = hit(f, x, y)) y = q.at - q.h - 1;
-          if (y - f.h < top || f.y - y > Math.min(innerHeight * 0.3, 130)) {
+          if (y - f.h < this.topY || f.y - y > Math.min(H * 0.3, 130)) {
             y = f.y;
             bare = !0;
             for (let k of [near, -near]) {
               for (x = f.x; (q = hit(f, x, y)); ) x = q.x + k * ((q.w + f.w) / 2 + 6);
-              if (Math.abs(x - f.x) < 200 && x - f.w / 2 > 4 && x + f.w / 2 < innerWidth - 4) {
+              if (Math.abs(x - f.x) < 200 && x - f.w / 2 > 4 && x + f.w / 2 < W - 4) {
                 bare = !1;
-                f.side = k;
+                side = k;
                 break;
               }
             }
             bare && (x = f.x);
           }
         }
-        x === f.x && (f.side = 0);
+        this.spots.set(f.key, { rank, side });
         bare || put.push({ x, w: f.w, h: f.h, at: y });
         let dx = x - f.x,
-          len = Math.max(0, Math.abs(dx) - f.w / 2);
-        f.classList.toggle(`bare`, bare);
-        f.classList.toggle(`up`, y < f.y);
-        f.classList.toggle(`side`, dx !== 0);
-        f.style.setProperty(`--up`, `${f.y - y}px`);
-        f.style.setProperty(`--dx`, `${dx}px`);
-        f.style.setProperty(`--from`, `${dx < 0 ? -len : 0}px`);
-        f.style.setProperty(`--len`, `${len}px`);
-        f.style.transform = `translate(${f.x}px,${y}px)`;
-      }
+          len = Math.max(0, Math.abs(dx) - f.w / 2),
+          cls = `${f.c}${bare ? ` bare` : ``}${y < f.y ? ` up` : ``}${side ? ` side` : ``}`,
+          css = `--up:${f.y - y}px;--dx:${dx}px;--from:${dx < 0 ? -len : 0}px;--len:${len}px;transform:translate(${f.x}px,${y}px)`;
+        f.css !== css && (f.style.cssText = f.css = css);
+        f.cls !== cls && (f.className = f.cls = cls);
+      });
     }
     optics(e) {
       let t = e.aiming && e.aimT > 0.72 && !this.g.hunt.cine,
