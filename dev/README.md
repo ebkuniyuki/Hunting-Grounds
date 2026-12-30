@@ -27,4 +27,4 @@ The original source was not saved, only the compiled page. `src/game.js` is that
 - `src/vendor.js`: three.js
 
 Build: `cd dev && npm i esbuild && node build.mjs` (or `python3 build.py`)
-Test: build all three pages, then `node test/all.mjs quick` (a few minutes), `game` (every part of the game, about half an hour), `packs` (the purchases) or `full`. Add `web` for the website page. It calls each test the right way, gives slow machines enough time and lists what failed. Tests marked `ran` only print values: read those in `test/out/all/`.
+Test: build all three pages, then `node test/all.mjs quick` (a few minutes), `game` (the main parts of the game, half an hour or more), `packs` (the purchases) or `full` (all of these). Add `web` for the website page. It calls each test the right way, gives slow machines enough time and lists what failed. Tests marked `ran` only print values: read those in `test/out/all/`.
