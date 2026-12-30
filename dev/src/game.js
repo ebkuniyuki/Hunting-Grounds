@@ -7069,7 +7069,7 @@ var f3 = (e, t = ``) =>
       }
       let h = this.q(`.pad .main`),
         g = n.mode === `aim` ? `fire` : n.mode === `binos` ? `shutter` : `aim`;
-      (this.mainI !== g && ((this.mainI = g), (h.innerHTML = p3[g])),
+      (this.mainI !== g && ((this.mainI = g), (h.innerHTML = p3[g]), h.setAttribute(`aria-label`, { aim: `Aim`, fire: `Fire`, shutter: `Take a photo` }[g])),
         this.q(`.pad .a1`).innerHTML !== `` && this.q(`.pad .a1`).classList.toggle(`on`, n.mode === `binos`),
         (this.q(`.pad .a4`).hidden = !o),
         (this.q(`.pad .a6`).hidden = !(n.mode === `aim` && n.weapon.sc?.thermal)),

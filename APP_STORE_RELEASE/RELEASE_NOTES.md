@@ -1,5 +1,23 @@
 # Release notes
 
+## App 1.0.1 (29 December 2026, built from the version on the App Store, not sent yet)
+All of it comes from the first player feedback.
+- **Fixed: the camera button on the binoculars fired the rifle.** It takes a photo now.
+- The game can be heard with the phone on silent. Settings > Sound in silent mode switches that off, and the choice is kept.
+- On a phone one message shows at a time, warnings stay until they are read, and photo results also show while you aim.
+- The ear button ("What was that?") can be closed, and switched off for good in Settings > Name that sound.
+- Screen layout can be opened from the pause menu, and has the same name everywhere.
+- VoiceOver reads the main button as Aim, Fire or Take a photo.
+- Nothing changed in hunting, animals, prices, purchases or careers.
+
+**What's New text for the App Store**
+> Thanks for the early feedback! This update:
+> - The binocular camera button now takes photos
+> - Hear the game with your phone on silent, or turn that off in Settings
+> - Messages no longer pile up over your view
+> - Close the sound helper, or turn it off in Settings
+> - Move, shrink or hide what is on screen from the pause menu
+
 ## Fixes after build 11 (26 December 2026, in no build yet)
 - **Fixed: the ranch did not work in the app.** Buying a ranch stopped with an error, and so did every ranch page. Builds 7, 9 and 11 have this fault. The website never had it.
 - **Fixed: the gear check before a hunt said "undefined is ready"** and never warned about a gun that is too light. Every app build so far has this fault. The website never had it.
