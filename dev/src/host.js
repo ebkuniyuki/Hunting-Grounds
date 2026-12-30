@@ -48,3 +48,26 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
   P.do_out = function () { GAME.privacy && hostDo(`open`, { url: GAME.privacy }); };
   P.do_about = function (k) { let r = about.call(this, k), own = [...this.el.querySelectorAll(`h3`)].find((e) => e.textContent === `Privacy`); own?.nextElementSibling?.insertAdjacentHTML(`afterend`, `<p>In some places the law asks apps to check your age group. There, iOS tells the game an age range, such as 13 to 15, and never your birthday. The game uses this only for things that cost real money, and does not store or send it.</p>`); this.el.querySelectorAll(`a[target]`).forEach((e) => { let b = document.createElement(`button`); b.className = `linkb`; b.dataset.do = `out`; b.textContent = e.textContent; e.replaceWith(b); }); return r; };
 }
+// ----- Apple's rating card, and links that open the game -----
+{
+  let P = o6.prototype, sum = P.summary, menu = P.menu, pauseBox = P.do_pause, good = !1, link = null, note = !1;
+  // Asked once in each version, back at the lodge after a hunt that went well, from the third hunt on. Never on the way out of the shop
+  P.summary = function (e) { let s = this.g.save; good = !!e && this.g.slot !== `dev` && !e.run?.failed && !e.lost && (!!e.payout || e.haul?.length > 0) && (s.stats?.hunts | 0) >= 3; return sum.call(this, e); };
+  let ask = () => { try { if (ly.getItem(`hg_asked`) === GAME.version) return; ly.setItem(`hg_asked`, GAME.version); } catch { return; } hostDo(`rate`); };
+  P.menu = function (...a) {
+    let from = this.name, r = menu.apply(this, a), F = FESTS.wild, h = this.el.querySelector(`.home h1`);
+    if (note && h) { let day = (d) => `${MONTHS[d[0] - 1]} ${d[1]}`; h.insertAdjacentHTML(`afterend`, `<div class="newv say"><b>${F.name} runs ${day(F.from)} to ${F.to[1]}.</b> Its goals are under Contracts on those days. <button data-do="linkok">OK</button></div>`); }
+    if (link) setTimeout(open, 0); else if (from === `summary` && good) setTimeout(() => { this.name === `menu` && !this.g.hunt && !link && ask(); }, 1200);
+    good = !1; return r;
+  };
+  P.do_linkok = function () { note = !1; this.menu(); };
+  // A link never ends a hunt or walks away from a purchase. It waits for the lodge
+  let open = () => {
+    let g = l6, u = g.ui; if (!link || !u || g.hunt || g.state !== `menu` || [`packs`, `shop`].includes(u.name)) return; link = null;
+    if (festNow()?.id === `wild`) { note = !1; u.do_work(`jobs`); } else { note = !0; u.menu(); }
+  };
+  P.do_pause = function (...a) { let r = pauseBox.apply(this, a); link && this.el.querySelector(`.pausebtns`)?.insertAdjacentHTML(`beforebegin`, `<p class="muted">${FESTS.wild.name} opens when you are back at the lodge.</p>`); return r; };
+  let pick = () => hostDo(`link`).then((r) => { if (r?.to !== `wildlife`) return; link = r.to; l6.hunt && l6.ui?.name === `pause` && l6.ui.do_pause(); open(); });
+  HOST?.addListener?.(`link`, pick);
+  let L = Object.getPrototypeOf(l6), boot = L.boot; L.boot = async function (...a) { let r = await boot.apply(this, a); pick(); return r; };
+}

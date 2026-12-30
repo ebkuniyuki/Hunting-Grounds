@@ -12,6 +12,7 @@ struct CapacitorApp: App {
                 .statusBarHidden(true)
                 .persistentSystemOverlays(.hidden)
                 .defersSystemGestures(on: [.top, .bottom])
+                .onOpenURL { GameLinks.take($0) }
         }
     }
 }

@@ -1,5 +1,25 @@
 import UIKit
+import StoreKit
 import Capacitor
+
+/// Links that open the game, such as tinestead://wildlife from the Wildlife Week event on the App Store.
+/// Only the places named here are passed on. The game picks a link up when it is ready, so one that starts the app is not lost.
+enum GameLinks {
+    static let arrived = Notification.Name("GameLinkArrived")
+    private static let places: Set<String> = ["wildlife"]
+    private static var waiting: String?
+
+    @MainActor static func take(_ url: URL) {
+        guard url.scheme?.lowercased() == "tinestead", let place = url.host?.lowercased(), places.contains(place) else { return }
+        waiting = place
+        NotificationCenter.default.post(name: arrived, object: nil)
+    }
+
+    @MainActor static func pick() -> String? {
+        defer { waiting = nil }
+        return waiting
+    }
+}
 
 /// What the game asks of the device: career files, the share sheet, vibration, a screen that stays on,
 /// word of heat, low power, low memory and leaving the screen, and purchases through the App Store (Purchases.swift),
@@ -20,6 +40,8 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "awake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "state", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saved", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "rate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "link", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "age", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
@@ -48,6 +70,7 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         watch(.NSProcessInfoPowerStateDidChange) { $0.notifyListeners("state", data: $0.deviceState()) }
         watch(UIApplication.didReceiveMemoryWarningNotification) { $0.notifyListeners("memory", data: [:]) }
         watch(UIApplication.willResignActiveNotification) { $0.leaveScreen() }
+        watch(GameLinks.arrived) { $0.notifyListeners("link", data: [:]) }
         sales = Purchases.watch { [weak self] now in
             DispatchQueue.main.async { self?.notifyListeners("purchases", data: now) }
         }
@@ -173,6 +196,20 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             UIApplication.shared.open(url)
             call.resolve()
+        }
+    }
+
+    /// Apple's own card. iOS decides whether it shows, at most three times a year, and never tells the app what was answered.
+    @objc func rate(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if let scene = self.bridge?.viewController?.view.window?.windowScene { AppStore.requestReview(in: scene) }
+            call.resolve()
+        }
+    }
+
+    @objc func link(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            call.resolve(GameLinks.pick().map { ["to": $0] } ?? [:])
         }
     }
 

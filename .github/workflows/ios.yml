@@ -1,11 +1,11 @@
 # Builds the iPhone and iPad app on a Mac in the cloud.
-#   A push to ios-release:       builds without signing, runs it in a simulator and keeps pictures of it.
+#   A push to ios-release or ops/mac-*: builds without signing, runs it in a simulator and keeps pictures of it.
 #   A tag that starts testflight-: signs it and sends it to App Store Connect. Needs the secrets in APP_STORE_RELEASE/IOS_SETUP.md.
 # Nothing here puts the app on the App Store. That is a button you press yourself.
 name: iOS app
 on:
   push:
-    branches: [ios-release]
+    branches: [ios-release, 'ops/mac-*']
     tags: ['testflight-*']
 permissions:
   contents: read

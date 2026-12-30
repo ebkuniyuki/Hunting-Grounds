@@ -1,5 +1,11 @@
 # Release notes
 
+## App 1.0.2 (started 29 December 2026, not sent)
+- Apple's own rating card, once in a version: back at the lodge after a hunt that went well, from the third hunt on. Never in a hunt, after a lost animal or on the way out of the shop. iOS decides whether it shows.
+- The link `tinestead://wildlife` opens the Wildlife Week goals. It never ends a hunt: it waits for the lodge. Outside March 1 to 9 the lodge says when the event is.
+- Checked: Wildlife Week can be finished in Photo Safari with no shot fired (`node test/wildweek.mjs`, Texas, savanna, Colorado).
+- Tests: `node build.mjs apptest && node test/growth.mjs`
+
 ## App 1.0.1 (29 December 2026, built from the version on the App Store, not sent yet)
 All of it comes from the first player feedback.
 - **Fixed: the camera button on the binoculars fired the rifle.** It takes a photo now.
