@@ -1,5 +1,5 @@
 // Messages on a phone, and the silent switch after a restart. HG_PAGE=test/out/app.html node test/messages.mjs [w h]
-import { start, report, errs, RICH } from './lib.mjs';
+import { start, report, errs, RICH, shot } from './lib.mjs';
 const [w = '390', h = '844'] = process.argv.slice(2), bad = [], ok = (n, v, x) => { v || bad.push(n); console.log(v ? 'ok  ' : 'BAD ', n, v ? '' : JSON.stringify(x)); };
 const { b, g } = await start({ w: +w, h: +h, touch: true, save: RICH({ region: 'texas' }) }), E = (f, a) => g.evaluate(f, a);
 await E(() => { HG.settings.killcam = false; HG.startHunt({ mission: 'free', weapon: 'bolt308', hour: 10, weather: 'clear' }); step(60, 0.05); HG.player.active = true;
@@ -23,10 +23,18 @@ ok('a warning stays in the drone and while driving', r.air.join() === 'true,true
 if (await E(() => { HG.pause(); HG.ui.do_settings(); return !!document.querySelector('[data-do="flip:loud"]'); })) {
   await g.addInitScript(() => { const log = (window.AS = []); Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { set type(v) { log.push(v); }, get type() { return log.at(-1); } } }); });
   const again = async () => { await g.reload(); await g.waitForFunction("window.HG&&HG.ui&&HG.ui.name==='menu'"); await g.waitForTimeout(500); }, type = () => E(() => navigator.audioSession.type);
-  await again(); ok('sound in silent mode is on at first', (await type()) === 'playback', await type());
-  await E(() => { HG.ui.do_settings(); document.querySelector('[data-do="flip:loud"]').click(); }); ok('off is used at once', (await type()) === 'ambient', await type());
-  // The browser writes the setting down a moment later; a reload before that loses it, so try again when it was lost
-  let kept; for (let i = 0; i < 4 && !kept; i++) { await E(() => HG.applySettings()); await g.waitForTimeout(1500); await again(); kept = await E(() => HG.settings.loud === false); kept || (await E(() => { HG.settings.loud = false; })); }
-  ok('off is kept after a restart', kept && (await type()) === 'ambient', [kept, await type()]);
+  const tip = () => E(() => /on silent/.test(document.querySelector('.quiet')?.innerText || '')), press = (d) => E((d) => document.querySelector(`[data-do="${d}"]`).click(), d);
+  // The browser writes things down a moment later, and a reload before that loses them, so give it time and try again when it was lost
+  const keeps = async (set, look) => { for (let i = 0; i < 4; i++) { await E(set); await g.waitForTimeout(1500); await again(); if (await E(look)) return true; } return false; };
+  // A hunt cut short has its own note, and that one goes first
+  await again(); await E(() => { HG.r2.safe.cut = { slot: HG.slot, m: 'snap', r: 'texas' }; HG.ui.menu(); }); ok('the tip lets a more pressing note go first', !(await tip()) && (await E(() => !!document.querySelector('.newv'))));
+  await keeps(() => HG.ui.do_huntgone(), () => !HG.r2.safe.cut); ok('quiet on silent at first', (await type()) === 'ambient', await type()); ok('the tip shows at the lodge', await tip()); await shot(g, 'quiet_tip');
+  await press('quietok'); ok('OK closes it and changes nothing', !(await tip()) && (await type()) === 'ambient', await type());
+  ok('and it does not come back', (await keeps(() => localStorage.setItem('hg_quiet', '1'), () => !!localStorage.getItem('hg_quiet'))) && !(await tip()));
+  await E(() => { localStorage.removeItem('hg_quiet'); HG.ui.menu(); }); ok('the tip again, for the other button', await tip()); await press('hearit'); ok('its button plays sound at once', !(await tip()) && (await type()) === 'playback', await type());
+  ok('and that is kept after a restart', (await keeps(() => { HG.settings.loud = true; HG.applySettings(); }, () => HG.settings.loud === true)) && (await type()) === 'playback' && !(await tip()), await type());
+  await E(() => HG.ui.do_settings()); ok('the switch shows it is on', (await E(() => document.querySelector('[data-do="flip:loud"]').getAttribute('aria-checked'))) === 'true'); await press('flip:loud'); ok('off is used at once', (await type()) === 'ambient', await type());
+  ok('off is kept after a restart', (await keeps(() => { HG.settings.loud = false; HG.applySettings(); }, () => HG.settings.loud === false)) && (await type()) === 'ambient', await type());
+  await E(() => { delete HG.settings.loud; HG.ui.do_settings(); document.querySelector('[data-do="flip:loud"]').click(); }); ok('the first tap on the switch turns it on', (await type()) === 'playback', await type());
 }
 report(); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);

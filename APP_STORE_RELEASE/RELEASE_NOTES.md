@@ -3,7 +3,7 @@
 ## App 1.0.1 (29 December 2026, built from the version on the App Store, not sent yet)
 All of it comes from the first player feedback.
 - **Fixed: the camera button on the binoculars fired the rifle.** It takes a photo now.
-- The game can be heard with the phone on silent. Settings > Sound in silent mode switches that off, and the choice is kept.
+- New: Settings > Sound in silent mode plays the game with the phone on silent. It is off at first, as before, and a tip at the lodge says so once.
 - On a phone one message shows at a time, warnings stay until they are read, and photo results also show while you aim.
 - The ear button ("What was that?") can be closed, and switched off for good in Settings > Name that sound.
 - Screen layout can be opened from the pause menu, and has the same name everywhere.
@@ -13,7 +13,7 @@ All of it comes from the first player feedback.
 **What's New text for the App Store**
 > Thanks for the early feedback! This update:
 > - The binocular camera button now takes photos
-> - Hear the game with your phone on silent, or turn that off in Settings
+> - New in Settings: hear the game even when your phone is on silent
 > - Messages no longer pile up over your view
 > - Close the sound helper, or turn it off in Settings
 > - Move, shrink or hide what is on screen from the pause menu
