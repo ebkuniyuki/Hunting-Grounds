@@ -7235,7 +7235,8 @@ var f3 = (e, t = ``) =>
         hit = (f, x, y) => put.find((q) => Math.abs(q.x - x) < (q.w + f.w) / 2 + 4 && y > q.at - q.h && y - f.h < q.at);
       if (!n) return;
       // Where the compass ends depends on the screen and the list of goals; looking it up now and then is enough
-      if (this.topFor !== W * 1e4 + H || (this.topT = (this.topT || 0) + 1) > 30) ((this.topFor = W * 1e4 + H), (this.topT = 0), (this.topY = Math.max(4, this.q(`#compass`).getBoundingClientRect().bottom)));
+      // (a compass the player moved to the lower half is no limit)
+      if (this.topFor !== W * 1e4 + H || (this.topT = (this.topT || 0) + 1) > 30) ((this.topFor = W * 1e4 + H), (this.topT = 0), (this.topY = Math.max(4, this.q(`#compass`).getBoundingClientRect().bottom)), this.topY > H * 0.4 && (this.topY = 4));
       L.sort((a, b) => first(b) - first(a) || b.y - a.y);
       // Two labels at nearly the same height keep the order they had, so that they do not trade places all the time
       for (let i = 1; i < n; i++) for (let j = i; j > 0 && first(L[j]) === first(L[j - 1]) && L[j - 1].y - L[j].y < 8 && rank(L[j]) < rank(L[j - 1]); j--) [L[j], L[j - 1]] = [L[j - 1], L[j]];
