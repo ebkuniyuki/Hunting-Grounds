@@ -1,6 +1,6 @@
 // Can the labels of animals standing close together be read? node test/labels.mjs [w h]
 import { start, RICH, shot, report, errs } from './lib.mjs';
-const [w, h] = [+process.argv[2] || 1180, +process.argv[3] || 820], { b, g } = await start({ w, h, save: RICH({ xp: 260000, africa: { paid: true, trips: { savanna: 1 } } }) }), E = (f, a) => g.evaluate(f, a); let bad = 0;
+const [w, h] = [+process.argv[2] || 1180, +process.argv[3] || 820], { b, g } = await start({ w, h, save: RICH({ xp: 260000, owned: ['lever3030', 'binos6', 'grunt', 'bolt308', 'range1', 'drone'], africa: { paid: true, trips: { savanna: 1 } } }) }), E = (f, a) => g.evaluate(f, a); let bad = 0;
 const say = (ok, t) => { bad += !ok; console.log(ok ? 'ok  ' : 'FAIL', t); };
 await E(async () => {
   await HG.travel('savanna'); HG.startHunt({ mission: 'free', weapon: 'bolt308', hour: 9, weather: 'clear' }); HG.hunt.weatherT = 1e9; HG.input.poll = () => {}; step(20);
@@ -34,4 +34,15 @@ const t = await E(() => {
 const v = await E(() => { const H = HG.hunt, p = HG.player, c = document.querySelector('#compass'); c.style.top = 'auto'; c.style.bottom = '10px'; HG.hud.topFor = 0; line(4, 1, 60, 'walk'); HG.hud.marks(H, p, H.w); const top = HG.hud.topY; c.style.top = c.style.bottom = ''; HG.hud.topFor = 0; HG.hud.marks(H, p, H.w); return [top, HG.hud.topY]; });
 say(v[0] === 4 && v[1] > 4, 'a compass moved to the bottom does not stop labels from moving up');
 say(t.gone[0] - t.gone[1] === 1 && !t.moved, `${t.moved} labels moved when another one went away (${t.gone.join(' to ')})`); say(!t.low[0] && !t.low[1], 'the lowest label keeps its place'); say(!t.into, `${t.into} labels moved up into the compass`);
+// From the drone: three marked animals close together, the most the game lets you mark
+for (const [gap, far, high] of [[1, 40, 25], [0.3, 30, 30], [2, 60, 40]]) {
+  const r = await E(([gap, far, high]) => {
+    const H = HG.hunt, W = H.w, p = HG.player, T = W.terrain; if (!H.fly) { p.setMode('walk'); H.toggleDrone(); step(60); } const f = H.fly, L = W.animals.filter((a) => !a.dead).slice(0, 3); if (!f) return null;
+    // The others go far away, or the drone would tag one that walks into view
+    W.animals.forEach((a) => { a.tagged = 0; if (!L.includes(a)) { a.pos.x = a.pos.z = -400; a.update = () => {}; } }); H.marked = []; const x0 = p.pos.x + 60, z0 = p.pos.z; f.pos.set(x0, T.heightAt(x0, z0) + high, z0); f.yaw = 0; f.pitch = -Math.atan2(high, far);
+    L.forEach((a, i) => { const x = x0 + (i - 1) * gap, z = z0 + far; a.pos.set(x, T.heightAt(x, z), z); a.update = () => {}; a.known = true; H.quarry.push({ a, x, z, t: W.time, err: 0, live: true, ping: 30 }); });
+    step(4); HG.frame(1 / 60); return { ...read(), mine: document.querySelectorAll('#marks .mk.quarry:not(.lost):not([hidden])').length };
+  }, [gap, far, high]);
+  say(r && r.seen === 3 && r.mine === 3 && r.read >= 2 && !r.over && !r.off, `drone, 3 marked animals ${gap} apart: ` + (r ? `${r.seen} labels, ${r.over} pairs over each other, ${r.read} can be read` : 'it did not start')); if (gap === 1) await shot(g, `lb_${w}_drone`);
+}
 console.log(bad ? bad + ' to fix' : 'all good'); report(); await b.close(); process.exit(bad || errs.length ? 1 : 0);
