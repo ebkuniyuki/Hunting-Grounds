@@ -46,7 +46,7 @@
 #air .lv{display:inline-block;width:46px;height:8px;border:1.5px solid #fffc;border-radius:var(--r);vertical-align:middle;padding:1px}#air .lv u{display:block;height:100%;background:#b9e695;border-radius:1px}#air .lv.lo u{background:#ff9a80}
 #air .idc{position:absolute;right:calc(16px + var(--sr));top:calc(70px + var(--st));width:176px;text-align:right;font-size:var(--t2);font-weight:600;line-height:1.4}#air .idc b{font-size:var(--t3)}#air .idc em{display:block;font-style:normal;color:#b9e695}#air .idc .mkd{color:#7fd0ff;font-size:var(--t2)}
 .air.touch .fpad{width:188px;height:122px}.fpad .ib{width:56px;height:56px}.fpad .f1{bottom:66px}.fpad .f3{right:66px;bottom:0}.fpad .f4{right:66px;bottom:66px}.fpad .f5{right:132px;bottom:0;background:#1f6f9a}.fpad .f6{right:132px;bottom:66px}
-.mk.quarry{color:#7fd0ff}.mk.quarry.lost{opacity:.85}.mk.known{color:#b9e695}
+.mk.bare span,.mk.bare small{visibility:hidden}.mk.up::before{content:"";position:absolute;left:-1px;top:-3px;width:2px;height:var(--up);background:currentColor;opacity:.45}.mk.bare svg{opacity:.6}.mk.side span,.mk.side small{display:block;translate:var(--dx) 0}.mk.side::before{content:"";position:absolute;left:var(--from);top:-9px;width:var(--len);height:2px;background:currentColor;opacity:.45}.mk.quarry{color:#7fd0ff}.mk.quarry.lost{opacity:.85}.mk.known{color:#b9e695}
 body.nv #view{filter:brightness(var(--nv,1.5)) contrast(1.05) saturate(.25) sepia(.35) hue-rotate(55deg)}
 
 /* Wardrobe and garage */
