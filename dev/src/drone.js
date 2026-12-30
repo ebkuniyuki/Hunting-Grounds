@@ -173,7 +173,7 @@ var idText = (h, f) => {
 var ago = (s) => (s < 50 ? `just now` : s < 100 ? `a minute ago` : `${Math.round(s / 60)} min ago`);
 var quarryMarks = (h, c, p) => {
   if (h.cine || p.mode === `aim`) return;
-  for (let q of h.quarry) { let a = q.a, d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); q.live ? c(a.pos.x, a.pos.y + a.body.plan.height * a.body.scale * 1.22, a.pos.z, `quarry`, nameOf(a.g), `${yds(d)} yd`) : c(q.x, h.w.terrain.heightAt(q.x, q.z) + 2.4, q.z, `quarry lost`, `${nameOf(a.g)}, somewhere here`, `${yds(d)} yd, seen ${ago(h.w.time - q.t)}`); }
+  for (let q of h.quarry) { let a = q.a, d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); q.live ? c(a.pos.x, a.pos.y + a.body.plan.height * a.body.scale * 1.22, a.pos.z, `quarry`, nameOf(a.g), `${yds(d)} yd`, a) : c(q.x, h.w.terrain.heightAt(q.x, q.z) + 2.4, q.z, `quarry lost`, `${nameOf(a.g)}, somewhere here`, `${yds(d)} yd, seen ${ago(h.w.time - q.t)}`, a); }
 };
 // Extra things on the map: marked animals and how sure we are, animals not yet identified, the drone
 let mapExtra = (cv, h) => {
