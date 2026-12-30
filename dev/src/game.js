@@ -6956,6 +6956,7 @@ var f3 = (e, t = ``) =>
       let n = document.createElement(`div`);
       ((n.className = `toast ${t}`), (n.textContent = e));
       if (phone) for (let o of [...box.children]) (t === `bad` || !o.classList.contains(`bad`)) && o.remove();
+      this.toastAt = performance.now();
       for (box.append(n); box.children.length > 3;) box.firstChild.remove();
       setTimeout(() => n.remove(), 3200 + e.length * 34);
     }
@@ -6973,8 +6974,15 @@ var f3 = (e, t = ``) =>
           let q = (this.wait || []).slice(-3);
           this.wait = [];
           let h = this.g.hunt;
-          // One after another on a phone, so none is wiped by the next
-          h && q.forEach((e, i) => (i && this.g.input.touch ? setTimeout(() => this.g.hunt === h && this.toast(...e), i * 2400) : this.toast(...e)));
+          if (!h) return;
+          if (!this.g.input.touch) return q.forEach((e) => this.toast(...e));
+          // One after another on a phone. Each waits until the message before it has been up long enough to read, and for the end of a pause
+          let next = () => {
+            if (this.g.hunt !== h || !q.length) return;
+            this.g.state === `hunt` && performance.now() - (this.toastAt || 0) > 2300 && this.toast(...q.shift());
+            setTimeout(next, 200);
+          };
+          next();
         }, 3600)));
     }
     flash(e) {

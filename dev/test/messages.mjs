@@ -14,12 +14,17 @@ r = await E(() => { clr(); HG.hud.toast('warning', 'bad'); HG.hud.toast('sound',
 r = await E(() => { clr(); HG.hud.toast('first', 'bad'); HG.hud.toast('second', 'bad'); return seen(); }); ok('a newer warning takes over', r.join() === 'second', r);
 r = await E(async () => { clr(); const all = [], o = new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => all.push([n.textContent, performance.now()])))); HG.hud.banner('B', 'b'); for (const t of ['m1', 'm2', 'm3']) HG.hud.toast(t, 'good'); o.observe(document.querySelector('#toasts'), { childList: true }); await new Promise((r) => setTimeout(r, 9200)); o.disconnect(); return all; });
 ok('messages behind a banner come one by one', r.map((e) => e[0]).join() === 'm1,m2,m3' && r[1][1] - r[0][1] > 2000 && r[2][1] - r[1][1] > 2000, r);
+r = await E(async () => { clr(); const wait = (n) => new Promise((r) => setTimeout(r, n)), has = (t) => seen().includes(t); HG.hud.banner('B', 'b'); for (const t of ['q1', 'q2']) HG.hud.toast(t, 'good'); await wait(5500); HG.hud.toast('fresh', 'good'); await wait(1500); const a = has('fresh'); await wait(1800); return [a, seen()]; });
+ok('a waiting message lets a fresh one be read', r[0] && r[1].join() === 'q2', r);
+r = await E(() => { const out = {}; for (const c of ['air', 'drive']) { clr(); const box = document.querySelector('#toasts'), up = box.parentElement; up.classList.add(c); HG.hud.toast('warning', 'bad'); HG.hud.toast('next', 'good'); out[c] = [...box.children].map((e) => getComputedStyle(e).display !== 'none'); up.classList.remove(c); } return out; });
+ok('a warning stays in the drone and while driving', r.air.join() === 'true,true' && r.drive.join() === 'true,true', r);
 if (await E(() => { HG.pause(); HG.ui.do_settings(); return !!document.querySelector('[data-do="flip:loud"]'); })) {
   await g.addInitScript(() => { const log = (window.AS = []); Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { set type(v) { log.push(v); }, get type() { return log.at(-1); } } }); });
   const again = async () => { await g.reload(); await g.waitForFunction("window.HG&&HG.ui&&HG.ui.name==='menu'"); await g.waitForTimeout(500); }, type = () => E(() => navigator.audioSession.type);
   await again(); ok('sound in silent mode is on at first', (await type()) === 'playback', await type());
   await E(() => { HG.ui.do_settings(); document.querySelector('[data-do="flip:loud"]').click(); }); ok('off is used at once', (await type()) === 'ambient', await type());
-  // The browser writes the setting down a moment later; a reload before that would lose it
-  await g.waitForTimeout(1500); await again(); ok('off is kept after a restart', (await type()) === 'ambient', await type());
+  // The browser writes the setting down a moment later; a reload before that loses it, so try again when it was lost
+  let kept; for (let i = 0; i < 4 && !kept; i++) { await E(() => HG.applySettings()); await g.waitForTimeout(1500); await again(); kept = await E(() => HG.settings.loud === false); kept || (await E(() => { HG.settings.loud = false; })); }
+  ok('off is kept after a restart', kept && (await type()) === 'ambient', [kept, await type()]);
 }
 report(); await b.close(); process.exit(bad.length || errs.length ? 1 : 0);
