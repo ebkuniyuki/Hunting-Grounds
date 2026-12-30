@@ -1,7 +1,7 @@
 // "Leaving" may take up to 5 seconds here: the phone allows 8, and a slow test machine needs about one.
 // The app build with a stand-in for the phone: career files, share sheet, leaving the screen, hot and low battery, and nothing left over from the web version.
 //   node build.mjs apptest && node test/apphost.mjs [w h]
-import { chromium } from 'playwright-core'; import { plain } from './plain.mjs';
+import { readFileSync } from "node:fs"; import { chromium } from 'playwright-core'; import { plain } from './plain.mjs';
 import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path';
 const [w, h] = [+process.argv[2] || 844, +process.argv[3] || 390], bad = [], errs = [], ok = (n, v, x = '') => { v || bad.push(n); console.log(v ? 'ok  ' : 'BAD ', n, x); };
 const files = {}, calls = [], old = { v: 1, name: 'Web player', money: 9000, xp: 5000, rep: 5, owned: ['lever3030', 'binos6', 'grunt', 'bolt308'], weapon: 'bolt308', gold: 40, missions: {}, journal: [], landmarks: ['camp'], best: {}, stats: { hunts: 3 }, seenHelp: true };
@@ -19,7 +19,7 @@ const shop = await g.evaluate(() => { const o = {}; HG.ui.do_shop('stock'); o.st
 ok('no test store', !/test store|gold tag/i.test(shop.stock + shop.cloth + shop.prem + shop.item)); ok('finishes cost game money', /\$1,500/.test(shop.item), shop.item.match(/\$[\d,]+/g)?.join(' ')); ok('and can be bought and used', shop.own && shop.left === 10845 && shop.dusk && shop.on === 'fin_walnut', JSON.stringify([shop.own, shop.left, shop.dusk, shop.on]));
 // Settings, about, sharing
 await g.evaluate(() => HG.ui.do_settings()); let t = await text(); ok('settings have no developer or install lines', !/developer|install|full screen/i.test(t)); ok('vibration can be turned off', /Vibration/.test(t)); await g.evaluate(() => HG.ui.do_flip('haptics')); ok('and stays off', await g.evaluate(() => HG.settings.haptics === false)); await g.evaluate(() => HG.ui.do_flip('haptics')); await g.screenshot({ path: 'test/out/app_settings.jpg', type: 'jpeg', quality: 80 });
-await g.evaluate(() => HG.ui.do_about()); await g.click('[data-do=out]'); await wait(); ok('privacy policy opens outside', calls.some((e) => e[0] === 'open' && /privacy/.test(e[1].url))); ok('version shown', /Version 1\.0\.0/.test(await text()));
+await g.evaluate(() => HG.ui.do_about()); await g.click('[data-do=out]'); await wait(); ok('privacy policy opens outside', calls.some((e) => e[0] === 'open' && /privacy/.test(e[1].url))); ok('version shown', (await text()).includes("Version " + JSON.parse(readFileSync("../app/app.json", "utf8")).version));
 await g.evaluate(() => { HG.ui.do_saves(); return HG.ui.do_savefile(); }); const sh = calls.find((e) => e[0] === 'share'); ok('a career goes to the share sheet', /^HG1\./.test(sh?.[1].text || '') && /\.txt$/.test(sh[1].name), sh?.[1].name); ok('player is told', /Keep that file/.test(await text()));
 // A hunt
 calls.length = 0; await g.evaluate(() => { HG.startHunt({ mission: 'free', weapon: 'bolt308' }); for (let i = 0; i < 20; i++) HG.frame(0.05); HG.hunt.p.setMode('aim'); for (let i = 0; i < 40; i++) HG.frame(0.05); HG.hunt.fire(); }); await wait(); ok('screen kept on and a tap when firing', calls.some((e) => e[0] === 'awake' && e[1].on) && calls.some((e) => e[0] === 'tap'), JSON.stringify(calls.map((e) => e[0] + (e[1].kind || e[1].on || ''))));
