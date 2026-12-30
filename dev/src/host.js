@@ -52,7 +52,9 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
 {
   let P = o6.prototype, sum = P.summary, menu = P.menu, pauseBox = P.do_pause, good = !1, link = null, note = !1;
   // Asked once in each version, back at the lodge after a hunt that went well, from the third hunt on. Never on the way out of the shop
-  P.summary = function (e) { let s = this.g.save; good = !!e && this.g.slot !== `dev` && !e.run?.failed && !e.lost && (e.stat?.rep | 0) >= 0 && (!!e.payout || e.haul?.some((q) => !q.poached) || e.stat?.sold > 0) && (s.stats?.hunts | 0) >= 3; return sum.call(this, e); };
+  P.summary = function (e) { let s = this.g.save; good = !!e && this.g.slot !== `dev` && !e.run?.failed && !e.lost && (e.stat?.rep | 0) >= 0 && (!!e.payout || e.haul?.some((q) => !q.poached) || e.sold > 0) && (s.stats?.hunts | 0) >= 3; return sum.call(this, e); };
+  // Pictures sold are counted on the hunt itself, which is gone by the time its page shows
+  let H1 = u3.prototype, over = H1.end; H1.end = function (...a) { let n = this.sold | 0, r = over.apply(this, a); r && (r.sold = n); return r; };
   let ask = () => { try { if (ly.getItem(`hg_asked`) === GAME.version) return; ly.setItem(`hg_asked`, GAME.version); } catch { return; } hostDo(`rate`); };
   P.menu = function (...a) {
     let from = this.name, r = menu.apply(this, a), F = FESTS.wild, h = this.el.querySelector(`.home h1`);
