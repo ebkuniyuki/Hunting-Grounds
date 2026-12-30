@@ -5,13 +5,13 @@
 // Not in here: pictures to look at, speed, mission bots, the full polish check (node test/polish.mjs) and longer modes of some tests. See HANDOFF.md.
 // The app page is the default, because that is what players get. `facts` always reads the website version.
 // "passed": the test judges, ended in time by itself, and has no BAD, FAIL or BROKE line and no page error.
-// "ran": the test only prints values, and nothing but a crash or a page error can fail it. Read its log in test/out/all/.
+// "ran": the test only prints values, and only a crash, a page error or a line named in the list can fail it (`facts` does not even see page errors). Read its log in test/out/all/.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path'; import { cpus } from 'node:os';
 const stopWith = (t) => { console.log(t); process.exit(2); };
 const HERE = resolve(import.meta.dirname, '..'), args = process.argv.slice(2), opt = (k) => { const i = args.indexOf('--' + k); return i < 0 ? null : args.splice(i, 2)[1]; };
-const jobs = Math.max(1, +(opt('jobs') ?? Math.min(2, cpus().length))), only = opt('only'), page = args.includes('web') ? 'web' : 'app', left = args.filter((a) => a !== 'web' && a !== 'app'), set = left[0] || 'quick';
+const j = opt('jobs'), jobs = Math.max(1, +(j === undefined ? 'x' : j ?? Math.min(2, cpus().length))), only = opt('only'), page = args.includes('web') ? 'web' : 'app', left = args.filter((a) => a !== 'web' && a !== 'app'), set = left[0] || 'quick';
 if (Number.isNaN(jobs) || only === undefined || (args.includes('web') && args.includes('app'))) stopWith('Give a number after --jobs, a word after --only, and only one of app and web.');
 if (left.length > 1 || !['quick', 'game', 'packs', 'full'].includes(set)) { console.log('Say one of quick, game, packs or full, and app or web. Not understood:', left.join(' ')); process.exit(2); }
 // [call, seconds, more]. more.show: the test only prints. more.need: a line that must be there. more.bad: a line that must not. more.on: only for that page. more.later: not on every branch yet.
@@ -28,7 +28,7 @@ const LIST = { quick: QUICK, game: [...QUICK, ...GAME], packs: PACKS, full: [...
 if (!LIST.length) { console.log('No test fits that.'); process.exit(2); }
 // Pages must be newer than everything they are built from. The purchase tests read all three pages.
 const files = { web: resolve(HERE, '../index.html'), app: resolve(HERE, 'test/out/app.html') }, www = resolve(HERE, '../app/www/index.html'), src = [...readdirSync(resolve(HERE, 'src')).map((f) => 'src/' + f), 'shell_head.html', 'shell_tail.html', 'build.mjs', 'build.py', '../app/app.json'].map((f) => statSync(resolve(HERE, f)).mtimeMs);
-const old = [[files.web, ''], [www, ' app'], [files.app, ' apptest']].filter(([f]) => (f === files[page] || LIST.some(([c]) => c.startsWith('packs'))) && (!existsSync(f) || statSync(f).mtimeMs < Math.max(...src)));
+const old = [[files.web, ''], [www, ' app'], [files.app, ' apptest']].filter(([f]) => (f === files[page] || LIST.some(([c]) => c.startsWith('packs') || (c === 'facts' && f === files.web))) && (!existsSync(f) || statSync(f).mtimeMs < Math.max(...src)));
 if (old.length) { console.log('A page is missing or older than the code. Build first: ' + old.map(([, k]) => 'node build.mjs' + k).join(' && ')); process.exit(2); }
 const OUT = resolve(HERE, 'test/out/all'), R = []; rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
 const live = new Set(), stop = () => { for (const pid of live) try { process.kill(-pid, 'SIGKILL'); } catch {} process.exit(130); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);
