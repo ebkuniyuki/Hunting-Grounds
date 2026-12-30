@@ -29,9 +29,10 @@ if (await E(() => { HG.pause(); HG.ui.do_settings(); return !!document.querySele
   // A hunt cut short has its own note, and that one goes first
   await again(); await E(() => { HG.r2.safe.cut = { slot: HG.slot, m: 'snap', r: 'texas' }; HG.ui.menu(); }); ok('the tip lets a more pressing note go first', !(await tip()) && (await E(() => !!document.querySelector('.newv'))));
   await keeps(() => HG.ui.do_huntgone(), () => !HG.r2.safe.cut); ok('quiet on silent at first', (await type()) === 'ambient', await type()); ok('the tip shows at the lodge', await tip()); await shot(g, 'quiet_tip');
-  await press('quietok'); ok('OK closes it and changes nothing', !(await tip()) && (await type()) === 'ambient', await type());
+  await E(() => { const P = Storage.prototype, o = P.setItem; window.back = () => (P.setItem = o); P.setItem = () => { throw new Error('full'); }; }); await press('quietok'); ok('OK closes it on a phone that cannot save', !(await tip())); await E(() => back());
+  ok('and changes nothing', !(await tip()) && (await type()) === 'ambient', await type());
   ok('and it does not come back', (await keeps(() => localStorage.setItem('hg_quiet', '1'), () => !!localStorage.getItem('hg_quiet'))) && !(await tip()));
-  await E(() => { localStorage.removeItem('hg_quiet'); HG.ui.menu(); }); ok('the tip again, for the other button', await tip()); await press('hearit'); ok('its button plays sound at once', !(await tip()) && (await type()) === 'playback', await type());
+  ok('the tip again, for the other button', (await keeps(() => localStorage.removeItem('hg_quiet'), () => !localStorage.getItem('hg_quiet'))) && (await tip())); await press('hearit'); ok('its button plays sound at once', !(await tip()) && (await type()) === 'playback', await type());
   ok('and that is kept after a restart', (await keeps(() => { HG.settings.loud = true; HG.applySettings(); }, () => HG.settings.loud === true)) && (await type()) === 'playback' && !(await tip()), await type());
   await E(() => HG.ui.do_settings()); ok('the switch shows it is on', (await E(() => document.querySelector('[data-do="flip:loud"]').getAttribute('aria-checked'))) === 'true'); await press('flip:loud'); ok('off is used at once', (await type()) === 'ambient', await type());
   ok('off is kept after a restart', (await keeps(() => { HG.settings.loud = false; HG.applySettings(); }, () => HG.settings.loud === false)) && (await type()) === 'ambient', await type());
