@@ -24,6 +24,11 @@ const hunt = () => E(() => { HG.ui.close(); HG.startHunt({ mission: 'free', weap
 await hunt(); await tap(); ok('a link in a hunt leaves the hunt alone', await E(() => !!HG.hunt && HG.state === 'hunt'));
 await E(() => { HG.pause(); HG.ui.do_pause(); }); ok('the pause page says what comes next', /opens when you are back at the lodge/.test(await text()), await text());
 await E(() => HG.endHunt()); await wait(400); ok('the hunt still ends with its own page', (await name()) === 'summary', await name()); await E(() => HG.ui.do_menu()); await wait(400); ok('then the goals open', /Until March 9/i.test(await text()));
+// "Continue hunting" on another map: the link comes while that map loads, the hunt starts, and the goals open after it
+await E(() => { HG.festPick = 'wild'; HG.save.last = { m: 'free', r: 'colorado', h: 9, free: 1 }; HG.ui.menu(); }); await wait(300); link = 'wildlife';
+await E(() => { window.going = HG.ui.do_continue(); tell('link'); }); await wait(60); const under = await E(() => [!!document.querySelector('.trip'), HG.ui.name]); await E(() => window.going); await wait(1000);
+ok('a link while a map loads does not open under it', under[0] && under[1] === 'menu' && (await E(() => !!HG.hunt)), [under, await name()]);
+await E(() => HG.endHunt()); await E(() => HG.ui.do_menu()); await wait(500); ok('and opens after that hunt', /Until March 9/i.test(await text()), [await name()]); await E(() => { HG.festPick = 'off'; HG.ui.do_menu(); }); await wait(300);
 link = 'wildlife'; await boot(); await wait(500); ok('a link that starts the app is not lost', (await name()) === 'menu' && /runs March 1 to 9/.test(await text()), [await name(), await text()]);
 link = 'shop'; await E(() => tell('link')); await wait(300); ok('any other place is ignored', (await name()) === 'menu', await name());
 // ----- The rating card -----

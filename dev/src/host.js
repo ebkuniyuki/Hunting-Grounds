@@ -41,7 +41,7 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
 }
 {
   let P = o6.prototype, set = P.do_settings, about = P.do_about;
-  P.do_settings = function (...a) { let r = set.apply(this, a); this.el.querySelector(`[data-do="flip:saver"]`)?.closest(`.ln`).insertAdjacentHTML(`afterend`, `<div class="ln"><span>Vibration<br><small class="muted">A tap you can feel when you fire</small></span><button class="sw" role="switch" aria-checked="${this.g.settings.haptics !== !1}" aria-label="Vibration" data-do="flip:haptics"></button></div>`); this.el.querySelector(`[data-do="flip:haptics"]`)?.closest(`.ln`).insertAdjacentHTML(`afterend`, `<div class="ln"><span>Sound in silent mode<br><small class="muted">Hear the game with the phone on silent</small></span><button class="sw" role="switch" aria-checked="${this.g.settings.loud === !0}" aria-label="Sound in silent mode" data-do="flip:loud"></button></div>`); return r; };
+  P.do_settings = function (...a) { let r = set.apply(this, a); this.el.querySelector(`[data-do="flip:saver"]`)?.closest(`.ln`).insertAdjacentHTML(`afterend`, `<div class="ln"><span>Vibration<br><small class="muted">A tap you can feel when you fire</small></span><button class="sw" role="switch" aria-checked="${this.g.settings.haptics !== !1}" aria-label="Vibration" data-do="flip:haptics"></button></div>`); this.el.querySelector(`[data-do="flip:haptics"]`)?.closest(`.ln`).insertAdjacentHTML(`afterend`, `<div class="ln"><span>Sound in silent mode<br><small class="muted">Hear the game with the phone on silent. Music from other apps pauses</small></span><button class="sw" role="switch" aria-checked="${this.g.settings.loud === !0}" aria-label="Sound in silent mode" data-do="flip:loud"></button></div>`); return r; };
   let flip = P.do_flip; P.do_flip = function (k) { [`haptics`, `loud`].includes(k) && this.g.settings[k] === void 0 && (this.g.settings[k] = k === `haptics`); let r = flip.call(this, k); k === `loud` && hostSound(); return r; };
   // Said once, at the lodge, and gone for good once it is answered. Anything more pressing goes first
   let menu = P.menu, quietOk = !1, told = () => { quietOk = !0; try { ly.setItem(`hg_quiet`, `1`); } catch {} }, seen = () => { try { return !!ly.getItem(`hg_quiet`); } catch { return !0; } };
@@ -71,7 +71,10 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
   P.do_linkok = function () { note = !1; this.menu(); };
   // A link never ends a hunt or walks away from a purchase or any other page. It waits for the lodge, where P.menu opens it
   let open = () => {
-    let g = l6, u = g.ui; if (!link || !u || g.hunt || u.name !== `menu`) return; link = null;
+    let g = l6, u = g.ui; if (!link || !u || g.hunt || u.name !== `menu`) return;
+    // The lodge is still the page on record while a map loads, and the hunt that follows would close the goals unseen
+    if (document.querySelector(`.trip:not(.out)`)) return void setTimeout(open, 400);
+    link = null;
     if (festNow()?.id === `wild`) { note = !1; u.do_work(`jobs`); } else { note = !0; u.menu(); }
   };
   P.do_pause = function (...a) { let r = pauseBox.apply(this, a); link && this.el.querySelector(`.pausebtns`)?.insertAdjacentHTML(`beforebegin`, `<p class="muted">${FESTS.wild.name} opens when you are back at the lodge.</p>`); return r; };

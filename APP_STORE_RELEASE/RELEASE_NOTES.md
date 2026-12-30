@@ -3,6 +3,8 @@
 ## App 1.0.2 (started 29 December 2026, not sent)
 - Apple's own rating card, once in a version: back at the lodge after a hunt that went well, from the third hunt on. Never in a hunt, after a lost animal or on the way out of the shop. iOS decides whether it shows.
 - The link `tinestead://wildlife` opens the Wildlife Week goals. It never ends a hunt: it waits for the lodge. Outside March 1 to 9 the lodge says when the event is.
+- The link also waits while a map loads. Before, the goals opened under the loading screen and the hunt closed them unseen.
+- Settings > Sound in silent mode now says that music from other apps pauses.
 - Checked: Wildlife Week can be finished in Photo Safari with no shot fired (`node test/wildweek.mjs`, Texas, savanna, Colorado).
 - Tests: `node build.mjs apptest && node test/growth.mjs`
 
