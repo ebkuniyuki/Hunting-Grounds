@@ -63,6 +63,7 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
   let ask = () => { try { if (ly.getItem(`hg_asked`) === GAME.version) return; ly.setItem(`hg_asked`, GAME.version); } catch { return; } hostDo(`rate`); };
   P.menu = function (...a) {
     let from = this.name, r = menu.apply(this, a), F = FESTS.wild, h = this.el.querySelector(`.home h1`);
+    note && this.el.querySelector(`.quiet`)?.remove();
     if (note && h) { let day = (d) => `${MONTHS[d[0] - 1]} ${d[1]}`; h.insertAdjacentHTML(`afterend`, `<div class="newv say"><b>${F.name} runs ${day(F.from)} to ${F.to[1]}.</b> Its goals are under Contracts on those days. <button data-do="linkok">OK</button></div>`); }
     if (link) setTimeout(open, 0); else if (from === `summary` && good) setTimeout(() => { this.name === `menu` && !this.g.hunt && !link && ask(); }, 1200);
     good = !1; return r;
