@@ -6979,7 +6979,7 @@ var f3 = (e, t = ``) =>
           // One after another on a phone. Each waits until the message before it has been up long enough to read, and for the end of a pause
           let next = () => {
             if (this.g.hunt !== h || !q.length) return;
-            this.g.state === `hunt` && performance.now() - (this.toastAt || 0) > 2300 && this.toast(...q.shift());
+            this.g.state === `hunt` && performance.now() > (this.bEnd || 0) && performance.now() - (this.toastAt || 0) > 2300 && this.toast(...q.shift());
             setTimeout(next, 200);
           };
           next();
