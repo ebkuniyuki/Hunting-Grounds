@@ -52,7 +52,7 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
 {
   let P = o6.prototype, sum = P.summary, menu = P.menu, pauseBox = P.do_pause, good = !1, link = null, note = !1;
   // Asked once in each version, back at the lodge after a hunt that went well, from the third hunt on. Never on the way out of the shop
-  P.summary = function (e) { let s = this.g.save; good = !!e && this.g.slot !== `dev` && !e.run?.failed && !e.lost && (!!e.payout || e.haul?.length > 0) && (s.stats?.hunts | 0) >= 3; return sum.call(this, e); };
+  P.summary = function (e) { let s = this.g.save; good = !!e && this.g.slot !== `dev` && !e.run?.failed && !e.lost && (e.stat?.rep | 0) >= 0 && (!!e.payout || e.haul?.some((q) => !q.poached) || e.stat?.sold > 0) && (s.stats?.hunts | 0) >= 3; return sum.call(this, e); };
   let ask = () => { try { if (ly.getItem(`hg_asked`) === GAME.version) return; ly.setItem(`hg_asked`, GAME.version); } catch { return; } hostDo(`rate`); };
   P.menu = function (...a) {
     let from = this.name, r = menu.apply(this, a), F = FESTS.wild, h = this.el.querySelector(`.home h1`);
@@ -61,9 +61,9 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
     good = !1; return r;
   };
   P.do_linkok = function () { note = !1; this.menu(); };
-  // A link never ends a hunt or walks away from a purchase. It waits for the lodge
+  // A link never ends a hunt or walks away from a purchase or any other page. It waits for the lodge, where P.menu opens it
   let open = () => {
-    let g = l6, u = g.ui; if (!link || !u || g.hunt || g.state !== `menu` || [`packs`, `shop`].includes(u.name)) return; link = null;
+    let g = l6, u = g.ui; if (!link || !u || g.hunt || u.name !== `menu`) return; link = null;
     if (festNow()?.id === `wild`) { note = !1; u.do_work(`jobs`); } else { note = !0; u.menu(); }
   };
   P.do_pause = function (...a) { let r = pauseBox.apply(this, a); link && this.el.querySelector(`.pausebtns`)?.insertAdjacentHTML(`beforebegin`, `<p class="muted">${FESTS.wild.name} opens when you are back at the lodge.</p>`); return r; };
