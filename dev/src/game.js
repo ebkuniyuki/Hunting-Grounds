@@ -7185,9 +7185,10 @@ var f3 = (e, t = ``) =>
             s++,
             (f.hidden = !1),
             (f.className = `mk ${c}`),
-            (f.style.transform = `translate(${(d.x * 0.5 + 0.5) * a}px,${(0.5 - d.y * 0.5) * o}px)`),
-            f.s.textContent !== l && (f.s.textContent = l),
-            f.m.textContent !== u && (f.m.textContent = u));
+            (f.x = (d.x * 0.5 + 0.5) * a),
+            (f.y = (0.5 - d.y * 0.5) * o),
+            f.s.textContent !== l && ((f.s.textContent = l), (f.w = 0)),
+            f.m.textContent !== u && ((f.m.textContent = u), (f.w = 0)));
         };
       if (!e.cine)
         for (let e of n.animals) {
@@ -7233,6 +7234,54 @@ var f3 = (e, t = ``) =>
           : c(e.waypoint[0], n.terrain.heightAt(...e.waypoint) + 2.5, e.waypoint[1], `way`, `${Math.round(r * p4)} yd`, ``);
       }
       for (let e = s; e < this.pool.length; e++) this.pool[e].hidden = !0;
+      this.spread(s);
+    }
+    // Labels that would print over each other: the lowest stays at its animal. The next moves up if there is room below the compass, or else to the side, with a line to its own arrow or animal. Without room only the arrow is left.
+    spread(n) {
+      let on = this.pool.slice(0, n),
+        L = (this.order = (this.order || []).filter((f) => on.includes(f))),
+        put = [],
+        top = innerWidth < innerHeight ? 110 : 56,
+        hit = (f, x, y) => put.find((q) => Math.abs(q.x - x) < (q.w + f.w) / 2 + 4 && y > q.at - q.h && y - f.h < q.at);
+      for (let f of on) L.includes(f) || L.push(f);
+      // The order only changes when two labels are clearly the other way round, so that they do not trade places all the time
+      for (let i = 1; i < L.length; i++) for (let j = i; j > 0 && L[j].y > L[j - 1].y + 8; j--) [L[j], L[j - 1]] = [L[j - 1], L[j]];
+      for (let f of L) f.w || ((f.w = f.firstChild.offsetWidth), (f.h = f.firstChild.offsetHeight));
+      for (let f of L) {
+        let q = hit(f, f.x, f.y),
+          x = f.x,
+          y = f.y,
+          bare = !1;
+        if (q) {
+          let near = f.side || (f.x < q.x ? -1 : 1);
+          for (; q; q = hit(f, x, y)) y = q.at - q.h - 1;
+          if (y - f.h < top || f.y - y > Math.min(innerHeight * 0.3, 130)) {
+            y = f.y;
+            bare = !0;
+            for (let k of [near, -near]) {
+              for (x = f.x; (q = hit(f, x, y)); ) x = q.x + k * ((q.w + f.w) / 2 + 6);
+              if (Math.abs(x - f.x) < 200 && x - f.w / 2 > 4 && x + f.w / 2 < innerWidth - 4) {
+                bare = !1;
+                f.side = k;
+                break;
+              }
+            }
+            bare && (x = f.x);
+          }
+        }
+        x === f.x && (f.side = 0);
+        bare || put.push({ x, w: f.w, h: f.h, at: y });
+        let dx = x - f.x,
+          len = Math.max(0, Math.abs(dx) - f.w / 2);
+        f.classList.toggle(`bare`, bare);
+        f.classList.toggle(`up`, y < f.y);
+        f.classList.toggle(`side`, dx !== 0);
+        f.style.setProperty(`--up`, `${f.y - y}px`);
+        f.style.setProperty(`--dx`, `${dx}px`);
+        f.style.setProperty(`--from`, `${dx < 0 ? -len : 0}px`);
+        f.style.setProperty(`--len`, `${len}px`);
+        f.style.transform = `translate(${f.x}px,${y}px)`;
+      }
     }
     optics(e) {
       let t = e.aiming && e.aimT > 0.72 && !this.g.hunt.cine,
