@@ -3,7 +3,7 @@
 import { start, report, errs, RICH } from './lib.mjs';
 let bad = 0; const ok = (n, v, x = '') => { v || bad++; console.log(v ? 'ok  ' : 'BAD ', n, x); };
 const { b, g } = await start({ save: RICH({ xp: 400000, region: 'texas', africa: { paid: true, trips: { savanna: 1, berg: 1, miombo: 1, delta: 1, luangwa: 1 } } }) });
-for (const m of process.argv.slice(2).length ? process.argv.slice(2) : ['savanna', 'colorado', 'texas']) {
+for (const m of process.argv.slice(2).length ? process.argv.slice(2) : ['savanna', 'colorado', 'texas', 'delta']) {
   const r = await g.evaluate(async (m) => {
     if (HG.save.region !== m) await HG.travel(m); HG.startHunt({ mission: 'free', weapon: 'bolt308', hour: 10, weather: 'clear' }); HG.hunt.weatherT = 1e9; HG.input.poll = () => {}; step(20);
     const R = HG.renderer, gl = R.getContext(), out = { views: [], cracks: 0 }, T = []; HG.world.terrain.group.traverse((o) => { if (o.isMesh && Object.hasOwn(o, 'onBeforeRender')) T.push(o); }); out.tiles = T.length; if (!T.length) return out;
@@ -28,6 +28,7 @@ for (const m of process.argv.slice(2).length ? process.argv.slice(2) : ['savanna
   ok(m + ': the ground has tiles that can be coarse', r.tiles > 0, r.tiles); if (!r.tiles) continue;
   ok(m + ': every version covers its tile once', !r.badArea && !r.down && r.levels === r.tiles * 4, JSON.stringify([r.badArea, r.down, r.levels])); ok(m + ': every version keeps its whole edge, so nothing can gap', !r.cracks, r.cracks);
   ok(m + ': fewer ground triangles for the eye', r.eye < r.full * 0.98, `${r.full} -> ${r.eye}`); ok(m + ': a scope gets more ground back', r.scope >= r.eye, r.scope);
+  ok(m + ': the renderer really draws less in some direction', r.views.some(([z, a, c]) => !z && c < a));
   for (const [z, a, c, d] of r.views) ok(`${m}: same picture, ${z ? 'zoomed' : 'by eye'}`, d < 0.1 && c <= a, `${a} -> ${c} triangles, ${d.toFixed(3)}% of the colors differ`);
 }
 report(); await b.close(); process.exit(bad || errs.length ? 1 : 0);
