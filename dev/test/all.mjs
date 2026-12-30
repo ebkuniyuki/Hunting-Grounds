@@ -21,7 +21,7 @@ const show = { show: 1 }, QUICK = [
 ], GAME = [
   ['family 844 390', 300], ['named', 240], ['guests', 240, show], ['office tap', 300], ['bigherd', 300, { bad: /BROKE|[1-9]\d* broken/ }], ['day0', 240], ['plan', 300, { need: /^problems: none/m }], ['crew', 300, { show: 1, bad: /NOT BOUGHT/ }], ['talk', 300],
   ['gates', 300, show], ['cross', 300, show], ['guided', 300, show], ['estate all', 540, show], ['yard', 300, show], ['career field', 240, show], ['career client', 240, show], ['career2 rules', 240, show], ['career2 new', 240, show], ['career2 broken', 240, show],
-  ['kit use', 240, { show: 1, bad: /\b(ERR_|none_)/ }], ['home use', 900, show], ['ammo use', 300, show], ['ammo bows', 300, show], ['camp shop', 240, show], ['camp use texas', 300, show], ['lodge use', 300, show], ['fest dates', 240, show], ['fest goals texas', 900, show],
+  ['kit use', 240, { show: 1, bad: /\b(ERR_|none_)/ }], ['home use', 300, show], ['ammo use', 300, show], ['ammo bows', 300, show], ['camp shop', 240, show], ['camp use texas', 300, show], ['lodge use', 300, show], ['fest dates', 240, show], ['fest goals texas', 300, show],
   ['mix', 300, show], ['living', 300], ['trail kinds', 300, show], ['trail pay', 300, show], ['listen play', 300, show], ['finds play', 300, show], ['scout', 300, { show: 1, bad: /NOT STEADY|NO CHANGE|does NOT/ }], ['drone', 300, show], ['wild2 age', 300],
   ['mud garage', 240, show], ['hud', 540, show], ['overlap', 300], ['labels', 300, { later: 1 }], ['guide_look', 540, { later: 1 }], ['ground', 540, { later: 1 }], ['growth', 300, { on: 'app', later: 1 }], ['apphost', 300, { on: 'app' }], ['safe saves', 300], ['safe hunt', 300],
 ], PACKS = [1, 2, 3, 4, 5, 6].map((n) => [`packs 844 390 ${n}`, 560, { on: 'app', need: /all good/ }]);
