@@ -208,6 +208,6 @@ ol.placs{list-style:none;margin:10px 0 14px;padding:0}ol.placs li{display:flex;j
 .newv.say{cursor:default;line-height:1.4}.newv.say button{background:#23200f;color:#f4ecd8;border:0;border-radius:var(--r);padding:8px 14px;margin:8px 8px 0 0;font:inherit;min-height:40px}
 .lic{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0;overflow-wrap:anywhere}
 @media (pointer:coarse){.sw::before{content:"";position:absolute;inset:-7px -4px}.linkb{min-height:44px}input[type=range]{height:44px}}
-#ear .no{display:grid;place-items:center;width:40px;height:40px;margin:-2px -10px -2px 0;font-style:normal;font-size:var(--t6);line-height:1;opacity:.8}
+#ear .no{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-2px -10px -2px 0;font-style:normal;font-size:var(--t6);line-height:1;opacity:.8}
 .touch #toasts{width:min(380px,70vw)}.touch .toast{font-size:var(--t2);padding:6px 11px}
 @media (max-width:760px) and (orientation:portrait){#ear{left:12px;bottom:calc(120px + var(--sb));translate:none;max-width:200px}}
