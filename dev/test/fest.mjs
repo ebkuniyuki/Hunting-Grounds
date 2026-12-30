@@ -87,7 +87,7 @@ if (mode === 'goals') {
       HG.frame(0.05);
       const h = HG.hunt, said = [], t = h.hud.toast;
       h.hud.toast = function (x, y) { said.push(x); return t.call(this, x, y); };
-      for (let i = 0; i < 500; i++) HG.frame(0.05);
+      step(500);
       HG.pause();
       HG.ui.do_map();
       const m = [...HG.ui.el.querySelectorAll('.mj')].find((e) => /Season goal/.test(e.textContent));
