@@ -2,6 +2,20 @@
 
 **After any change, update the owner's Obsidian notes too:** `node vault.mjs facts`, then the notes that changed, then `node vault.mjs check`. The note "Documentation Maintenance" there says which. The vault explains why and what is next; this file is for working on the code.
 
+## Where things stand (29 December 2026)
+App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 December 2026. Nothing below is merged, tagged or sent.
+| Branch | Holds | State |
+|---|---|---|
+| `ops/release-1.0.1` | First player feedback, see `RELEASE_NOTES.md` | Tests pass. Not played on a real phone |
+| `ops/release-1.0.2` | On top of 1.0.1: Apple's rating card, `tinestead://wildlife` | Tests pass. Not played on a real phone |
+| `ops/mac-102`, `ops/mac-xcode27` | The same code, pushed only so that a Mac at GitHub builds it, with Xcode 26 and 27 | See the Actions page |
+| `ops/graphics-draft` | `src/flesh.js`, a fused animal skin | A draft that never ran |
+| `ops/dad-fixes`, `ops/xcode27` | Older steps, contained in the ones above | Can go once 1.0.1 is out |
+- **Xcode 27:** Apple asks for the iOS 27 SDK for every upload from April 2027. GitHub's label is `xcode-27`, Apple silicon only, so `macos-26-intel` has to go then. The app already has a scene delegate, a launch screen and iOS 16 as its lowest version, which that build needs. Apple's specifications also ask for iPhone Duo screenshots for apps built with the iOS 27.1 SDK or later: plan those before switching.
+- **Slow tests, not faults:** `packs 1` and `packs 3` need 3 to 5 minutes on a small machine, `apphost` two. `hud` drew every frame and now takes 40 seconds.
+- **What a frame costs (counted, not timed):** 470,000 to 530,000 triangles on Texas, Colorado and savanna. On the savanna the ground is about 285,000 of them, at full detail to the horizon. Its 64 tiles share one set of points, so do not add their sizes up. A coarser index for far tiles is the next safe saving. Memory did not grow over four hunts.
+- **Security look:** no keys, certificates or private audits in the files or their history; `npm audit` finds nothing in `app/`.
+
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.
 - **`src/theme.css`** comes last and decides the look: one type family (National Park), eight sizes (`--t1` to `--t8`), one corner (`--r`), fixed colors, headers, buttons, panels. Titles and main buttons are capitals by style only, so the words in the code stay normal. Tests that read words use `test/plain.mjs`.
