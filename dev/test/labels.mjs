@@ -31,5 +31,7 @@ const t = await E(() => {
   line(5, 0.3, 60, 'walk'); A.forEach((q, i) => { q.pos.y -= i * 0.5; }); HG.hud.spots = null; mk(); const s = read(), low = s.at.reduce((b, v, i) => (v[1] > s.at[b][1] ? i : b), 0); out.low = [s.at[low][1] - s.pos[low], s.dx[low]];
   const box = document.querySelector('#compass').getBoundingClientRect(); out.into = 0; for (let k = 0; k < 30; k++) { line(4, 1, 60, 'walk'); A.forEach((q) => { q.pos.y += k * 0.6; }); mk(); [...document.querySelectorAll('#marks .mk.up span')].forEach((e) => { const r = e.getBoundingClientRect(); r.top < box.bottom - 1 && r.bottom > box.top && r.right > box.left && r.left < box.right && out.into++; }); } return out;
 });
+const v = await E(() => { const H = HG.hunt, p = HG.player, c = document.querySelector('#compass'); c.style.top = 'auto'; c.style.bottom = '10px'; HG.hud.topFor = 0; line(4, 1, 60, 'walk'); HG.hud.marks(H, p, H.w); const top = HG.hud.topY; c.style.top = c.style.bottom = ''; HG.hud.topFor = 0; HG.hud.marks(H, p, H.w); return [top, HG.hud.topY]; });
+say(v[0] === 4 && v[1] > 4, 'a compass moved to the bottom does not stop labels from moving up');
 say(t.gone[0] - t.gone[1] === 1 && !t.moved, `${t.moved} labels moved when another one went away (${t.gone.join(' to ')})`); say(!t.low[0] && !t.low[1], 'the lowest label keeps its place'); say(!t.into, `${t.into} labels moved up into the compass`);
 console.log(bad ? bad + ' to fix' : 'all good'); report(); await b.close(); process.exit(bad || errs.length ? 1 : 0);
