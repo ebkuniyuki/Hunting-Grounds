@@ -90,6 +90,12 @@ function u0(e, t, n) {
   }
   return r;
 }
+// Which version of a ground tile this camera needs: the coarsest that is nowhere off by more than GROUND_PX of a point on screen. A scope makes everything bigger, so it gets the full ground back by itself
+var GROUND_PX = 0.5, groundV = null;
+function groundStep(r, cam, ball, at) {
+  groundV ||= ball.center.clone(); let e = cam.matrixWorld.elements, d = groundV.set(e[12], e[13], e[14]).distanceTo(ball.center) - ball.radius; if (!(d > 0) || !cam.isPerspectiveCamera) return 0;
+  let px = ((r.domElement.height / r.getPixelRatio()) * cam.projectionMatrix.elements[5]) / (2 * d), i = at.length - 1; while (i && at[i][2] * px > GROUND_PX) i--; return i;
+}
 var d0 = class {
     constructor(e, plan) {
       ((this.region = e),
@@ -398,6 +404,26 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet,uSnow,uSeaK,uMud,u
       }
       (o.setAttribute(`color`, new eo(c, 3)), o.computeVertexNormals(), this.group.add((this.farHills = new fs(o, new xu({ vertexColors: !0 })))));
     }
+    // Adds the tile x0..x1, z0..z1 in blocks of k points and returns how far, in yards of height, it strays from the full one
+    coarse(out, n, x0, x1, z0, z1, k) {
+      let H = this.h, off = 0, cuts = (a, b) => { let L = [a]; while (b - a >= k + 2) L.push((a += k)); L.push(b); return L; }, X = cuts(x0, x1), Z = cuts(z0, z1);
+      let tri = (ax, az, bx, bz, cx, cz) => {
+        let w = (bx - ax) * (cz - az) - (bz - az) * (cx - ax); if (!w) return; if (w > 0) { let t = bx; bx = cx; cx = t; t = bz; bz = cz; cz = t; w = -w; }
+        let A = az * n + ax, B = bz * n + bx, C = cz * n + cx, a = H[A], b = H[B], c = H[C]; out.push(A, B, C);
+        for (let z = Math.min(az, bz, cz), Ze = Math.max(az, bz, cz); z <= Ze; z++) for (let x = Math.min(ax, bx, cx), Xe = Math.max(ax, bx, cx); x <= Xe; x++) {
+          let v = ((x - ax) * (cz - az) - (z - az) * (cx - ax)) / w, u = ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / w; if (v < 0 || u < 0 || u + v > 1) continue;
+          let d = Math.abs(a + (b - a) * v + (c - a) * u - H[z * n + x]); d > off && (off = d);
+        }
+      };
+      for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < X.length; i++) {
+        let l = X[i], r = X[i + 1], t = Z[j], b = Z[j + 1], el = l === x0, er = r === x1, et = t === z0, eb = b === z1;
+        if (!(el || er || et || eb)) { tri(l, t, l, b, r, t); tri(r, t, l, b, r, b); continue; }
+        let mx = (l + r) >> 1, mz = (t + b) >> 1, P = [];
+        for (let x = l; x < r; x += et ? 1 : r - l) P.push([x, t]); for (let z = t; z < b; z += er ? 1 : b - t) P.push([r, z]); for (let x = r; x > l; x -= eb ? 1 : r - l) P.push([x, b]); for (let z = b; z > t; z -= el ? 1 : b - t) P.push([l, z]);
+        P.forEach((p, q) => { let o = P[(q + 1) % P.length]; tri(mx, mz, p[0], p[1], o[0], o[1]); });
+      }
+      return off;
+    }
     chunks(geo, mat, n) {
       let N = Math.max(4, Math.round(this.size / 110)), pos = geo.attributes.position;
       for (let cz = 0; cz < N; cz++)
@@ -405,11 +431,13 @@ varying vec3 vW; uniform sampler2D tGrain; uniform float uWet,uSnow,uSeaK,uMud,u
           let x0 = Math.floor((cx * (n - 1)) / N), x1 = Math.floor(((cx + 1) * (n - 1)) / N), z0 = Math.floor((cz * (n - 1)) / N), z1 = Math.floor(((cz + 1) * (n - 1)) / N), idx = [], lo = 1e9, hi = -1e9;
           for (let t = z0; t < z1; t++) for (let i = x0; i < x1; i++) { let a = t * n + i; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
           for (let t = z0; t <= z1; t++) for (let i = x0; i <= x1; i++) { let y = this.h[t * n + i]; y < lo && (lo = y); y > hi && (hi = y); }
+          // Coarser versions of the same tile behind the full one, in one list. The edge keeps every point, so no two tiles can gap
+          let at = [[0, idx.length, 0]]; for (let k of [2, 4, 8]) { let from = idx.length, off = this.coarse(idx, n, x0, x1, z0, z1, k); at.push([from, idx.length - from, off]); }
           let g = new ho(); for (let k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
-          g.setIndex(new eo(new Uint32Array(idx), 1));
+          g.setIndex(new eo(new Uint32Array(idx), 1)); g.setDrawRange(0, at[0][1]);
           let ax = pos.getX(x0), bx = pos.getX(x1), az = pos.getZ(z0 * n), bz = pos.getZ(z1 * n);
           g.boundingSphere = new oo(new U((ax + bx) / 2, (lo + hi) / 2, (az + bz) / 2), Math.hypot(bx - ax, hi - lo, bz - az) / 2 + 0.5);
-          let m = new fs(g, mat); ((m.receiveShadow = !0), (m.matrixAutoUpdate = !1), this.group.add(m), (this.mesh = m));
+          let m = new fs(g, mat); m.onBeforeRender = (r, c, cam) => { let l = at[groundStep(r, cam, g.boundingSphere, at)]; g.setDrawRange(l[0], l[1]); }; ((m.receiveShadow = !0), (m.matrixAutoUpdate = !1), this.group.add(m), (this.mesh = m));
         }
     }
     buildWater() {
