@@ -3,8 +3,8 @@
 // The same seed tries the same things in the same order, though loading times can shift a step. A fault prints the last steps before it.
 // It fails on: a page error, a button that throws, broken numbers in the career or money below zero, words like undefined on the screen, typed text that turns into page code,
 // a screen with nothing to press, a player at an impossible place, and a career that is not the same after a restart.
-// First it opens everything in My locker. Then the random part. Seeds 2, 4, 8, 10 and so on start with a ranch, every third seed starts nearly broke.
-// Left alone on purpose: deleting, starting and loading whole careers, earlier copies, files, and the practice tools of the website.
+// First it opens everything in My locker. Then the random part. Seeds 2, 4, 8, 10 and so on start with a ranch, every third seed starts nearly broke, and odd seeds may pick any mission.
+// Left alone on purpose: deleting, adding and loading whole careers, earlier copies, files, and the practice tools of the website.
 import { start, errs, RICH } from './lib.mjs';
 import { makeRanch } from './tour.mjs';
 import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { basename, dirname, resolve } from 'node:path';
@@ -12,8 +12,9 @@ import { createServer } from 'node:http'; import { readFile } from 'node:fs/prom
 const file = resolve(process.env.HG_PAGE || '../index.html'), web = createServer(async (q, r) => { try { const f = basename(new URL(q.url, 'http://x').pathname) || 'index.html', b = await readFile(resolve(dirname(file), f)); r.setHeader('content-type', /html$/.test(f) ? 'text/html' : /js$/.test(f) ? 'text/javascript' : 'application/octet-stream'); r.end(b); } catch { r.statusCode = /favicon/.test(q.url) ? 204 : 404; r.end(); } });
 await new Promise((r) => web.listen(0, '127.0.0.1', r)); process.env.HG_PAGE = `http://127.0.0.1:${web.address().port}/${basename(file)}`;
 const [first = 1, seeds = 3, steps = 600, w = 844, h = 390] = process.argv.slice(2).map(Number);
-const SKIP = /^(del|new|load|import|openfile|copy|savefile|share\w*|older|start|dev\w*)(:|$)/;
+const SKIP = /^(del|new|load|import|openfile|copy|savefile|share\w*|older|dev\w*)(:|$)/;
 const CHANGES = /^(at|ranch\.seen)$/; // the time of saving, and of the last look at the ranch
+const NONE = new Set([undefined, 'null', '0', '{}', '[]', '""', 'false']); // the game may tidy an empty field at a start
 let bad = 0; const seen = {}, found = new Map(), used = {};
 for (let s = first; s < first + seeds; s++) {
   const { b, g } = await start({ w, h, save: RICH({ money: s % 3 ? 400000 : 900, xp: s % 3 ? 90000 : 500, africa: { paid: true, trips: { savanna: 1, berg: 1, miombo: 1, delta: 1, luangwa: 1 } }, owned: ['lever3030', 'binos6', 'binos10', 'grunt', 'bolt308', 'scope39', 'pump20', 'headlamp', 'drone', 'v_atv', 'tent', 'range1'] }) });
@@ -21,6 +22,7 @@ for (let s = first; s < first + seeds; s++) {
     const no = await g.evaluate(() => { const L = (HG.ui.do_shop('locker'), [...document.querySelectorAll('#ui .lock [data-do^="item:"]')].map((e) => e.dataset.do)), no = []; for (const k of L) { HG.ui.do_shop('locker'); document.querySelector(`#ui .lock [data-do="${k}"]`).click(); if (HG.ui.name === 'shop') no.push(k); } HG.ui.menu(); return L.length ? no : ['nothing listed']; });
     console.log(no.length ? `FAIL does not open from My locker: ${no.join(' ')}` : 'ok   everything owned opens from My locker'); bad += no.length;
   }
+  if (s % 2) await g.evaluate(() => { for (const k in HG.missions) HG.save.missions[k] = { done: 1 }; });
   if (s % 2 === 0 && s % 3) await makeRanch(g);
   const trail = [], fault = (t) => { const k = t.replace(/[\d.]+/g, '#').slice(0, 160); if (found.has(k)) return found.get(k).n++; found.set(k, { n: 1 }); bad++; console.log(`FAIL seed ${s}: ${t}\n     after: ${trail.slice(-8).join(' > ')}`); };
   g.on('dialog', (d) => d.accept().catch(() => {}));
@@ -78,7 +80,7 @@ for (let s = first; s < first + seeds; s++) {
     await g.waitForFunction(() => !document.querySelector('.trip:not(.out)') && !HG.busy && !HG.hunt, null, { timeout: 60000, polling: 100 }).catch(() => fault('the hunt does not end'));
     await g.evaluate(() => { HG.ui.menu(); HG.persist(); }).catch((e) => fault(String(e.message).slice(0, 300))); await g.waitForTimeout(500); const a = await pack(); await g.reload();
     const up = await g.waitForFunction("window.HG&&HG.ui&&HG.ui.name==='menu'", null, { timeout: 60000 }).then(() => 1, () => 0); await g.waitForTimeout(500); news();
-    if (!up) fault('the game does not start again with this career'); else { const c = await pack(); for (const k of new Set([...Object.keys(a), ...Object.keys(c)])) if ((a[k] || 'null') !== (c[k] || 'null') && !CHANGES.test(k)) fault(`the career changed over a restart, ${k}: ${(a[k] || 'nothing').slice(0, 120)} to ${(c[k] || 'nothing').slice(0, 120)}`); }
+    if (!up) fault('the game does not start again with this career'); else { const c = await pack(); for (const k of new Set([...Object.keys(a), ...Object.keys(c)])) if (a[k] !== c[k] && !(NONE.has(a[k]) && NONE.has(c[k])) && !CHANGES.test(k)) fault(`the career changed over a restart, ${k}: ${(a[k] || 'nothing').slice(0, 120)} to ${(c[k] || 'nothing').slice(0, 120)}`); }
   }
   seen[s] = trail.length; console.log(`seed ${s}: ${trail.length} steps, ${new Set(trail).size} different`); await b.close();
 }
