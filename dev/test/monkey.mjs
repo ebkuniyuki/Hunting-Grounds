@@ -3,7 +3,7 @@
 // The same seed tries the same things in the same order, though loading times can shift a step. A fault prints the last steps before it.
 // It fails on: a page error, a button that throws, broken numbers in the career or money below zero, words like undefined on the screen, typed text that turns into page code,
 // a screen with nothing to press, a player at an impossible place, and a career that is not the same after a restart.
-// First it opens everything in My locker. Then the random part. Seeds 2, 4, 8, 10 and so on start with a ranch, every third seed starts nearly broke, and odd seeds may pick any mission.
+// First it opens everything in My locker. Then the random part. Seeds 2, 4, 8, 10 and so on start with a ranch, every third seed starts nearly broke, and odd seeds may pick any mission their level allows.
 // Left alone on purpose: deleting, adding and loading whole careers, earlier copies, files, and the practice tools of the website.
 import { start, errs, RICH } from './lib.mjs';
 import { makeRanch } from './tour.mjs';
