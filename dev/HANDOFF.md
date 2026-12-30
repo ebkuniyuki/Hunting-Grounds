@@ -12,6 +12,7 @@ The player's brief: it should feel like a finished game, not a website. Nothing 
 - **Fixed on the way:** the Footwear and Accessories shelves were empty and Clothing showed only patterns (`DEPTS` in `store.js` asked for `g_` names, clothes are `gar_`). **The live website and builds 5, 7 and 9 still have that bug.** Also "Found: undefined" in the field guide, "1 months", names running off an upright phone, photo buttons over the compass.
 - **Lesson, second time:** `polish.js` first set `boot` on `HG` itself, which skipped the hook in `packs.js`, so a token trade cut short was not finished at the next start. Only `packs` part 3 caught it. Hook the class, and run the purchase tests after every change to start-up.
 - **Tests:** `packs` now has parts 1 to 6, because Chrome closes a page after about 20 game starts. `HG_PAGE=<page>` points a test at another built page.
+- **Field guide and hunt list (branch `ops/2026-12-30-guide-grass`, not merged):** `uNear` in `game.js` keeps grass blades away from the camera, only while an animal is shown off (field guide, tag card). Locked hunts share the class `lock` with the wardrobe grid, so `theme.css` gives them their own columns back. `node test/guide_look.mjs [w h]` measures both.
 - **To do if this ships:** new App Store pictures (`storeshots`), because the look changed.
 
 ## The rename (built on branch `tinestead`, also on `ios-release` since 2026-12-24, both pushed, NOT merged into `main`)
