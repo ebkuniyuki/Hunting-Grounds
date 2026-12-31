@@ -5,7 +5,7 @@
   Object.assign(PASS, {
     owned: () => on, view: () => ({ price: `$1.99 (pretend)`, can: !busy, busy, note, adult: !1 }), open() { note = ``; },
     buy() { busy = `buy`; redraw(); setTimeout(() => { busy = ``; set(!0); l6.ui.passGot(); }, 700); },
-    redeem() { const c = prompt(`In the app, Apple's own code page opens here. For this test, any code works.`, `HOGSEASON`); if (c) { set(!0); l6.ui.passGot(); } },
+    redeem() { busy = `code`; note = `In the app, Apple's code page opens here. Pretending your code worked.`; redraw(); setTimeout(() => { busy = ``; note = ``; set(!0); l6.ui.passGot(); }, 2500); },
     restore() { note = `In the app this asks Apple for what you bought.`; redraw(); },
   });
   // For trying it again from the start
