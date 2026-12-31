@@ -10,6 +10,7 @@ App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 Dece
 | `ops/release-1.0.2` | On top of 1.0.1: Apple's rating card, `tinestead://wildlife` | Tests pass. Not played on a real phone |
 | `ops/mac-102`, `ops/mac-xcode27` | The same code, pushed only so that a Mac at GitHub builds it, with Xcode 26 and 27 | See the Actions page |
 | `ops/2026-12-29-far-ground` | Cut from `ios-release`: tiles of ground far away use fewer triangles (`coarse` and `groundStep` in `game.js`, `test/ground.mjs`) | Reviewed, tests pass on a computer. Not timed on a phone |
+| `ops/2026-12-31-102-repairs` | 1.0.2 with the finished repairs: Free hunt after the ranch, starter clothes, field guide grass, price lines, animal labels, and the test command. Copied over commit by commit | The version to look at before 1.0.2 is sent. Not played on a real phone |
 | `ops/graphics-draft` | `src/flesh.js`, a fused animal skin | A draft that never ran |
 | `ops/dad-fixes`, `ops/xcode27` | Older steps, contained in the ones above | Can go once 1.0.1 is out |
 - **Xcode 27:** Apple asks for the iOS 27 SDK for every upload from April 2027. GitHub's label is `xcode-27`, Apple silicon only, so `macos-26-intel` has to go then. The app already has a scene delegate, a launch screen and iOS 16 as its lowest version, which that build needs. Apple's specifications also ask for iPhone Duo screenshots for apps built with the iOS 27.1 SDK or later: plan those before switching.
@@ -17,6 +18,9 @@ App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 Dece
 - **How to call two tests:** `packs` reads the size first, so part 3 is `node test/packs.mjs 844 390 3`. `packs 3` alone means a screen 3 wide, and then buttons look too small. `safe saves` can fail at random on a page opened as a file, because Chrome may lose storage written just before a reload. Serve `dev/` over http and set `HG_PAGE` to that address.
 - **What a frame costs (counted, not timed):** 470,000 to 530,000 triangles on Texas, Colorado and savanna. On the savanna the ground is about 285,000 of them, at full detail to the horizon. Its 64 tiles share one set of points, so do not add their sizes up. A coarser index for far tiles is the next safe saving. Memory did not grow over four hunts.
 - **Security look:** no keys, certificates or private audits in the files or their history; `npm audit` finds nothing in `app/`.
+
+## Free hunt after the ranch (branch `ops/2026-12-31-free-hunt`, cut from `ios-release`, NOT merged)
+After a visit to the ranch `save.region` stays `ranch`, which is not in `Tv`, so Free hunt and Photo safari threw an error and the buttons did nothing until another map was chosen. In 1.0.0 and 1.0.2. Both pages now travel to `save.home` first, as `do_board` always did (`home.js`). Test: `ranchfree [w h]`. Any new page that reads `Tv[save.region]` needs the same care.
 
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.
