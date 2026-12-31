@@ -4,7 +4,7 @@ const C = new Function(readFileSync(new URL('../src/clay_sim.js', import.meta.ur
 let bad = 0; const ok = (c, t) => { if (!c) { bad++; console.log('FAIL', t); } };
 const fly = (T, k = 1) => { const a = P(T.from), v = T.el ? C.throwUp(a, P(T.thru), T.v * k, T.el) : C.aim(T.kind, a, P(T.thru), T.v * k); return C.make(T.kind, a, v); };
 const table = [];
-for (const [k, S] of Object.entries(C.SPORTS)) for (const [len, name] of S.lens) for (const level of ['easy', 'club', 'pro']) {
+for (const [k, S] of Object.entries(C.SPORTS)) if (!S.field) for (const [len, name] of S.lens) for (const level of ['easy', 'club', 'pro']) {
   const calls = S.build({ len, level, seed: 7 }); ok(C.total(calls) === len, `${k} ${name} throws ${C.total(calls)}, not ${len}`);
   if (level !== 'club') continue; const L = C.LEVELS[level];
   for (const q of calls) { const post = S.posts ? S.posts[q.st] : { r: 0, f: 0 }, eye = { x: post.r, y: 1.62, z: post.f };

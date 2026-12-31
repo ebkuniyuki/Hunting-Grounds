@@ -36,7 +36,7 @@ var CLAY = (() => {
     c.v.x -= d * x * dt; c.v.z -= d * z * dt; c.v.y += (l - G9 - d * y) * dt; c.p.x += c.v.x * dt; c.p.y += c.v.y * dt; c.p.z += c.v.z * dt; if (c.p.y <= ground(c.p.x, c.p.z) + 0.03) c.down = 1; return c;
   }
   const copy = (c) => ({ ...c, p: { ...c.p }, v: { ...c.v } });
-  const after = (c, t, W, ground) => { const q = copy(c); let left = t; while (left > 1e-6 && !q.down) { const h = Math.min(1 / 60, left); step(q, h, W, ground); left -= h; } return q; };
+  const after = (c, t, W, ground) => { if (c.ahead) return { ...c, p: c.ahead(t) }; const q = copy(c); let left = t; while (left > 1e-6 && !q.down) { const h = Math.min(1 / 60, left); step(q, h, W, ground); left -= h; } return q; };
   // The throw that takes a target from `a` through `b` at a set speed: the flat answer, never the lob
   function aim(kind, a, b, speed) {
     const dx = b.x - a.x, dz = b.z - a.z, D = hyp(dx, dz), ux = dx / D, uz = dz / D, still = { x: 0, z: 0 }, deep = () => -999;
@@ -52,11 +52,11 @@ var CLAY = (() => {
   function meet(c, eye, W, ground) { let q = c, t = 0; for (let i = 0; i < 4; i++) { t = flightTime(hyp(q.p.x - eye.x, q.p.y - eye.y, q.p.z - eye.z)); q = after(c, t, W, ground); } return { p: q.p, t, d: hyp(q.p.x - eye.x, q.p.y - eye.y, q.p.z - eye.z) }; }
   const spread = (choke, d) => Math.max(0.085, (CHOKES[choke].s * d) / 36.6);
   // Pellets on the target for a miss of m metres at d metres. One makes a visible chip, which counts.
-  const pellets = (kind, choke, d, m, grace, load = 400) => { const s = spread(choke, d), e = m / grace; return ((load * KINDS[kind].area) / (2 * Math.PI * s * s)) * Math.exp((-e * e) / (2 * s * s)); };
+  const pellets = (kind, choke, d, m, grace, load = 400) => { const s = spread(choke, d), e = m / grace; return ((load * (kind > 0 ? kind : KINDS[kind].area)) / (2 * Math.PI * s * s)) * Math.exp((-e * e) / (2 * s * s)); };
   function shoot(eye, dir, c, o) {
     const M = meet(c, eye, o.W, o.ground), dx = M.p.x - eye.x, dy = M.p.y - eye.y, dz = M.p.z - eye.z, along = dx * dir.x + dy * dir.y + dz * dir.z; if (along < 1) return { hit: 0, d: M.d, m: 99, right: 99, up: 0, on: 0, ahead: 0, over: 0, p: M.p };
     // The aim point next to the target, seen from the gun
-    const ax = eye.x + dir.x * along - M.p.x, ay = eye.y + dir.y * along - M.p.y, az = eye.z + dir.z * along - M.p.z, h = hyp(dir.x, dir.z) || 1, right = (-ax * dir.z + az * dir.x) / h, up = (ay - dir.y * (ax * dir.x + ay * dir.y + az * dir.z)) / h, m = hyp(ax, ay, az), on = pellets(c.kind, o.choke, M.d, m, o.grace, o.load);
+    const ax = eye.x + dir.x * along - M.p.x, ay = eye.y + dir.y * along - M.p.y, az = eye.z + dir.z * along - M.p.z, h = hyp(dir.x, dir.z) || 1, right = (-ax * dir.z + az * dir.x) / h, up = (ay - dir.y * (ax * dir.x + ay * dir.y + az * dir.z)) / h, m = hyp(ax, ay, az), on = pellets(c.area || c.kind, o.choke, M.d, m, o.grace, o.load);
     // Split the miss into ahead or behind, and over or under, the way a coach would
     const vr = (-c.v.x * dir.z + c.v.z * dir.x) / h, vu = c.v.y, s = hyp(vr, vu) || 1, lat = Math.abs(vr) > 2.2, ahead = lat ? (right * vr + up * vu) / s : 0, over = lat ? (up * Math.abs(vr) - right * vu * Math.sign(vr)) / s : up;
     return { hit: on >= 1 ? 1 : 0, on, m, right, up, ahead, over, side: lat ? 0 : right, d: M.d, t: M.t, p: M.p, s: spread(o.choke, M.d) * o.grace };
@@ -121,6 +121,13 @@ var CLAY = (() => {
     five: { name: `Five-stand`, line: `Seven machines and a menu. No two stands are alike.`, lens: [[25, `Five stands`], [15, `Three stands`]], build: five, posts: FIVE.posts, choke: `ic`, par: [0.52, 0.72, 0.88], hard: `Hard`, goal: `A single, a pair on report and a true pair from each stand.` },
     long: { name: `Long range`, line: `Crossers from 35 to 65 yards. Lead is everything.`, lens: [[20, `20 targets`], [12, `12 targets`]], build: long, posts: LONG.posts, choke: `full`, par: [0.4, 0.6, 0.8], hard: `Very hard`, goal: `Two shells for each target. Breaks count more the farther out they are.`, far: 1 },
   };
-  const total = (calls) => calls.reduce((n, c) => n + c.a.length, 0), medal = (k, got, of) => { const q = got / of; return q >= 1 ? 4 : SPORTS[k].par.filter((p) => q >= p).length; };
+  // Field sports use the same page, but build their own round (field_play.js, heli.js). lens is the limit.
+  Object.assign(SPORTS, {
+    dove: { field: 1, name: `Dove field`, line: `Birds over the sunflowers at sundown. They never fly straight.`, lens: [[8, `8 birds`], [15, `Limit of 15`]], choke: `ic`, par: [0.4, 0.65, 0.9], hard: `Medium`, goal: `Bag your limit before the light or the shells run out. Killdeer are protected, so look before you shoot.` },
+    pheasant: { field: 1, name: `Pheasant`, line: `Walk the field behind your own dog and be ready when it points.`, lens: [[3, `3 roosters`], [5, `5 roosters`]], choke: `mod`, par: [0.34, 0.66, 1], hard: `Medium`, goal: `Your dog finds them, you flush them. Roosters only: red face, white ring, long tail.` },
+    duck: { field: 1, name: `Duck blind`, line: `Set the decoys, call them in, and wait for cupped wings.`, lens: [[4, `4 ducks`], [6, `Limit of 6`]], choke: `mod`, par: [0.34, 0.66, 1], hard: `Hard`, goal: `Call when they swing away and stay quiet when they come. No more than two hen mallards.` },
+    hogs: { field: 1, name: `Helicopter hogs`, line: `Low and fast over a ranch that is losing its crops.`, lens: [[12, `12 hogs`], [20, `20 hogs`]], choke: `ic`, par: [0.4, 0.7, 0.95], hard: `Medium`, goal: `Stop as many as you can before the fuel light. Hold the button to keep shooting, and keep off the cattle.` },
+  });
+  const total = (calls) => calls.reduce((n, c) => n + c.a.length, 0), medal = (k, got, of) => { const q = got / of; return q >= 1 && !SPORTS[k].field ? 4 : SPORTS[k].par.filter((p) => q >= p).length; };
   return { KINDS, CHOKES, LEVELS, SPORTS, COURSE, SKEET, TRAP, FIVE, FT, LONG, rngOf, make, step, after, aim, throwUp, meet, shoot, say, missWord, spread, pellets, flightTime, total, medal, clamp01 };
 })();

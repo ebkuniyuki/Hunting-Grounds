@@ -2,7 +2,7 @@
 import { start, RICH, errs } from './lib.mjs';
 const { b, g } = await start({ save: RICH({}) });
 for (const club of process.argv.slice(2).length ? process.argv.slice(2) : ['dryfork', 'caney', 'highpark']) {
-  await g.evaluate(async (club) => { const V = HG.clubs[club]; await HG.clayGo({ sport: 'trap', len: 10, level: 'club', club, hour: 9, sky: 'clear', wind: 1, gun: 'club', choke: 'mod', hue: 'orange', mode: 'round', seed: 5 }); }, club);
+  await g.evaluate(async (club) => { const V = HG.clubs[club]; HG.fix(HG.save); HG.save.sport.taught = { clay: 1 }; await HG.clayGo({ sport: 'trap', len: 10, level: 'club', club, hour: 9, sky: 'clear', wind: 1, gun: 'club', choke: 'mod', hue: 'orange', mode: 'round', seed: 5 }); }, club);
   console.log(club, await g.evaluate(() => {
     const T = HG.world.terrain, C = HG.clays, V = T.region, W = { x: 0, z: 0 }, gr = (x, z) => T.heightAt(x, z), out = [], lim = 158, dry = (x, z) => T.waterDepth(x, z) < 0.01 && !V.ponds.some((p) => Math.hypot(p.x - x, p.z - z) < p.r * 1.3), sims = C.COURSE.map((Q) => [Q.a, Q.b]);
     const score = (x, z, h, n) => {

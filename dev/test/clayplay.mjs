@@ -2,7 +2,7 @@
 import { start, RICH, errs, OUT } from './lib.mjs';
 const [sport = 'trap', w = 844, h = 390, level = 'club', skill = '1', pics = '0', len = '0', club = 'dryfork'] = process.argv.slice(2);
 const { b, g } = await start({ w: +w, h: +h, touch: true, save: RICH({}) });
-await g.evaluate(async ([sport, level, len, club]) => { window.HGR = HG.renderer.render; await HG.clayGo({ sport, len: +len || HG.clays.SPORTS[sport].lens[0][0], level, club, hour: HG.clubs[club].sky0[1], sky: HG.clubs[club].sky0[0], wind: 2, gun: 'club', choke: HG.clays.SPORTS[sport].choke, hue: 'orange', mode: 'round', seed: 5 }); }, [sport, level, len, club]);
+await g.evaluate(async ([sport, level, len, club]) => { window.HGR = HG.renderer.render; HG.fix(HG.save); HG.save.sport.taught = { clay: 1 }; await HG.clayGo({ sport, len: +len || HG.clays.SPORTS[sport].lens[0][0], level, club, hour: HG.clubs[club].sky0[1], sky: HG.clubs[club].sky0[0], wind: 2, gun: 'club', choke: HG.clays.SPORTS[sport].choke, hue: 'orange', mode: 'round', seed: 5 }); }, [sport, level, len, club]);
 const out = await g.evaluate(async ([skill, pics]) => {
   const q = HG.sport, C = HG.clays, R = HG.renderer, o = R.render, log = []; let n = 0, last = -1, off = null; window.PIC = []; R.render = () => {};
   while (q.phase !== 'end' && n < 60 * 1500) { n++;

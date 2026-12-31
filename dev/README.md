@@ -21,6 +21,7 @@ The original source was not saved, only the compiled page. `src/game.js` is that
 - `src/ammo.js`: special ammunition, more bows, rifle stocks, GPS
 - `src/family.js`, `src/shows.js`, `src/reviews.js`: names, family trees, mates and breeding goals; ranch shows and ribbons; guest reviews
 - `src/trail.js`, `src/listen.js`, `src/finds.js`, `src/scout.js`: reading blood; the sound guide; old pages and keepsakes; pins, layers and past harvests on the hunt map
+- `src/clay_teach.js`, `src/field_life.js`, `src/field_play.js`, `src/heli.js`: the walk-throughs, the birds and dogs, the dove, pheasant and duck rounds, the helicopter
 - `src/clay_sim.js`, `src/clay_land.js`, `src/clay_play.js`, `src/covers.js`, `src/grounds.js`, `src/grounds.css`: Sporting Grounds. Clay flight and rounds, the gun clubs, one round, card pictures, menu and records
 - `src/theme.css`, `src/polish.js`, `design.json`: the look. Type, colors, loading screens, feedback, and the rules `node test/polish.mjs` checks. Theme comes last and wins
 - `src/extra.css`: older styles for the above
