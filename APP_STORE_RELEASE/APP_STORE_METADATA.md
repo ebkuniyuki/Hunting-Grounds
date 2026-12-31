@@ -45,7 +45,7 @@ MADE FOR PHONE AND TABLET
 Play upright or sideways. Move the buttons where you want them. Three careers, saved on your device with backup copies.
 
 No ads. No account. No data collected.
-Optional purchases: tokens to trade for game money, and packs that only change how things look. Everything tokens pay for can be earned by playing.
+Optional purchases: tokens to trade for game money, packs that only change how things look, and Sporting Grounds. Everything tokens pay for can be earned by playing.
 ```
 ## Keywords (100 at most, commas and no spaces)
 ```

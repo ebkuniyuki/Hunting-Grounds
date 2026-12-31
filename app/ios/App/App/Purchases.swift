@@ -1,5 +1,6 @@
 import Foundation
 import StoreKit
+import UIKit
 
 /// Purchases through the App Store. Apple shows the payment sheet and takes the money.
 /// Packs are bought once, and Apple remembers them. Tokens are bought as often as you like, and the app keeps them (Wallet.swift).
@@ -67,6 +68,18 @@ enum Purchases {
     /// Asks Apple again. This can show a sign-in, so only the Restore button may call it.
     static func restore() async throws {
         try await AppStore.sync()
+    }
+
+    /// Opens Apple's own page for offer codes. Apple checks the code and hands over the purchase like any other, so `watch` delivers it.
+    /// done, old (codes for one-time purchases need iOS 16.3) or failed.
+    @MainActor static func redeem(in scene: UIWindowScene) async -> String {
+        guard #available(iOS 16.3, *) else { return "old" }
+        do {
+            try await AppStore.presentOfferCodeRedeemSheet(in: scene)
+            return "done"
+        } catch {
+            return "failed"
+        }
     }
 
     /// Hears about purchases that were cut short, made elsewhere, approved later or refunded, for as long as the app runs.

@@ -47,6 +47,7 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "redeem", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "spend", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "spent", returnType: CAPPluginReturnPromise)
     ]
@@ -265,6 +266,16 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
             }
             var now = await Purchases.state()
             now["done"] = done
+            call.resolve(now)
+        }
+    }
+
+    @objc func redeem(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            var answer = "failed"
+            if let scene = self.bridge?.viewController?.view.window?.windowScene { answer = await Purchases.redeem(in: scene) }
+            var now = await Purchases.state()
+            now["state"] = answer
             call.resolve(now)
         }
     }

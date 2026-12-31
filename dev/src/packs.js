@@ -37,6 +37,8 @@ var packTee = (on) => Object.defineProperty(GARB, `t_pack`, { value: PACKTEE, en
 { let was = wearStats; wearStats = (s, ...a) => was(wearing(s).top === `t_pack` ? { ...s, wear: { ...s.wear, top: `t_field` } } : s, ...a); }
 // known: what Apple says is owned, or null while it has not answered. Until it answers, nothing is given and nothing is taken away.
 var PACKS = { known: null, tokens: 0, price: {}, shop: ``, allowed: !0, busy: ``, note: ``, bad: !1, waiting: {} };
+// Sporting Grounds: bought once, like a pack, but a way to play and not a look. Remembered here so that a silent App Store never locks someone out who paid.
+var passWas = !1; try { passWas = !!ly.getItem(`hg_pass`); } catch {}
 var packOwned = (id) => (id === `any` ? Object.keys(LOOKS).some(packOwned) : !!PACKS.known?.includes(PACKID + id));
 // A pack belongs to the Apple Account and not to one career, so every career that opens gets what is owned and loses what was refunded
 function packSync(s) {
@@ -52,7 +54,7 @@ function packSync(s) {
 function packKnow(ids, tokens) {
   if (Number.isFinite(tokens)) PACKS.tokens = tokens; if (!Array.isArray(ids)) return; PACKS.known = ids.filter((e) => typeof e == `string`);
   for (let id in LOOKS) { packOwned(id) && delete PACKS.waiting[id]; for (let i in LOOKS[id].paints) packOwned(id) ? (PAINTS[i] = LOOKS[id].paints[i]) : delete PAINTS[i]; }
-  packTee(packOwned(`any`)); l6.save && packSync(l6.save);
+  packTee(packOwned(`any`)); l6.save && packSync(l6.save); { let was = passWas; passWas = packOwned(`sporting`); passWas && delete PACKS.waiting.sporting; if (was !== passWas) { try { passWas ? ly.setItem(`hg_pass`, `1`) : ly.removeItem(`hg_pass`); } catch {} passWas && l6.ui?.passGot(); } }
 }
 { let was = py, fresh = fy, code = xy; py = (e) => packSync(was(e)); fy = (n) => packSync(fresh(n)); xy = (s) => { let o = { ...s, owned: s.owned.filter((k) => !PACKOF[k] && !s.given?.includes(k)) }; delete o.owe; delete o.given; return code(o); }; }
 // A trade is written into the career before the tokens are taken. If the game is closed in between, this finishes it at the next start.
@@ -76,15 +78,15 @@ var packShowGun = (s) => (ry[s.weapon].kind === `rifle` ? s.weapon : `lever3030`
 DEPTS.packs = [`Tokens and looks`];
 {
   let P = o6.prototype, shop = P.do_shop, item = P.do_item, buy = P.do_buyit, ask = async (name, o) => { let r = HOST?.[name]?.(o || {}); if (!r) throw new Error(`no store`); return r; };
-  let here = (ui) => (ui.name === `shop` && ui.tab === `packs`) || (ui.name === `fit` && !!ui.el.querySelector(`[data-pack]`));
-  let draw = () => { let ui = l6.ui; if (ui && here(ui)) ui.name === `shop` ? ui.do_shop(`packs`) : ui.do_pack(ui.packId, ui.packK); };
+  let here = (ui) => (ui.name === `shop` && ui.tab === `packs`) || (ui.name === `fit` && !!ui.el.querySelector(`[data-pack]`)) || (ui.name === `sportbuy` && !!ui.el.querySelector(`[data-pass]`));
+  let draw = () => { let ui = l6.ui; if (ui && here(ui)) ui.name === `sportbuy` ? ui.do_sportbuy(ui.buyk) : ui.name === `shop` ? ui.do_shop(`packs`) : ui.do_pack(ui.packId, ui.packK); };
   let say = (t, bad) => { PACKS.note = t || ``; PACKS.bad = !!bad; };
   // The page waits for the age group, but not for ever
   let aged = () => { if (AGE.group && AGE.group !== `none`) return; ageAsk().then(draw); setTimeout(() => { AGE.group || ((AGE.group = `none`), draw()); }, 2e4); }, young = () => AGE.group === `child`;
   // Prices come from Apple, in the player's own money, and only when the page is open
   let prices = async () => {
     if (PACKS.shop === `asking`) return; PACKS.shop = `asking`; draw(); let late;
-    try { let r = await Promise.race([ask(`products`, { ids: [...Object.keys(TOKENS).map((n) => `${PACKID}tokens.${n}`), ...Object.keys(LOOKS).map((id) => PACKID + id)] }), new Promise((_, no) => { late = setTimeout(no, 2e4, new Error(`slow`)); })]); PACKS.price = {}; for (let e of r?.items || []) typeof e?.price == `string` && (PACKS.price[e.id] = e.price); PACKS.allowed = r?.allowed !== !1; PACKS.shop = `ready`; }
+    try { let r = await Promise.race([ask(`products`, { ids: [...Object.keys(TOKENS).map((n) => `${PACKID}tokens.${n}`), ...Object.keys(LOOKS).map((id) => PACKID + id), PACKID + `sporting`] }), new Promise((_, no) => { late = setTimeout(no, 2e4, new Error(`slow`)); })]); PACKS.price = {}; for (let e of r?.items || []) typeof e?.price == `string` && (PACKS.price[e.id] = e.price); PACKS.allowed = r?.allowed !== !1; PACKS.shop = `ready`; }
     catch { PACKS.shop = `off`; } clearTimeout(late); draw();
   };
   let owned = async () => { try { let r = await ask(`owned`); packKnow(r?.ids, r?.tokens); draw(); } catch {} };
@@ -101,7 +103,7 @@ DEPTS.packs = [`Tokens and looks`];
   P.do_shop = function (tab) {
     if (tab ? tab !== `packs` : this.tab !== `packs`) { say(); this.need = null; return shop.call(this, tab); }
     let stay = this.name === `shop` && this.tab === `packs`, top = stay ? this.el.querySelector(`.body`)?.scrollTop || 0 : 0, s = this.g.save, sold = Object.entries(LOOKS).filter(([id]) => !young() || packOwned(id)); this.tab = `packs`; this.g.tryOn = null; this.g.showcase(null);
-    this.show(`shop`, `<section class="sheet store">${i6(`Tokens and looks`, `${t6(s.money)}<span class="gm">game money</span>`)}<div class="floor"><nav class="depts" aria-label="Departments">${Object.entries(DEPTS).map(([k, n]) => `<button data-do="shop:${k}" aria-current="${k === `packs`}">${n[0]}</button>`).join(``)}</nav><div class="body"><p class="lead">Things on this page cost real money.${young() ? ` You are under 13, so nothing here can be bought. Tokens and packs that are already yours still work.` : AGE.group === `adult` ? `` : ` If you are under 18, ask a parent or guardian before you buy.`}</p>${note()}${tokens(this)}${sold.length ? `<h3>Packs of looks</h3><p>They change how things look and never help you hunt. You pay once, and a pack is yours in every career.</p>` : ``}<div class="goods">${sold.map(([id, L]) => { return `<article class="good-i bun"><div class="strip">${L.goods.map((k) => this.picOf(k)).join(``)}</div><h3>${L.name}</h3><p>${L.say}</p><span class="muted">${count(L)}</span><div class="row"><span class="price">${packOwned(id) ? `<span class="good">Yours</span>` : PACKS.waiting[id] ? `Waiting for approval` : tag(PACKID + id)}</span><button class="btn alt sm" data-do="pack:${id}">See it</button></div></article>`; }).join(``)}</div>${store()}<div class="devb"><button class="btn alt" data-do="packback" ${PACKS.busy ? `disabled` : ``}>${PACKS.busy === `restore` ? `Asking Apple` : `Restore purchases`}</button></div><p class="muted">Bought a pack on another device, or installed the game again? Restore brings your packs back for free, with the same Apple Account. Tokens cannot be restored. They stay on this device and in its backup.</p></div></div></section>`);
+    this.show(`shop`, `<section class="sheet store">${i6(`Tokens and looks`, `${t6(s.money)}<span class="gm">game money</span>`)}<div class="floor"><nav class="depts" aria-label="Departments">${Object.entries(DEPTS).map(([k, n]) => `<button data-do="shop:${k}" aria-current="${k === `packs`}">${n[0]}</button>`).join(``)}</nav><div class="body"><p class="lead">Things on this page cost real money.${young() ? ` You are under 13, so nothing here can be bought. Tokens and packs that are already yours still work.` : AGE.group === `adult` ? `` : ` If you are under 18, ask a parent or guardian before you buy.`}</p>${note()}${tokens(this)}${sold.length ? `<h3>Packs of looks</h3><p>They change how things look and never help you hunt. You pay once, and a pack is yours in every career.</p>` : ``}<div class="goods">${sold.map(([id, L]) => { return `<article class="good-i bun"><div class="strip">${L.goods.map((k) => this.picOf(k)).join(``)}</div><h3>${L.name}</h3><p>${L.say}</p><span class="muted">${count(L)}</span><div class="row"><span class="price">${packOwned(id) ? `<span class="good">Yours</span>` : PACKS.waiting[id] ? `Waiting for approval` : tag(PACKID + id)}</span><button class="btn alt sm" data-do="pack:${id}">See it</button></div></article>`; }).join(``)}</div><h3>Sporting Grounds</h3><div class="ln"><span>Nine shooting sports with their own classes, bird dog and records. Pay once.</span>${passWas ? `<b class="good">Yours</b>` : `<button class="btn alt sm" data-do="sportbuy">See it</button>`}</div>${store()}<div class="devb">${young() ? `` : `<button class="btn alt" data-do="passredeem" ${PACKS.busy ? `disabled` : ``}>Redeem a code</button>`}<button class="btn alt" data-do="packback" ${PACKS.busy ? `disabled` : ``}>${PACKS.busy === `restore` ? `Asking Apple` : `Restore purchases`}</button></div><p class="muted">Bought a pack on another device, or installed the game again? Restore brings your packs back for free, with the same Apple Account. Tokens cannot be restored. They stay on this device and in its backup.</p></div></div></section>`);
     this.fillPics(); let c = this.el.querySelector(`.depts [aria-current=true]`); c && (c.parentElement.scrollLeft = c.offsetLeft - 60); this.el.querySelector(`.body`).scrollTop = top; PACKS.shop || prices(); stay || aged();
   };
   // One pack, with every piece shown on the hunter, a gun or a vehicle before paying
@@ -147,8 +149,8 @@ DEPTS.packs = [`Tokens and looks`];
   let short = (ui, back) => young() && !PACKS.tokens ? null : ui.el.querySelectorAll(`.row .muted`).forEach((e) => { let m = /^\$([\d,]+) short$/.exec(e.textContent.trim()); if (!m) return; let b = document.createElement(`button`); b.className = `btn alt sm`; b.dataset.do = `cash:${m[1].replace(/,/g, ``)}:${back}`; b.textContent = e.textContent; b.setAttribute(`aria-label`, `${e.textContent}. Use tokens`); e.replaceWith(b); });
   { let car = P.do_garage, wear = P.do_wear; P.do_garage = function (...a) { let r = car.apply(this, a); short(this, `garage`); return r; }; P.do_wear = function (...a) { let r = wear.apply(this, a); short(this, `wear`); return r; }; }
   P.do_packback = async function () {
-    if (PACKS.busy) return; PACKS.busy = `restore`; say(); draw(); let r = null; try { r = await ask(`restore`); } catch {} PACKS.busy = ``; packKnow(r?.ids, r?.tokens); let n = Object.keys(LOOKS).filter(packOwned).length;
-    r?.done ? (this.g.persist(), say(n ? `Your packs are here: ${n} of ${Object.keys(LOOKS).length}.` : `This Apple Account has not bought a pack yet.`)) : say(`Apple did not answer, so nothing was changed.`, !0); draw();
+    if (PACKS.busy) return; PACKS.busy = `restore`; say(); draw(); let r = null; try { r = await ask(`restore`); } catch {} PACKS.busy = ``; packKnow(r?.ids, r?.tokens); let n = Object.keys(LOOKS).filter(packOwned).length + +passWas;
+    r?.done ? (this.g.persist(), say(n ? `Your purchases are here: ${n} of ${Object.keys(LOOKS).length + 1}.` : `This Apple Account has not bought anything to restore.`)) : say(`Apple did not answer, so nothing was changed.`, !0); draw();
   };
   // A piece from a pack never shows a game-money price
   P.do_item = function (k, was) { let s = this.g.save; if (PACKOF[k] && !s.owned.includes(k)) return this.do_pack(PACKOF[k], k); let r = item.call(this, k, was), e = ay[k];
@@ -156,5 +158,15 @@ DEPTS.packs = [`Tokens and looks`];
   P.do_buyit = function (k) { return PACKOF[k] ? this.do_item(k) : buy.call(this, k); };
   // Bought on another device, approved later, or refunded
   HOST?.addListener?.(`purchases`, (e) => { let had = Object.keys(LOOKS).filter(packOwned); let T = PACKS.tokens; packKnow(e?.ids, e?.tokens); let got = Object.keys(LOOKS).filter((id) => packOwned(id) && !had.includes(id)); got.length && !PACKS.busy && say(`The ${LOOKS[got[0]].name} is yours.`); if (PACKS.tokens > T && !PACKS.busy) { for (let k in PACKS.waiting) /tokens/.test(k) && delete PACKS.waiting[k]; say(`${many(PACKS.tokens - T)} arrived.`); } l6.save && l6.persist(); draw(); });
+  // Sporting Grounds. Codes are Apple's own offer codes, typed into Apple's own sheet: the game never sees them and cannot check them
+  PASS.owned = () => passWas;
+  PASS.open = (again) => { say(); (again || !PACKS.shop || PACKS.shop === `off`) && prices(); aged(); };
+  PASS.view = () => { let id = PACKID + `sporting`, p = PACKS.price[id]; return { price: p, young: young(), adult: AGE.group === `adult`, busy: PACKS.busy === `sporting` ? `buy` : PACKS.busy, wait: PACKS.waiting.sporting, note: PACKS.note, bad: PACKS.bad, retry: PACKS.shop === `off`, can: !!p && PACKS.allowed && !!AGE.group && !PACKS.busy && !PACKS.waiting.sporting, why: !AGE.group ? `Asking iOS for your age group.` : !PACKS.allowed ? `Purchases are turned off on this device.` : PACKS.shop === `off` ? `The App Store did not answer. Check your connection.` : PACKS.shop === `asking` ? `Asking the App Store for the price.` : p ? `` : `Not for sale right now.` }; };
+  PASS.buy = () => { passWas || pay(PACKID + `sporting`, `sporting`, () => passWas || packKnow([...(PACKS.known || []), PACKID + `sporting`])); };
+  PASS.restore = () => l6.ui.do_packback();
+  PASS.redeem = async () => {
+    if (PACKS.busy || !AGE.group || young()) return; let had = PACKS.known?.length || 0, T = PACKS.tokens, r = null; PACKS.busy = `code`; say(); draw(); try { r = await ask(`redeem`); } catch {} PACKS.busy = ``; packKnow(r?.ids, r?.tokens);
+    (PACKS.known?.length || 0) > had || PACKS.tokens > T ? say(`Your code worked.`) : r?.state === `old` ? say(`Codes need iOS 16.3 or later.`, !0) : r?.state === `done` ? say(`If you used a code, what it unlocks arrives here in a moment.`) : say(`The App Store could not open the code page. Try again later.`, !0); l6.save && l6.persist(); draw();
+  };
   owned(); ageAsk().then(draw);
 }

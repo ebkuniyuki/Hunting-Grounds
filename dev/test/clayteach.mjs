@@ -1,7 +1,8 @@
 // The walk-through: the demonstration plays by itself, then a stand-in does each step. Pictures of every step. node test/clayteach.mjs [w h] [kind]
 import { start, RICH, errs, OUT } from './lib.mjs'; import { execFileSync } from 'node:child_process';
 const [w = 844, h = 390, kind = 'clay'] = process.argv.slice(2), { b, g } = await start({ w: +w, h: +h, save: RICH({}) }), made = [], first = { clay: 'trap' }[kind] || kind;
-await g.evaluate((s) => HG.ui.do_sportq(s), first); await g.waitForFunction('HG.sport&&!HG.going', null, { timeout: 30000, polling: 100 });
+const pic0 = async () => { console.log('asks for thumbs first:', await g.evaluate(() => HG.ui.name)); await g.screenshot({ path: `${OUT}/hands_${w}.jpg`, type: 'jpeg', quality: 82 }); };
+await g.evaluate((s) => HG.ui.do_sportq(s), first); await g.waitForTimeout(200); await pic0(); await g.evaluate((k) => HG.ui.do_clayhands(k), process.env.HANDS || 'right'); await g.waitForFunction('HG.sport&&!HG.going', null, { timeout: 30000, polling: 100 });
 const pic = async (n) => { await g.evaluate(() => HG.frame(1 / 60)); const f = `teach_${kind}_${w}_${n}.jpg`; await g.screenshot({ path: `${OUT}/${f}`, type: 'jpeg', quality: 80 }); made.push(f); };
 await g.evaluate(() => { window.run = (s) => { const R = HG.renderer, o = R.render; R.render = () => {}; for (let i = 0; i < s * 60 && !HG.sport.coach.over; i++) { window.me?.(); HG.frame(1 / 60); } R.render = o; }; window.said = []; });
 console.log('lesson runs first:', await g.evaluate(() => HG.sport.o.lesson)); let last = '', n = 0, t = 0; await pic('00');
