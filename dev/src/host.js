@@ -15,7 +15,7 @@ if (HOST) {
   let pace = (e) => { PACE.heat = Math.min(3, Math.max(0, e?.heat | 0)); PACE.cap = e?.low || PACE.heat > 1 ? 30 : 0; };
   hostDo(`state`).then(pace); HOST.addListener?.(`state`, pace);
   // The app is leaving the screen: write now, while iOS still gives it time
-  HOST.addListener?.(`leaving`, () => { l6.save && l6.persist(); Promise.all([1, 2, 3].map((n) => SAFE.push(n))).finally(() => hostDo(`saved`)); if (l6.state === `hunt`) { l6.pause(); l6.ui.do_pause(); } });
+  HOST.addListener?.(`leaving`, () => { l6.save && l6.persist(); Promise.all([1, 2, 3].map((n) => SAFE.push(n))).finally(() => hostDo(`saved`)); if (l6.state === `hunt`) { l6.pause(); l6.ui.do_pause(); } l6.sport?.pause(); });
   // iOS wants memory back: let go of pictures that can be drawn again
   HOST.addListener?.(`memory`, () => { l6.shots && l6.ui?.name !== `shop` && (l6.shots = {}); l6.save && l6.persist(); });
 }

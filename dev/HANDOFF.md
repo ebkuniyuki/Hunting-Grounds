@@ -36,6 +36,8 @@ The player's brief: a collection of shooting sports, each its own mini-game, tou
 - **Crops are flat quads.** Built as tubes they cost 900,000 triangles a frame.
 - **Tests for these:** `claywarm [w h]`, and `packs <w> <h> 7`.
 - **Field tests:** `clayteach [w h] <clay|dove|pheasant|duck|hogs>` (does every lesson step), `fieldlook <sport> [w h] [club] [level] [secs] [breed] [coat]` (`HUMAN=new|good` for a shaky hand), `fieldends` (every ending, practice, left-handed, broken saves), `dogs`, `claycovers` (retakes all nine card pictures). Tests that start a round must set `sport.taught`.
+- **Review of 2026-12-31 (on `ops/mac-sporting` only):** repaired: a button tapped while the other thumb is down (`tapped` in `clay_play.js`, a phone sends no click for a second finger), the app pauses a round when it leaves the screen (`host.js`), Enter on the results, the dog's nose follows its finds. Test: `claythumbs [w h]`, and `apphost`. Left on purpose, because they touch purchases or saves: the free round counts as used when it starts, the weekly meet pays again if the clock is set back, `okSport` misses a few damaged fields (`week.kinds`, `best`, `day.i`, `ways`), each career has its own free rounds.
+- **Releasing one of two fingers in a test:** `touchEnd` in the browser protocol takes the points that are let go, not the ones that stay.
 - **Lesson:** `waitForFunction` in the tests needs `polling: 100`, because `lib.mjs` stops the frame loop it normally waits on.
 
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
