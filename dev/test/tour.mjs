@@ -10,7 +10,7 @@ export const MENUS = [
   ...['feat', 'bundle', 'weapon', 'optic', 'muzzle', 'stock', 'ammo', 'call', 'field', 'camp', 'drone', 'cloth', 'shoes', 'extra', 'cars', 'locker', 'prem'].map((k) => ['shop_' + k, 'shop:' + k]),
   ['item', 'item:tripod'], ['item_gun', 'item:bolt308'], ['bundle', () => { HG.ui.do_shop('bundle'); const b = document.querySelector('[data-do^="bundle:"]'); HG.ui.do_bundle(b.dataset.do.split(':')[1]); }], ['compare', () => { HG.ui.do_cmp?.('bolt308'); HG.ui.do_cmp?.('lever3030'); HG.ui.do_compare(); }],
   ['wear', 'wear'], ['outfits', 'outfits'], ['garage', 'garage'], ['journal', 'journal'], ['guide', 'guide:whitetail'], ['sounds', 'ears'], ['blood', 'bloods'], ['finds', 'finds'], ['record', 'record'], ['known', 'known'],
-  ['saves', 'saves'], ['settings', 'settings'], ['hud', 'hud'], ['about', 'about'], ['lodge', 'lodge'], ['lodge_all', 'lodgeall'], ['lodge_deco', 'lodgedeco'],
+  ['saves', 'saves'], ['settings', 'settings'], ['hud', 'hud'], ['about', 'about'], ['sport', 'sport'], ['sport_kind', 'sportd:skeet'], ['sport_ladder', 'sportladder'], ['sport_meet', 'sportmeet'], ['sport_record', 'sportrec'], ['sport_controls', 'clayset'], ['lodge', 'lodge'], ['lodge_all', 'lodgeall'], ['lodge_deco', 'lodgedeco'],
 ];
 export const RANCH = [...['office', 'land', 'herd', 'breed', 'buy', 'guests', 'crew', 'work', 'cams', 'books', 'goals'].map((k) => ['ranch_' + k, 'ranch:' + k]), ['ranch_plan', 'plan'], ['ranch_shows', 'shows'], ['ranch_animal', () => HG.ui.do_look(HG.save.ranch.animals[0].id)], ['ranch_family', () => HG.ui.do_family(HG.save.ranch.animals[0].id)], ['ranch_buy', 'layouts:cedarbend:modern:1']];
 export const HUNT = [

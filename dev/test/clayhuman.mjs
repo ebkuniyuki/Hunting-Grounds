@@ -1,0 +1,12 @@
+// What a person would score: late to react, wrong about the lead, shaky, with real touch drags. node test/clayhuman.mjs [rounds] [good|new|both]
+import { start, RICH, errs } from './lib.mjs';
+const [n = 2, who = 'both'] = process.argv.slice(2), { b, g } = await start({ w: 844, h: 390, save: RICH({}) });
+const KIND = { new: { late: 0.42, lead: 0.62, off: 0.4, shake: 0.013, k: 5 }, good: { late: 0.3, lead: 0.92, off: 0.2, shake: 0.006, k: 8 } };
+for (const w of who === 'both' ? ['new', 'good'] : [who]) for (const level of ['easy', 'club', 'pro']) { const row = [];
+  for (const sport of ['trap', 'sporting', 'skeet', 'five', 'long']) { let got = 0, of = 0, secs = 0;
+    for (let r = 0; r < +n; r++) { const o = await g.evaluate(async ([sport, level, H, r]) => {
+      await HG.clayGo({ sport, len: HG.clays.SPORTS[sport].lens[0][0], level, club: 'dryfork', hour: 9, sky: 'clear', wind: 2, gun: 'club', choke: HG.clays.SPORTS[sport].choke, hue: 'orange', mode: 'round', seed: 5 + r }); const q = HG.sport, R = HG.renderer, o = R.render; R.render = () => {}; q.touch = 1; q.ptr.set(1, { x: 0, y: 0, t: 0 }); let n = 0, N = () => (Math.random() + Math.random() + Math.random() - 1.5) / 0.75, sx = 0, sy = 0;
+      while (q.phase !== 'end' && n < 60 * 1500) { n++; if (q.phase === 'ready' && q.pt > 0.35) q.press(); if (q.phase === 'live') { const c = q.fly.filter((e) => !e.out && !e.down)[0]; if (c && q.left > 0 && c.lead && c.t > H.late) { c.m ??= H.lead + N() * H.off; c.when ??= 0.85 + Math.random() * 0.45; sx += (-sx * 3 + N() * 14 * H.shake) / 60 * 4; sy += (-sy * 3 + N() * 14 * H.shake) / 60 * 4; const T = (p) => { const x = p.x - q.eye.x, y = p.y - q.eye.y, z = p.z - q.eye.z; return [Math.atan2(x, z), Math.atan2(y, Math.hypot(x, z))]; }, a = T(c.p), l = T(c.lead), w = (v) => Math.atan2(Math.sin(v), Math.cos(v)), ty = a[0] + w(l[0] - a[0]) * c.m + sx, tp = a[1] + (l[1] - a[1]) * c.m + sy, ey = w(ty - q.yaw), ep = tp - q.pitch, px = q.perPx * 1.35; const mv = Math.min(1, H.k / 60 * 2.4); q.drag((-ey * mv) / px, (-ep * mv) / px, 40); if (c.t > c.when && Math.hypot(ey, ep) < 0.045) { q.press(); c.when = c.t + 0.45; c.m = H.lead + N() * H.off; } } } HG.frame(1 / 60); }
+      R.render = o; HG.settings; return [q.marks.filter((m) => m.h).length, q.of, n / 60]; }, [sport, level, KIND[w], r]); got += o[0]; of += o[1]; secs += o[2]; }
+    row.push(`${sport} ${Math.round((got / of) * 100)}% ${Math.round(secs / n)}s`); } console.log(w.padEnd(5), level.padEnd(5), row.join('  ')); }
+console.log(errs.slice(0, 4)); await b.close();

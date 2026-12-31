@@ -18,6 +18,18 @@ App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 Dece
 - **What a frame costs (counted, not timed):** 470,000 to 530,000 triangles on Texas, Colorado and savanna. On the savanna the ground is about 285,000 of them, at full detail to the horizon. Its 64 tiles share one set of points, so do not add their sizes up. A coarser index for far tiles is the next safe saving. Memory did not grow over four hunts.
 - **Security look:** no keys, certificates or private audits in the files or their history; `npm audit` finds nothing in `app/`.
 
+## Sporting Grounds: clays (branch `sporting-grounds`, 2026-12-30, cut from `ops/release-1.0.2`, NOT merged, not in any release)
+The player's brief: a collection of shooting sports, each its own mini-game, touch first. Clays is the first and only sport so far. Order after it: dove, pheasant with dogs, duck, helicopter hogs.
+- **`clay_sim.js` (`CLAY`)** is plain numbers with no page and no drawing: flight, shot pattern, every round. `node test/clays.mjs` runs it in seconds. A miss is judged where the shot and the target meet, so lead is real. `grace` in `LEVELS` is the only forgiveness.
+- **`clay_land.js`**: `CLUBS` are map regions that are not in `Tv`, so no hunt, save or price sees them. `CLAYKIT` builds houses, machines, guns, targets and broken pieces. Station places come from `node test/clayspots.mjs`, which checks that every target can be seen. Run it again after changing a seed, hills or a target.
+- **`clay_play.js` (`ClayRound`)**: one round. It has its own state (`sport`) and its own touch handling; the hunting input stays off.
+- **`grounds.js` (`GROUNDS`)**: menu, classes, ladder, goals, weekly meet, record, controls, results. `HG.clayGo(options)` starts a round, `HG.clayHome()` brings the hunting map back. While `HG.club` is set, any page that is not a Sporting Grounds page first goes home.
+- **Saved in** `save.sport` (repaired by `okSport`) and `settings.clay`. Older careers load unchanged. The only money it pays is the weekly meet: $300, $180, $100, once a week.
+- **Aim help** works on touch only: near the right place the gun moves with the target. It never fires or picks the lead.
+- **Tests:** `clays`, `claytouch [w h]` (real touches, saves, memory, a hunt afterwards), `claypractice`, `clayplay <sport>`, `clayhuman` (what a new and a good player would score), `claymenus [w h]`, `claylook <sport>`, `claystations <club>`, `claylive` (frame cost), `claycovers` (retakes the card pictures).
+- **Checked on 2026-12-30:** on 844x390, 390x844 and 1180x820, website and app page. A round draws 44 to 52 calls and about 335,000 triangles, a Texas hunt 169 and 539,000. NOT checked: a real phone or iPad, sound by ear, vibration, how the aim feels to a thumb.
+- **Lesson:** `waitForFunction` in the tests needs `polling: 100`, because `lib.mjs` stops the frame loop it normally waits on.
+
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.
 - **`src/theme.css`** comes last and decides the look: one type family (National Park), eight sizes (`--t1` to `--t8`), one corner (`--r`), fixed colors, headers, buttons, panels. Titles and main buttons are capitals by style only, so the words in the code stay normal. Tests that read words use `test/plain.mjs`.

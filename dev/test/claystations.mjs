@@ -1,0 +1,7 @@
+// Every station of the course at a club, as you first see it. node test/claystations.mjs <club> [w h]
+import { start, RICH, errs, OUT } from './lib.mjs'; import { execFileSync } from 'node:child_process';
+const [club = 'dryfork', w = 844, h = 390] = process.argv.slice(2), { b, g } = await start({ w: +w, h: +h, save: RICH({}) }), made = [];
+await g.evaluate(async (club) => { const V = HG.clubs[club]; await HG.clayGo({ sport: 'sporting', len: 60, level: 'easy', club, hour: V.sky0[1], sky: V.sky0[0], wind: 3, gun: 'club', choke: 'ic', hue: 'orange', mode: 'round', seed: 5 }); window.run = (s) => { const R = HG.renderer, o = R.render; R.render = () => {}; for (let i = 0; i < s * 60; i++) HG.frame(1 / 60); R.render = o; }; }, club);
+for (let s = 0; s < 10; s++) { await g.evaluate((s) => { const q = HG.sport; q.phase = 'ready'; q.fly = []; q.T.clear(); q.res = []; q.i = q.calls.findIndex((c) => c.st === s && c.a.length > 1); q.goto(s, 1); q.paint(); run(0.8); q.press(); while (q.phase !== 'live') run(0.02); run(0.9); HG.frame(1 / 60); }, s); const n = `cs_${club}_${w}_${s}.jpg`; await g.screenshot({ path: `${OUT}/${n}`, type: 'jpeg', quality: 80 }); made.push(n); }
+console.log(await g.evaluate(() => { HG.frame(1 / 60); const i = HG.renderer.info.render; return [i.calls, i.triangles]; }));
+execFileSync('node', ['test/sheet.mjs', `cs_${club}_${w}.jpg`, +w > +h ? '2' : '5', ...made]); console.log(errs.slice(0, 4)); await b.close();
