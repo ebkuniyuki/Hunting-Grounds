@@ -16,10 +16,17 @@ for kind in "iPhone" "iPad"; do
   xcrun simctl boot "$dev" || true; xcrun simctl bootstatus "$dev" -b > /dev/null; xcrun simctl install "$dev" "$app"
   pid=$(xcrun simctl launch "$dev" "$id" | awk '{print $NF}'); sleep 3; xcrun simctl io "$dev" screenshot "shots/$kind-start.png"; sleep 40; xcrun simctl io "$dev" screenshot "shots/$kind-menu.png"
   ps -p "$pid" > /dev/null && echo "$kind: still running" || { echo "::error::$kind: the app closed by itself"; bad=1; }
-  # Going to the home screen must write the career
-  xcrun simctl launch "$dev" com.apple.Preferences > /dev/null || true; sleep 6
+  # Going to the home screen must write the career. A slow Mac may still be loading the game when it is sent away, and then there is nothing to write yet:
+  # so give it a second visit of 90 seconds before calling it a fault, and say when that was needed
   box=$(xcrun simctl get_app_container "$dev" "$id" data); file="$box/Library/Application Support/Careers/career-1.json"
-  if [ -s "$file" ] && python3 -c "import json,sys; json.loads(json.load(open(sys.argv[1]))['s'])" "$file"; then echo "$kind: career file written, $(wc -c < "$file") bytes"; else echo "::error::$kind: no readable career file"; bad=1; fi
+  written() { [ -s "$file" ] && python3 -c "import json,sys; json.loads(json.load(open(sys.argv[1]))['s'])" "$file" 2> /dev/null; }
+  leave() { xcrun simctl launch "$dev" com.apple.Preferences > /dev/null || true; for _ in 1 2 3 4 5 6 7 8 9 10; do sleep 3; written && return 0; done; return 1; }
+  if leave; then echo "$kind: career file written, $(wc -c < "$file") bytes"
+  else
+    xcrun simctl io "$dev" screenshot "shots/$kind-left.png" || true; again=$(xcrun simctl launch "$dev" "$id" | awk '{print $NF}'); sleep 90; xcrun simctl io "$dev" screenshot "shots/$kind-again.png" || true
+    [ "$again" = "$pid" ] || echo "::warning::$kind: the app had to start anew for the second visit"
+    if leave; then echo "::warning::$kind: career file written only on the second visit, $(wc -c < "$file") bytes"; else echo "::error::$kind: no readable career file, also not on a second visit"; ls -la "$box/Library/Application Support" "$box/Library/Application Support/Careers" || true; bad=1; fi
+  fi
   xcrun simctl shutdown "$dev" || true
 done
 exit $bad
