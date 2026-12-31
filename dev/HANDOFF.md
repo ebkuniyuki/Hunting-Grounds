@@ -43,6 +43,8 @@ The player's brief: a collection of shooting sports, each its own mini-game, tou
 - **Lesson:** `waitForFunction` in the tests needs `polling: 100`, because `lib.mjs` stops the frame loop it normally waits on.
 ## Free hunt after the ranch (branch `ops/2026-12-31-free-hunt`, cut from `ios-release`, NOT merged)
 After a visit to the ranch `save.region` stays `ranch`, which is not in `Tv`, so Free hunt and Photo safari threw an error and the buttons did nothing until another map was chosen. In 1.0.0, 1.0.1 and 1.0.2. Both pages now travel to `save.home` first, as `do_board` always did (`home.js`). Test: `ranchfree [w h]`. Any new page that reads `Tv[save.region]` needs the same care.
+## Save copy after a slow start (branch `ops/2026-12-31-late-saves`, cut from `ios-release`, NOT merged)
+The game waits 8 seconds in the app (3.5 on the website) for the second store. Before, a later answer or a failed read switched that store off for the whole session, without a word. Now `SAFE.late` keeps listening, asks again up to 4 times after a failure, and switches it on. If the store holds a newer career than the one the session began with: nothing done since (`SAFE.sum`) opens it at the lodge, otherwise the session's career stays and the other goes on the shelf, with a note at the lodge. Careers deleted meanwhile (`SAFE.gone`) stay deleted. The save format is unchanged. Test: `late`, which holds the answer back as long as it needs.
 
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.

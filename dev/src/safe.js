@@ -1,7 +1,7 @@
 // ===== Careers that survive: a second copy, damage repair, and hunts that were cut short =====
 // The career is written to localStorage as always, so older versions still read it. A second copy goes to a bigger, slower store:
 // a database in the browser, files on the phone in the app (host.js swaps `store`). When the game starts, the newest good copy wins.
-var SAFE = { store: null, on: !1, top: {}, seen: {}, note: null, wait: {}, last: {}, told: 0, cut: null };
+var SAFE = { store: null, on: !1, top: {}, seen: {}, note: null, wait: {}, last: {}, told: 0, cut: null, gone: {} };
 var SAFE_OLD = 3;
 SAFE.store = {
   db: null,
@@ -20,13 +20,13 @@ var OLDCAL = { '.243 Win': `.243`, '.308 Win': `.308`, '.300 Win Mag': `.300 mag
 SAFE.parse = (text) => { try { return py(JSON.parse(text)); } catch { return null; } };
 // Look at both copies of every career before the game opens one
 SAFE.start = async function () {
-  let read = Promise.all([1, 2, 3].map((n) => this.store.read(n))), all = null;
+  let read = this.readAll(), all = null, had = {}, last = vy();
   try { all = await Promise.race([read, new Promise((r) => setTimeout(r, this.patience || 3500, null))]); } catch {}
   this.on = !!all; let back = [];
   for (let n of [1, 2, 3]) {
     let raw = null; try { raw = ly.getItem(sy(n)); } catch {} let cur = raw ? this.parse(raw) : null, L = (all?.[n - 1] || []).filter((r) => r && typeof r.s == `string`), best = null;
     for (let r of [...L].sort((a, b) => b.at - a.at)) if (this.parse(r.s)) { best = r; break; }
-    this.seen[n] = L.length; this.top[n] = Math.max(cur?.at || 0, best?.at || 0);
+    had[n] = { at: cur?.at || 0, is: SAFE.sum(cur || fy()) }; this.seen[n] = L.length; this.top[n] = Math.max(cur?.at || 0, best?.at || 0);
     if (!cur && raw) { try { await this.store.hurt(n, raw); } catch {} }
     if (best && (!cur || best.at > (cur.at || 0))) { try { ly.setItem(sy(n), best.s); } catch {} back.push([n, best.at]); cur || (this.note = { slot: n, at: best.at, hurt: !!raw }); }
     else if (!cur && raw) this.note = { slot: n, at: 0, hurt: !0 };
@@ -35,6 +35,32 @@ SAFE.start = async function () {
   }
   if (back.length && !vy()) { back.sort((a, b) => b[1] - a[1]); try { ly.setItem(`hg_last`, String(back[0][0])); } catch {} }
   try { let c = JSON.parse(ly.getItem(`hg_open`)); c && Date.now() - c.at < 1728e5 && Tv[c.r] && (this.cut = c); } catch {}
+  all || this.late(read, had, last);
+};
+// What a player can change by playing, buying or loading a code
+SAFE.sum = (q) => [q.xp, q.money, q.journal?.length || 0, q.stats?.hunts || 0, q.owned?.length || 0, q.owe ? 1 : 0].join();
+SAFE.readAll = function () { return Promise.all([1, 2, 3].map((n) => this.store.read(n))); };
+// The second store did not answer in time, or not at all, so the game opened without it. Keep listening, and use it from the moment it answers
+SAFE.late = async function (read, had, last, n = 0) {
+  let all; try { all = await read; } catch { if (n > 3) return; await new Promise((r) => setTimeout(r, this.again || 15e3)); return this.late(this.readAll(), had, last, n + 1); }
+  while (!this.up || document.querySelector(`.trip:not(.out)`)) await new Promise((r) => setTimeout(r, 200));
+  // From here on nothing waits, so the career cannot change in between
+  let g = l6, home = g.ui.name === `menu` && !g.hunt, back = [], touched = (q, h) => this.sum(q) !== h?.is, fresh = !touched(g.save, had[g.slot]);
+  this.on = !0;
+  for (let k of [1, 2, 3]) {
+    // Deleted while the store was silent: it must not come back
+    if (this.gone[k]) { this.store.wipe(k).catch(() => {}); continue; }
+    let best = null; for (let r of (all[k - 1] || []).filter((r) => r && typeof r.s == `string`).sort((a, b) => b.at - a.at)) if (this.parse(r.s)) { best = r; break; }
+    this.top[k] = Math.max(this.top[k] || 0, best?.at || 0); if (!best || best.at <= had[k].at) continue;
+    // The store holds a newer career than the one this session began with. Nothing done since: open it, as a normal start would. Else both are kept: the first write puts this one on the shelf
+    let now = null; if (k === g.slot) now = g.save; else try { now = this.parse(ly.getItem(sy(k))); } catch {}
+    if (now && touched(now, had[k]) || (k === g.slot && !home)) { this.note = { slot: k, at: best.at, shelf: !0 }; k === g.slot ? g.persist() : 0; continue; }
+    try { ly.setItem(sy(k), best.s); } catch { continue; } this.next && (this.next[k] = null); back.push([k, best.at, best.s]); this.note = { slot: k, at: best.at, hurt: this.note?.slot === k && this.note.hurt };
+  }
+  let to = back.find((b) => b[0] === g.slot) || (!last && home && fresh && !had[g.slot]?.at && back.sort((a, b) => b[1] - a[1])[0]);
+  if (to) { if (to[0] === g.slot) g.save = this.parse(to[2]); await g.useSlot(to[0]); }
+  for (let k of [1, 2, 3]) this.push(k);
+  this.note && g.ui.name === `menu` && !g.hunt && g.ui.menu();
 };
 SAFE.push = function (slot) {
   clearTimeout(this.wait[slot]); this.wait[slot] = 0; if (!this.on) return Promise.resolve(!1);
@@ -52,8 +78,8 @@ SAFE.push = function (slot) {
     else ok || SAFE.tell();
     return ok;
   };
-  _y = function (slot) { del(slot); clearTimeout(SAFE.wait[slot]); SAFE.wait[slot] = 0; SAFE.next && (SAFE.next[slot] = null); SAFE.on && SAFE.store.wipe(slot).catch(() => {}); };
-  Object.getPrototypeOf(l6).boot = async function () { try { await SAFE.start(); } catch (e) { console.warn(e); } return boot.call(this); };
+  _y = function (slot) { del(slot); SAFE.on || (SAFE.gone[slot] = !0); clearTimeout(SAFE.wait[slot]); SAFE.wait[slot] = 0; SAFE.next && (SAFE.next[slot] = null); SAFE.on && SAFE.store.wipe(slot).catch(() => {}); };
+  Object.getPrototypeOf(l6).boot = async function () { try { await SAFE.start(); } catch (e) { console.warn(e); } let r = await boot.call(this); SAFE.up = !0; return r; };
   addEventListener(`pagehide`, () => [1, 2, 3].forEach((n) => SAFE.push(n)));
 }
 // Neither copy could be written: say so, instead of losing the career quietly
@@ -77,7 +103,7 @@ SAFE.clear = function () { this.cut = null; try { ly.removeItem(`hg_open`); } ca
   let P = o6.prototype, menu = P.menu, saves = P.do_saves, when = (t) => new Date(t).toLocaleString([], { month: `short`, day: `numeric`, hour: `numeric`, minute: `2-digit` });
   P.menu = function () {
     let r = menu.call(this), h = this.el.querySelector(`.home h1`), c = SAFE.cut, n = SAFE.note, L = ``; if (!h) return r;
-    n && (L += `<div class="newv say">${n.at ? `<b>Career ${n.slot} is back.</b> The file was ${n.hurt ? `damaged` : `missing`}, so the game opened your copy from ${when(n.at)}.` : `<b>Career ${n.slot} could not be read.</b> A copy of the damaged file was kept.`} <button data-do="safeok">OK</button></div>`);
+    n && (L += `<div class="newv say">${n.shelf ? `<b>An earlier career ${n.slot} was found.</b> It is from ${when(n.at)}, and is kept under Earlier copies in Saved careers.` : n.at ? `<b>Career ${n.slot} is back.</b> The file was ${n.hurt ? `damaged` : `missing`}, so the game opened your copy from ${when(n.at)}.` : `<b>Career ${n.slot} could not be read.</b> A copy of the damaged file was kept.`} <button data-do="safeok">OK</button></div>`);
     SAFE.full && (L += `<div class="newv say"><b>The game cannot save.</b> This device is out of room. Free some up, or copy your save code from Saved careers.</div>`);
     c && c.slot === this.g.slot && (c.m === `client` || c.m === `snap` || T2[c.m]) && (L += `<div class="newv say"><b>Your last hunt was cut short.</b> ${e6(c.m === `client` ? `Client job` : c.m === `snap` ? `Photo safari` : T2[c.m].name)}, ${Tv[c.r].tab || Tv[c.r].name}. <button data-do="huntback">Go back to it</button><button data-do="huntgone">Let it go</button></div>`);
     L && h.insertAdjacentHTML(`afterend`, L); return r;
