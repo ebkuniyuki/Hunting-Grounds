@@ -2,6 +2,9 @@
 
 **After any change, update the owner's Obsidian notes too:** `node vault.mjs facts`, then the notes that changed, then `node vault.mjs check`. The note "Documentation Maintenance" there says which. The vault explains why and what is next; this file is for working on the code.
 
+## Save copy after a slow start (branch `ops/2026-12-31-late-saves`, cut from `ios-release`, NOT merged)
+The game waits 8 seconds in the app (3.5 on the website) for the second store. Before, a later answer or a failed read switched that store off for the whole session, without a word. Now `SAFE.late` keeps listening, asks again up to 4 times after a failure, and switches it on. If the store holds a newer career than the one the session began with: nothing done since (`SAFE.sum`) opens it at the lodge, otherwise the session's career stays and the other goes on the shelf, with a note at the lodge. Careers deleted meanwhile (`SAFE.gone`) stay deleted. The save format is unchanged. Test: `late`, which holds the answer back as long as it needs.
+
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.
 - **`src/theme.css`** comes last and decides the look: one type family (National Park), eight sizes (`--t1` to `--t8`), one corner (`--r`), fixed colors, headers, buttons, panels. Titles and main buttons are capitals by style only, so the words in the code stay normal. Tests that read words use `test/plain.mjs`.
