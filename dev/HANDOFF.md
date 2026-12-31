@@ -2,7 +2,7 @@
 
 **After any change, update the owner's Obsidian notes too:** `node vault.mjs facts`, then the notes that changed, then `node vault.mjs check`. The note "Documentation Maintenance" there says which. The vault explains why and what is next; this file is for working on the code.
 
-## Where things stand (29 December 2026)
+## Where things stand (31 December 2026)
 App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 December 2026. 1.0.1 is tagged `testflight-6` (`6ca8536`, build 16). Nothing else below is merged, tagged or sent.
 | Branch | Holds | State |
 |---|---|---|
@@ -42,7 +42,7 @@ The player's brief: a collection of shooting sports, each its own mini-game, tou
 - **Releasing one of two fingers in a test:** `touchEnd` in the browser protocol takes the points that are let go, not the ones that stay.
 - **Lesson:** `waitForFunction` in the tests needs `polling: 100`, because `lib.mjs` stops the frame loop it normally waits on.
 ## Free hunt after the ranch (branch `ops/2026-12-31-free-hunt`, cut from `ios-release`, NOT merged)
-After a visit to the ranch `save.region` stays `ranch`, which is not in `Tv`, so Free hunt and Photo safari threw an error and the buttons did nothing until another map was chosen. In 1.0.0 and 1.0.2. Both pages now travel to `save.home` first, as `do_board` always did (`home.js`). Test: `ranchfree [w h]`. Any new page that reads `Tv[save.region]` needs the same care.
+After a visit to the ranch `save.region` stays `ranch`, which is not in `Tv`, so Free hunt and Photo safari threw an error and the buttons did nothing until another map was chosen. In 1.0.0, 1.0.1 and 1.0.2. Both pages now travel to `save.home` first, as `do_board` always did (`home.js`). Test: `ranchfree [w h]`. Any new page that reads `Tv[save.region]` needs the same care.
 
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.
@@ -54,7 +54,7 @@ The player's brief: it should feel like a finished game, not a website. Nothing 
 - **Fixed on the way:** the Footwear and Accessories shelves were empty and Clothing showed only patterns (`DEPTS` in `store.js` asked for `g_` names, clothes are `gar_`). **The live website and builds 5, 7 and 9 still have that bug.** Also "Found: undefined" in the field guide, "1 months", names running off an upright phone, photo buttons over the compass.
 - **Lesson, second time:** `polish.js` first set `boot` on `HG` itself, which skipped the hook in `packs.js`, so a token trade cut short was not finished at the next start. Only `packs` part 3 caught it. Hook the class, and run the purchase tests after every change to start-up.
 - **Tests:** `packs` now has parts 1 to 6, because Chrome closes a page after about 20 game starts. `HG_PAGE=<page>` points a test at another built page.
-- **Animal labels (same branch, not merged):** `spread` in `game.js` keeps labels from printing over each other: up, else to the side with a line to its own animal, else only the arrow. `node test/labels.mjs [w h]` checks it, also on an upright phone and from the drone.
+- **Animal labels (branch `ops/2026-12-30-guide-grass`, not merged):** `spread` in `game.js` keeps labels from printing over each other: up, else to the side with a line to its own animal, else only the arrow. `node test/labels.mjs [w h]` checks it, also on an upright phone and from the drone.
 - **Field guide and hunt list (branch `ops/2026-12-30-guide-grass`, not merged):** `uNear` in `game.js` clears the grass between the camera and whatever is shown off (field guide, tag card, hunter, ranch animals), never in a hunt. An upright phone stands further back, so check that size too. Locked hunts share the class `lock` with the wardrobe grid, so `theme.css` gives them their own columns back. `node test/guide_look.mjs [w h]` measures both. `rules.mjs` needs map names (`rules.mjs texas bushveld`), without them most of it checks nothing.
 - **To do if this ships:** new App Store pictures (`storeshots`), because the look changed.
 

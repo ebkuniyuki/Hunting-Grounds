@@ -65,7 +65,7 @@ DEPTS.stock = [`Stocks and finishes`, [`stock`, `finish`]];
     let from = this.name, r = menu.apply(this, a), F = FESTS.wild, h = this.el.querySelector(`.home h1`);
     note && this.el.querySelector(`.quiet`)?.remove();
     if (note && h) { let day = (d) => `${MONTHS[d[0] - 1]} ${d[1]}`; h.insertAdjacentHTML(`afterend`, `<div class="newv say"><b>${F.name} runs ${day(F.from)} to ${F.to[1]}.</b> Its goals are under Contracts on those days. <button data-do="linkok">OK</button></div>`); }
-    if (link) setTimeout(open, 0); else if (from === `summary` && good) setTimeout(() => { this.name === `menu` && !this.g.hunt && !link && ask(); }, 1200);
+    if (link) setTimeout(open, 0); else if (from === `summary` && good) setTimeout(() => { this.name === `menu` && !this.g.hunt && !link && !document.querySelector(`.trip:not(.out)`) && ask(); }, 1200);
     good = !1; return r;
   };
   P.do_linkok = function () { note = !1; this.menu(); };
