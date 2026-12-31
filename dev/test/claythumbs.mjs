@@ -18,6 +18,7 @@ ok('and the walk goes on', await g.evaluate(() => !!HG.sport.stk));
 await T('touchStart', [[...S2, 1], [...a, 2]]); await wait(60); await T('touchMove', [[...S2, 1], [w * 0.5, h * 0.3, 2]]); await T('touchEnd', [[w * 0.5, h * 0.3, 2]]); await wait(500); ok('sliding off the button does nothing', (await n()) === 2, await n());
 await T('touchEnd', []); await wait(100);
 await T('touchStart', [[...A, 3]]); await wait(60); await T('touchStart', [[...A, 3], [...a, 4]]); await wait(60); await T('touchEnd', [[...a, 4]]); await wait(500); ok('aiming: the other thumb flushes, once', (await n()) === 3, await n());
+await T('touchStart', [[...A, 3], [...a, 4]]); await T('touchEnd', [[...a, 4]]); await T('touchEnd', [[...A, 3]]); await T('touchStart', [[...p, 5]]); await wait(40); await T('touchEnd', [[...p, 5]]); await wait(300); ok('a quick tap on pause right after a flush counts', await g.evaluate(() => !!HG.sport.paused)); await g.evaluate(() => HG.sport.paused && HG.ui.do_clayon()); await wait(100); await T('touchStart', [[...A, 3]]); await wait(60);
 await T('touchStart', [[...A, 3], [...p, 4]]); await wait(60); await T('touchEnd', [[...p, 4]]); await wait(300); ok('aiming: pause works', await g.evaluate(() => !!HG.sport.paused && HG.ui.name));
 await T('touchEnd', []); await g.evaluate(() => HG.ui.do_clayon()); await wait(100); ok('the round goes on after it', await g.evaluate(() => !HG.sport.paused));
 await g.evaluate(() => { HG.sport.end(); }); await wait(1200);
