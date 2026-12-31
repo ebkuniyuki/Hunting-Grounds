@@ -47,34 +47,38 @@ SAFE.late = async function (read, had, last, n = 0) {
   try { all = await read; } catch { return again(); }
   while (!this.up) await nap(200);
   for (let k of [1, 2, 3]) best[k] = (all[k - 1] || []).filter((r) => r && typeof r.s == `string`).sort((a, b) => b.at - a.at).find((r) => this.parse(r.s));
-  let raw = (k) => { try { return ly.getItem(sy(k)); } catch { return null; } }, now = (k) => (k === g.slot ? g.save : raw(k) ? this.parse(raw(k)) : null), wiped = (k) => this.gone[k] && had[k].at > 0;
-  let newer = (k) => best[k] && best[k].at > had[k]?.at && !wiped(k), used = (k) => { let q = now(k); return !!q && this.sum(q) !== had[k].is; }, busy = () => !!document.querySelector(`.trip:not(.out)`), lodge = () => g.ui.name === `menu` && !g.hunt && g.state === `menu`;
+  let raw = (k) => { try { return ly.getItem(sy(k)); } catch { return null; } }, text = (k) => this.next?.[k]?.s || raw(k), now = (k) => (k === g.slot ? g.save : text(k) ? this.parse(text(k)) : null), wiped = (k) => this.gone[k] && had[k].at > 0;
+  let moved = (this.moved ||= {}), filled = (k) => !moved[k] && Object.values(moved).some((m) => m.to === k), newer = (k) => !filled(k) && best[k] && best[k].at > had[k]?.at && !wiped(k), used = (k) => { let q = now(k); return !!q && this.sum(q) !== had[k].is; }, busy = () => !!document.querySelector(`.trip:not(.out)`), lodge = () => !busy() && g.ui.name === `menu` && !g.hunt && g.state === `menu`;
   // Nothing done with the open career yet, but the player looks at some page: wait for the lodge, or until there is something to keep
   while (busy() || (newer(g.slot) && !used(g.slot) && !lodge())) await nap(200);
   // Played on both: the store's career moves to an empty place, or to the shelf if there is none
-  let moved = {}; for (let k of [1, 2, 3]) if (newer(k) && used(k)) {
-    let to = [1, 2, 3].find((q) => q !== k && q !== g.slot && !best[q] && !raw(q) && !Object.values(moved).includes(q));
-    try { if (to) { await this.store.write(to, best[k], !1); try { raw(to) || ly.setItem(sy(to), best[k].s); } catch {} this.top[to] = best[k].at; } else { await this.store.write(k, { at: best[k].at + 1, s: JSON.stringify(now(k)) }, !0); (this.shelf ||= {})[k] = Date.now(); } } catch { return again(); }
-    moved[k] = to || k;
+  // What is moved stays moved if a later write fails and all of this runs again
+  for (let k of [1, 2, 3]) if (!moved[k] && newer(k) && used(k)) {
+    let free = (q) => q !== k && q !== g.slot && !text(q) && !filled(q), to = [1, 2, 3].find((q) => free(q) && !(all[q - 1] || []).length);
+    try {
+      if (to) { await this.store.write(to, best[k], !0); if (free(to)) { try { ly.setItem(sy(to), best[k].s); } catch {} this.top[to] = Math.max(this.top[to] || 0, best[k].at); delete this.gone[to]; } else to = 0; }
+      if (!to) { await this.store.write(k, { at: best[k].at + 1, s: JSON.stringify(now(k)) }, !0); (this.shelf ||= {})[k] = Date.now(); }
+    } catch { return again(); }
+    moved[k] = { to: to || k, at: best[k].at };
   }
   // From here on nothing waits, so no career can change in between
   let back = [], at0 = null; this.on = !0; try { at0 = ly.getItem(`hg_last`); } catch {}
   for (let k of [1, 2, 3]) {
-    if (wiped(k)) { this.store.wipe(k).catch(() => {}); continue; }
-    this.top[k] = Math.max(this.top[k] || 0, best[k]?.at || 0); if (!newer(k)) continue;
-    if (moved[k] || used(k) || (k === g.slot && !lodge())) { this.note = { slot: k, at: best[k].at, to: moved[k] && moved[k] !== k ? moved[k] : 0, shelf: !0 }; k === g.slot ? g.persist() : gy(k, now(k)); continue; }
+    let m = moved[k]; if (wiped(k)) { this.store.wipe(k).catch(() => {}); if (!m) continue; }
+    this.top[k] = Math.max(this.top[k] || 0, best[k]?.at || 0); if (!m && !newer(k)) continue;
+    if (m || used(k) || (k === g.slot && !lodge())) { this.note = { slot: k, at: m?.at || best[k].at, to: m && m.to !== k ? m.to : 0, shelf: !0 }; k === g.slot ? g.persist() : now(k) && gy(k, now(k)); continue; }
     this.next && (this.next[k] = null); back.push(k); this.note?.shelf || (this.note = { slot: k, at: best[k].at, hurt: this.note?.slot === k && this.note.hurt, old: had[k].at > 0 }); try { ly.setItem(sy(k), best[k].s); } catch {}
   }
   try { at0 && ly.setItem(`hg_last`, at0); } catch {}
   if (back.includes(g.slot)) { g.save = this.parse(best[g.slot].s); g.persist(); if (g.save.region === `ranch` || Tv[g.save.region] !== g.world.region) { g.ranchKey = 0; g.rebuild(); } typeof packSettle == `function` && packSettle(g.save); }
-  else if (!last && back.length && lodge() && !used(g.slot) && !had[g.slot]?.at) g.useSlot(back.sort((a, b) => best[b].at - best[a].at)[0]);
+  else if (!last && back.length && lodge() && had[g.slot] && !used(g.slot) && !had[g.slot].at) g.useSlot(back.sort((a, b) => best[b].at - best[a].at)[0]);
   for (let k of [1, 2, 3]) this.push(k);
   this.note && lodge() && g.ui.menu();
 };
 SAFE.push = function (slot) {
   clearTimeout(this.wait[slot]); this.wait[slot] = 0; if (!this.on) return Promise.resolve(!1);
-  let s = this.next?.[slot]; if (!s) return Promise.resolve(!1); this.next[slot] = null; let now = Date.now(), was = this.shelf?.[slot] || 0, keep = now - was > 18e5; keep && ((this.shelf ||= {})[slot] = now); this.last[slot] = now;
-  return this.store.write(slot, s, keep).then(() => !0, () => { this.bad = !0; this.next[slot] ||= s; keep && (this.shelf[slot] = was); return !1; });
+  let s = this.next?.[slot]; if (!s) return Promise.resolve(!1); this.next[slot] = null; let now = Date.now(), was = this.shelf?.[slot] || 0, keep = now - was > 18e5, era = this.era?.[slot]; keep && ((this.shelf ||= {})[slot] = now); this.last[slot] = now;
+  return this.store.write(slot, s, keep).then(() => !0, () => { this.bad = !0; era === this.era?.[slot] && (this.next[slot] ||= s); keep && (this.shelf[slot] = was); return !1; });
 };
 {
   let put = gy, del = _y, boot = l6.boot;
@@ -87,7 +91,7 @@ SAFE.push = function (slot) {
     else ok || SAFE.tell();
     return ok;
   };
-  _y = function (slot) { del(slot); SAFE.on || (SAFE.gone[slot] = !0); clearTimeout(SAFE.wait[slot]); SAFE.wait[slot] = 0; SAFE.next && (SAFE.next[slot] = null); SAFE.on && SAFE.store.wipe(+slot).catch(() => {}); };
+  _y = function (slot) { del(slot); SAFE.on || (SAFE.gone[slot] = !0); (SAFE.era ||= {})[slot] = (SAFE.era[slot] || 0) + 1; clearTimeout(SAFE.wait[slot]); SAFE.wait[slot] = 0; SAFE.next && (SAFE.next[slot] = null); SAFE.on && SAFE.store.wipe(+slot).catch(() => {}); };
   Object.getPrototypeOf(l6).boot = async function () { try { await SAFE.start(); } catch (e) { console.warn(e); } let r = await boot.call(this); if (this.ui) { SAFE.had?.[this.slot] && (SAFE.had[this.slot].is = SAFE.sum(this.save)); SAFE.up = !0; } return r; };
   addEventListener(`pagehide`, () => [1, 2, 3].forEach((n) => SAFE.push(n)));
 }
