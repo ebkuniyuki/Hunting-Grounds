@@ -2,6 +2,9 @@
 
 **After any change, update the owner's Obsidian notes too:** `node vault.mjs facts`, then the notes that changed, then `node vault.mjs check`. The note "Documentation Maintenance" there says which. The vault explains why and what is next; this file is for working on the code.
 
+## Free hunt after the ranch (branch `ops/2026-12-31-free-hunt`, cut from `ios-release`, NOT merged)
+After a visit to the ranch `save.region` stays `ranch`, which is not in `Tv`, so Free hunt and Photo safari threw an error and the buttons did nothing until another map was chosen. In 1.0.0 and 1.0.2. Both pages now travel to `save.home` first, as `do_board` always did (`home.js`). Test: `ranchfree [w h]`. Any new page that reads `Tv[save.region]` needs the same care.
+
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.
 - **`src/theme.css`** comes last and decides the look: one type family (National Park), eight sizes (`--t1` to `--t8`), one corner (`--r`), fixed colors, headers, buttons, panels. Titles and main buttons are capitals by style only, so the words in the code stay normal. Tests that read words use `test/plain.mjs`.
