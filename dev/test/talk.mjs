@@ -7,7 +7,7 @@ await go(`layouts:${plot}:${lay}:1`); await go('laybuy'); await go('laybuy'); aw
 console.log(await g.evaluate(() => { const R = HG.save.ranch, n = {}; for (const e of R.items) { e.ready = R.day; n[e.t] = (n[e.t] || 0) + 1; } HG.ui.do_ranch('crew'); HG.ui.do_hire('hand', 0); HG.ui.do_hire('fix', 0); for (let i = 0; i < 4; i++) HG.r2.tick(R); const f = R.items.find((e) => HG.r2.BUILDS[e.t].feed); if (f) f.fill = 0.1; HG.r2.advise(R); return JSON.stringify(n); }));
 await g.evaluate(() => HG.visitRanch(9)); await g.waitForTimeout(400);
 const out = await g.evaluate(() => {
-  const h = HG.hunt, R = h.land, c = R.crew[0], L = [], K = h.crew; HG.input.poll = () => {}; h.weatherT = 1e9;
+  const h = HG.hunt, R = h.myLand, c = R.crew[0], L = [], K = h.crew; HG.input.poll = () => {}; h.weatherT = 1e9;
   for (let i = 0; i < 1500 && K.gap() > 6; i++) h.update(1 / 15);
   L.push(`gap ${K.gap().toFixed(1)} m, doing ${K.do}, tip ${K.tip?.k || 'none'}, line: ${K.line || ''}`);
   HG.ui.do_talk(c.name); const page = () => HG.ui.el.textContent.replace(/\s+/g, ' ').slice(0, 420); L.push(page());

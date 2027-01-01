@@ -181,7 +181,7 @@ var SafariGuide = class {
     let p = this.p; if (p.ride || p.blind || p.aiming || p.stance === `sticks`) return null;
     if (this.step === `read` && this.track && gap(p.pos, this.track) < 5) return { text: `Read the tracks`, f: () => this.study() };
     if (this.step === `shoot` && this.open.visible && gap(p.pos, this.spot) < 3.4) return { text: this.photoJob(this.pick) ? `Rest on the sticks` : `Use the sticks`, f: () => this.take() };
-    let a = this.pick; if ([`stalk`, `set`, `shoot`].includes(this.step) && a && !isRun(a) && !this.open.visible && p.speed < 0.4 && gap(this.T.pos, p.pos) < 14 && this.seeT > 0.6 && gap(p.pos, a.pos) < Math.max(this.ring()[2] * 1.5, 90) && gap(p.pos, a.pos) * p4 > (this.goalFor(a)?.minDist || 0)) return { text: `Sticks here`, f: () => this.here() };
+    let a = this.pick; if ([`stalk`, `set`, `shoot`].includes(this.step) && a && !isRun(a) && !this.open.visible && p.speed < 0.4 && gap(this.T.pos, p.pos) < 14 && this.seeT > 0.6 && gap(p.pos, a.pos) < (this.photoJob(a) ? this.ring()[2] * 1.25 : Math.max(this.ring()[2] * 1.5, 90)) && gap(p.pos, a.pos) * p4 > (this.goalFor(a)?.minDist || 0)) return { text: `Sticks here`, f: () => this.here() };
     return null;
   }
   here() { let p = this.p.pos, a = this.pick; this.spot = { x: p.x, z: p.z, ax: a.pos.x, az: a.pos.z }; this.spot.yaw = angTo(p, a.pos); this.plant(p.x, p.z, this.spot.yaw); this.to(`shoot`); this.plant(p.x, p.z, this.spot.yaw); this.take(); }
@@ -336,8 +336,11 @@ var SafariGuide = class {
     if (a.dead) { this.mark = null; T.stance = `stand`; gap(T.pos, a.pos) > 2.6 ? this.lead(a.pos.x, a.pos.z) : T.stop(angTo(T.pos, a.pos)); beat && (this.calm -= 0.3) < 0 && (gap(p.pos, a.pos) < 26 ? this.say(`Riaan`, a.S.danger ? `Wait. Look at the eyes first. Yes, it is finished. Well shot.` : `There ${a.g.sex === `m` ? `he` : `she`} is. Come and see what you have.`, 90) : this.say(`Themba`, `Down. Follow me.`, 90)); return; }
     if (this.stepT < 0.6) return; if (!this.told || this.told !== a) { this.told = a; this.say(`Riaan`, { head: `Good shot.`, neck: `Good shot.`, vital: `That is a good hit. It will not go far.`, body: `Hit, but not where we want it. Reload. We go after it.`, gut: `Too far back. We give it a minute, then we go slowly.`, leg: `Low, on the leg. Reload and stay ready.` }[this.zone] || `Hit. Reload.`, 5, !0); }
     this.sees(a) < 0.7 && gap(a.pos, p.pos) < 150 && this.stepT > 5 && a.timer < 0 && ((a.tagged = Math.max(a.tagged, 4)), beat && this.say(`Riaan`, `Still on its feet. Put another one in.`, 12));
-    if (this.stepT < 5) return T.stop(angTo(T.pos, a.pos)); T.stance = `stand`;
-    if (beat && (!this.track || gap(T.pos, this.track) < 1.6)) { let cur = this.track || { a, time: -1, x: p.pos.x, z: p.pos.z }, n = null; if (!this.track) { for (let e of this.w.tracks.list) e.type === `blood` && e.a === a && (!n || e.time < n.time) && (n = e); n && ((this.w.tracks.trail = a), this.say(`Themba`, `Blood here. Bright. Come.`, 40)); } else n = this.nextTrack(cur, `blood`, 18); n && (this.track = n); }
+    if (this.stepT < 5) { this.coldT = 0; return T.stop(angTo(T.pos, a.pos)); } T.stance = `stand`;
+    if (beat && (!this.track || gap(T.pos, this.track) < 1.6)) { let cur = this.track || { a, time: -1, x: p.pos.x, z: p.pos.z }, n = null; if (!this.track) { for (let e of this.w.tracks.list) e.type === `blood` && e.a === a && (!n || e.time < n.time) && (n = e); n && ((this.w.tracks.trail = a), this.say(`Themba`, `Blood here. Bright. Come.`, 40)); } else n = this.nextTrack(cur, `blood`, 18); n ? ((this.track = n), (this.coldT = 0)) : (this.coldT += 0.3); } else beat && this.coldT > 12 && (this.coldT += 0.3);
+    // The blood stops and it is still alive (a bird that flew, a light hit): go after the animal itself, and after two minutes let it go. Never just stand at the last drop.
+    if (this.coldT > 120) { this.say(`Riaan`, `That one got away from us. It happens. We find another.`, 0, !0); this.blood = this.pick = this.herd = this.track = null; return this.to(`find`); }
+    if (this.coldT > 12) { beat && this.say(`Themba`, `No more blood. It went this way.`, 60); return gap(a.pos, T.pos) > 22 ? this.lead(a.pos.x, a.pos.z) : T.stop(angTo(T.pos, a.pos)); }
     let e = this.track; e && gap(T.pos, e) > 1.2 ? this.lead(e.x, e.z) : gap(a.pos, T.pos) > 30 && !e ? this.lead(a.pos.x, a.pos.z) : T.stop(angTo(T.pos, a.pos));
   }
   // ----- On screen -----
