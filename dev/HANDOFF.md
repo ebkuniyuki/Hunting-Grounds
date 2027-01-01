@@ -42,6 +42,15 @@ The player's brief: a collection of shooting sports, each its own mini-game, tou
 - **Save copy after a slow start (2026-12-31, repaired on `ops/2026-12-31-late-saves`, not in here):** `SAFE.start` waits 8 seconds at most for the career files. If they answer later, `SAFE.on` stays false, so no career file is written for the whole session, without a warning, and the phone is still told `saved`. Shown with a stand-in phone that answers after 9.5 seconds. Probably not why the Mac check of `1f217fb` found no career file on the iPhone: on `ddff97c` the file came on the second visit of the same run of the app, which this fault does not allow. More likely the slow simulator was still loading (not proven). A rejected file read should have the same effect as a slow one (read in the code, not run). `scripts/simulator.sh` starts the app a second time before it calls that a fault.
 - **Releasing one of two fingers in a test:** `touchEnd` in the browser protocol takes the points that are let go, not the ones that stay.
 - **Lesson:** `waitForFunction` in the tests needs `polling: 100`, because `lib.mjs` stops the frame loop it normally waits on.
+## Playtest of every mode (branch `claude/project-thread-qmhe8s`, 2027-01-01, cut from `ops/mac-testflight-8` = build 25, NOT merged)
+In a browser with a scripted player, not on a real phone. Repaired:
+- **Shots at home did nothing.** A visit to your own ranch kept the ranch in `hunt.land`, which hid the method `land` that handles a hit. Every bullet that met an animal or the ground threw an error. In every build since My Ranch 2.0. The field is `hunt.myLand` now. Never give a field the name of a method: `homeshot` looks for it.
+- "What was that?" (`#ear`) lay on the action button on a phone held sideways and took its taps. It waits now while there is an action.
+- "Sticks here" was offered for a picture from too far away, so the guide kept sending you back. Photo distance now decides.
+- The turkey mission lends a box call. Without one it could hardly be finished. Ghost and long shot hunts say why a tag did not count.
+- Pheasant walk-through stuck when the bird flushed early; one shot on two birds could give "7 of 6"; a paused field round said "broken" instead of "taken".
+- **Tests:** `playsport <1|2|3> [sports|all] [pics]`, `playfield <1|2|3> <free|photo|ranch|all> [maps|all] [pics]` (`LANES=2`), `missions [--jobs 2] [--only word]` (all 71), `turkey [runs]`, `homeshot`. The bots need luck on `ghost`, `mi_soft` and `la_wood`. `fieldends` needs the website page: the app page asks to buy after the free rounds.
+
 ## Free hunt after the ranch (branch `ops/2026-12-31-free-hunt`, cut from `ios-release`, NOT merged)
 After a visit to the ranch `save.region` stays `ranch`, which is not in `Tv`, so Free hunt and Photo safari threw an error and the buttons did nothing until another map was chosen. In 1.0.0, 1.0.1 and 1.0.2. Both pages now travel to `save.home` first, as `do_board` always did (`home.js`). Test: `ranchfree [w h]`. Any new page that reads `Tv[save.region]` needs the same care.
 ## Save copy after a slow start (branch `ops/2026-12-31-late-saves`, cut from `ios-release`, NOT merged)
