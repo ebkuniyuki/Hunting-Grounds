@@ -1228,6 +1228,7 @@ var C0 = {
         tHeight: { value: this.t.heightTex },
         tCol: { value: this.t.colorTex },
         uClear: { value: 0 },
+        uNear: { value: 0 },
         uClearPos: { value: new H() },
         uPush: { value: new H() },
         uTall: { value: (this.t.region.tall || 1) * 1.06 },
@@ -1239,7 +1240,7 @@ var C0 = {
             .replace(
               `#include <common>`,
               `#include <common>
-attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform vec3 uSunD,uSunC,uSeaC; uniform float uTall,uSnow,uSeaK,uDay; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
+attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear,uNear; uniform vec2 uWind,uCenter,uClearPos,uPush; uniform vec3 uSunD,uSunC,uSeaC; uniform float uTall,uSnow,uSeaK,uDay; uniform sampler2D tHeight,tCol; varying vec3 vGC;`,
             )
             .replace(
               `#include <begin_vertex>`,
@@ -1247,7 +1248,7 @@ attribute vec4 off; attribute float tip; uniform float uTime,uArea,uSize,uClear;
         vec2 wp=mod(off.xy-uCenter+uArea*.5,uArea)-uArea*.5+uCenter; vec2 guv=wp/uSize+.5; vec4 gc=texture2D(tCol,guv);
         float gh=texture2D(tHeight,guv*${((c - 1) / c).toFixed(6)}+${(0.5 / c).toFixed(6)}).r;
         float ed=length(wp-uCenter)/(uArea*.5); float sc=(1.-smoothstep(.72,1.,ed))*step(off.z,gc.a*1.02)*(.34+off.w*.5)*uTall*(.78+.5*texture2D(tCol,guv*7.3).g);
-        if(uClear>.01){ float cd=length(wp-uClearPos); sc*=smoothstep(uClear*.6,uClear,cd)*(uClear>4.?mix(.38,.8,smoothstep(uClear,uClear*9.,cd)):1.); } if(abs(guv.x-.5)>.5||abs(guv.y-.5)>.5) sc=0.;
+        if(uClear>.01){ float cd=length(wp-uClearPos); sc*=smoothstep(uClear*.6,uClear,cd)*(uClear>4.?mix(.38,.8,smoothstep(uClear,uClear*9.,cd)):1.); } if(uNear>.5){ vec2 nc=wp-cameraPosition.xz,na=uClearPos-cameraPosition.xz; sc*=smoothstep(.7,2.,length(nc-na*clamp(dot(nc,na)/max(dot(na,na),.01),0.,1.))); } if(abs(guv.x-.5)>.5||abs(guv.y-.5)>.5) sc=0.;
         float ca=cos(off.w*6.28),sa=sin(off.w*6.28); vec3 transformed=position; transformed.xz=mat2(ca,-sa,sa,ca)*transformed.xz*1.5; transformed*=sc;
         float gu=sin(uTime*1.7+wp.x*.16*uWind.x+wp.y*.16*uWind.y)*.5+sin(uTime*3.7+off.z*6.28)*.22+.6; transformed.xz+=uWind*gu*tip*tip*.06*sc;
         vec2 pp=wp-uPush; float pd=length(pp); transformed.xz+=pp/(pd+.01)*tip*(1.-smoothstep(.1,.9,pd))*.5*sc; transformed.y*=1.-.6*(1.-smoothstep(.1,.8,pd));
@@ -2252,6 +2253,7 @@ var xv = { blood: new K(7998733), dropping: new K(1840656), bed: new K(5917232),
       let u = this.veg.uG,
         d = a < 0 ? t : c.position;
       ((u.uClear.value = Math.abs(a)),
+        /* Only while something is shown off (field guide, tag card, hunter, ranch animals): no grass between it and the camera */ (u.uNear.value = +(a < 0)),
         u.uClearPos.value.set(d.x, d.z),
         u.uPush.value.set(t.x, t.z),
         this.veg.update(e, c, n, r),
@@ -7169,12 +7171,13 @@ var f3 = (e, t = ``) =>
         a = innerWidth,
         o = innerHeight,
         s = 0,
-        c = (e, t, n, c, l, u) => {
+        c = (e, t, n, c, l, u, key) => {
           let d = this.v.set(e, t, n).project(r);
           if (d.z > 1 || Math.abs(d.x) > 1.05 || Math.abs(d.y) > 1.05) return;
           let f = this.pool[s];
           (f ||
             ((f = document.createElement(`div`)),
+            (f.className = `mk`),
             (f.innerHTML = `<div><span></span><small></small>${m3}</div>`),
             i.append(f),
             this.pool.push(f),
@@ -7182,10 +7185,12 @@ var f3 = (e, t = ``) =>
             (f.m = f.querySelector(`small`))),
             s++,
             (f.hidden = !1),
-            (f.className = `mk ${c}`),
-            (f.style.transform = `translate(${(d.x * 0.5 + 0.5) * a}px,${(0.5 - d.y * 0.5) * o}px)`),
-            f.s.textContent !== l && (f.s.textContent = l),
-            f.m.textContent !== u && (f.m.textContent = u));
+            (f.c = `mk ${c}`),
+            (f.key = key || c + l),
+            (f.x = (d.x * 0.5 + 0.5) * a),
+            (f.y = (0.5 - d.y * 0.5) * o),
+            f.s.textContent !== l && ((f.s.textContent = l), (f.w = 0)),
+            f.m.textContent !== u && ((f.m.textContent = u), (f.w = 0)));
         };
       if (!e.cine)
         for (let e of n.animals) {
@@ -7196,7 +7201,7 @@ var f3 = (e, t = ``) =>
             !e.harvested &&
               e.info &&
               (e.seenFall || n < 55) &&
-              c(e.pos.x, e.pos.y + 0.8, e.pos.z, `dead`, `Down`, `${Math.round(n * p4)} yd`);
+              c(e.pos.x, e.pos.y + 0.8, e.pos.z, `dead`, `Down`, `${Math.round(n * p4)} yd`, e);
             continue;
           }
           if (!(e.tagged > 0) || this.g.hunt.isMarked(e)) continue;
@@ -7219,6 +7224,7 @@ var f3 = (e, t = ``) =>
             e.known
               ? `${t.hasRange ? `${Math.round(n * p4)} yd` : ``}${a && o.rating >= 20 ? `${t.hasRange ? `, ` : ``}rates about ${Math.round(o.rating / 10) * 10}` : ``}`
               : ``,
+            e,
           );
         }
       e.cine || e.guide?.marks(c, t);
@@ -7228,9 +7234,60 @@ var f3 = (e, t = ``) =>
         let r = Math.hypot(e.waypoint[0] - t.pos.x, e.waypoint[1] - t.pos.z);
         r < 5
           ? (e.waypoint = null)
-          : c(e.waypoint[0], n.terrain.heightAt(...e.waypoint) + 2.5, e.waypoint[1], `way`, `${Math.round(r * p4)} yd`, ``);
+          : c(e.waypoint[0], n.terrain.heightAt(...e.waypoint) + 2.5, e.waypoint[1], `way`, `${Math.round(r * p4)} yd`, ``, `way`);
       }
       for (let e = s; e < this.pool.length; e++) this.pool[e].hidden = !0;
+      this.spread(s, a, o);
+    }
+    // Labels that would print over each other: the lowest stays at its animal (one you marked goes first). The next moves up if there is room below the compass, or else to the side, with a line to its own arrow or animal. Without room only the arrow is left.
+    spread(n, W, H) {
+      let L = this.pool.slice(0, n),
+        was = this.spots || new Map(),
+        put = [],
+        first = (f) => (/quarry|way/.test(f.c) ? 1 : 0),
+        rank = (f) => was.get(f.key)?.rank ?? 1e9,
+        hit = (f, x, y) => put.find((q) => Math.abs(q.x - x) < (q.w + f.w) / 2 + 4 && y > q.at - q.h && y - f.h < q.at);
+      if (!n) return;
+      // Where the compass ends depends on the screen and the list of goals; looking it up now and then is enough
+      // (a compass the player moved to the lower half is no limit)
+      if (this.topFor !== W * 1e4 + H || (this.topT = (this.topT || 0) + 1) > 30) ((this.topFor = W * 1e4 + H), (this.topT = 0), (this.topY = Math.max(4, this.q(`#compass`).getBoundingClientRect().bottom)), this.topY > H * 0.4 && (this.topY = 4));
+      L.sort((a, b) => first(b) - first(a) || b.y - a.y);
+      // Two labels at nearly the same height keep the order they had, so that they do not trade places all the time
+      for (let i = 1; i < n; i++) for (let j = i; j > 0 && first(L[j]) === first(L[j - 1]) && L[j - 1].y - L[j].y < 8 && rank(L[j]) < rank(L[j - 1]); j--) [L[j], L[j - 1]] = [L[j - 1], L[j]];
+      for (let f of L) f.w || ((f.w = f.firstChild.offsetWidth), (f.h = f.firstChild.offsetHeight));
+      this.spots = new Map();
+      L.forEach((f, rank) => {
+        let q = hit(f, f.x, f.y),
+          x = f.x,
+          y = f.y,
+          side = 0,
+          bare = !1;
+        if (q) {
+          let near = was.get(f.key)?.side || (f.x < q.x ? -1 : 1);
+          for (; q; q = hit(f, x, y)) y = q.at - q.h - 1;
+          if (y - f.h < this.topY || f.y - y > Math.min(H * 0.3, 130)) {
+            y = f.y;
+            bare = !0;
+            for (let k of [near, -near]) {
+              for (x = f.x; (q = hit(f, x, y)); ) x = q.x + k * ((q.w + f.w) / 2 + 6);
+              if (Math.abs(x - f.x) < 200 && x - f.w / 2 > 4 && x + f.w / 2 < W - 4) {
+                bare = !1;
+                side = k;
+                break;
+              }
+            }
+            bare && (x = f.x);
+          }
+        }
+        this.spots.set(f.key, { rank, side });
+        bare || put.push({ x, w: f.w, h: f.h, at: y });
+        let dx = x - f.x,
+          len = Math.max(0, Math.abs(dx) - f.w / 2),
+          cls = `${f.c}${bare ? ` bare` : ``}${y < f.y ? ` up` : ``}${side ? ` side` : ``}`,
+          css = `--up:${f.y - y}px;--dx:${dx}px;--from:${dx < 0 ? -len : 0}px;--len:${len}px;transform:translate(${f.x}px,${y}px)`;
+        f.css !== css && (f.style.cssText = f.css = css);
+        f.cls !== cls && (f.className = f.cls = cls);
+      });
     }
     optics(e) {
       let t = e.aiming && e.aimT > 0.72 && !this.g.hunt.cine,

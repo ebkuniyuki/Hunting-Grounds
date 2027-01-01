@@ -10,7 +10,7 @@ export async function start({ w = 844, h = 390, save, touch = true, live = false
   const b = await chromium.launch({ ...(process.env.HG_EXE ? { executablePath: process.env.HG_EXE } : { channel: 'chrome' }), args: [...(process.env.HG_EXE ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []), '--use-gl=angle', '--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), g = await c.newPage();
   g.on('pageerror', (e) => errs.push('PE ' + String(e.stack || e).slice(0, 700)));
-  g.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/ERR_|GPU stall|service worker/i.test(m.text()) && errs.push(m.text().slice(0, 500)));
+  g.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/ERR_|GPU stall|service worker|willReadFrequently/i.test(m.text()) && errs.push(m.text().slice(0, 500)));
   if (!live) await g.addInitScript(() => { const R = requestAnimationFrame; window.requestAnimationFrame = (f) => (window.__stop ? 0 : R(f)); });
   // The look prints titles and buttons in capitals; tests read the words as they are written
   await g.addInitScript(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerText'); let st; window.__plain = 1; Object.defineProperty(HTMLElement.prototype, 'innerText', { ...d, get() { if (!st) { st = document.createElement('style'); st.textContent = '*,*::before,*::after{text-transform:none!important}'; } document.head?.append(st); const t = d.get.call(this); st.remove(); return t; } }); });

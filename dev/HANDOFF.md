@@ -2,7 +2,10 @@
 
 **After any change, update the owner's Obsidian notes too:** `node vault.mjs facts`, then the notes that changed, then `node vault.mjs check`. The note "Documentation Maintenance" there says which. The vault explains why and what is next; this file is for working on the code.
 
-## Where things stand (29 December 2026)
+## Everything together (branch `ops/mac-sporting-all`, 2026-12-31)
+`ops/mac-sporting` and `ops/2026-12-31-102-repairs` merged, for one TestFlight build with Sporting Grounds and all repairs of December 30 and 31. Not in `ios-release` or `main`.
+
+## Where things stand (31 December 2026)
 App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 December 2026. 1.0.1 is tagged `testflight-6` (`6ca8536`, build 16). Nothing else below is merged, tagged or sent.
 | Branch | Holds | State |
 |---|---|---|
@@ -10,6 +13,7 @@ App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 Dece
 | `ops/release-1.0.2` | On top of 1.0.1: Apple's rating card, `tinestead://wildlife` | Tests pass. Not played on a real phone |
 | `ops/mac-102`, `ops/mac-xcode27` | The same code, pushed only so that a Mac at GitHub builds it, with Xcode 26 and 27 | See the Actions page |
 | `ops/2026-12-29-far-ground` | Cut from `ios-release`: tiles of ground far away use fewer triangles (`coarse` and `groundStep` in `game.js`, `test/ground.mjs`) | Reviewed, tests pass on a computer. Not timed on a phone |
+| `ops/2026-12-31-102-repairs` | 1.0.2 with the finished repairs: Free hunt after the ranch, starter clothes, field guide grass, price lines, animal labels, and the test command. Copied over commit by commit | The version to look at before 1.0.2 is sent. Not played on a real phone |
 | `ops/graphics-draft` | `src/flesh.js`, a fused animal skin | A draft that never ran |
 | `ops/dad-fixes`, `ops/xcode27` | Older steps, contained in the ones above | Can go once 1.0.1 is out |
 - **Xcode 27:** Apple asks for the iOS 27 SDK for every upload from April 2027. GitHub's label is `xcode-27`, Apple silicon only, so `macos-26-intel` has to go then. The app already has a scene delegate, a launch screen and iOS 16 as its lowest version, which that build needs. Apple's specifications also ask for iPhone Duo screenshots for apps built with the iOS 27.1 SDK or later: plan those before switching.
@@ -40,6 +44,9 @@ The player's brief: a collection of shooting sports, each its own mini-game, tou
 - **Releasing one of two fingers in a test:** `touchEnd` in the browser protocol takes the points that are let go, not the ones that stay.
 - **Lesson:** `waitForFunction` in the tests needs `polling: 100`, because `lib.mjs` stops the frame loop it normally waits on.
 
+## Free hunt after the ranch (branch `ops/2026-12-31-free-hunt`, cut from `ios-release`, NOT merged)
+After a visit to the ranch `save.region` stays `ranch`, which is not in `Tv`, so Free hunt and Photo safari threw an error and the buttons did nothing until another map was chosen. In 1.0.0, 1.0.1 and 1.0.2. Both pages now travel to `save.home` first, as `do_board` always did (`home.js`). Test: `ranchfree [w h]`. Any new page that reads `Tv[save.region]` needs the same care.
+
 ## Game feel: one look, few words (branch `polish`, 2026-12-25, cut from `9e2fbf5`; on `ios-release` and in TestFlight build 11 since 2026-12-26, NOT merged to `main`)
 The player's brief: it should feel like a finished game, not a website. Nothing about hunting, animals, prices or saves changed.
 - **`src/theme.css`** comes last and decides the look: one type family (National Park), eight sizes (`--t1` to `--t8`), one corner (`--r`), fixed colors, headers, buttons, panels. Titles and main buttons are capitals by style only, so the words in the code stay normal. Tests that read words use `test/plain.mjs`.
@@ -50,6 +57,8 @@ The player's brief: it should feel like a finished game, not a website. Nothing 
 - **Fixed on the way:** the Footwear and Accessories shelves were empty and Clothing showed only patterns (`DEPTS` in `store.js` asked for `g_` names, clothes are `gar_`). **The live website and builds 5, 7 and 9 still have that bug.** Also "Found: undefined" in the field guide, "1 months", names running off an upright phone, photo buttons over the compass.
 - **Lesson, second time:** `polish.js` first set `boot` on `HG` itself, which skipped the hook in `packs.js`, so a token trade cut short was not finished at the next start. Only `packs` part 3 caught it. Hook the class, and run the purchase tests after every change to start-up.
 - **Tests:** `packs` now has parts 1 to 6, because Chrome closes a page after about 20 game starts. `HG_PAGE=<page>` points a test at another built page.
+- **Animal labels (branch `ops/2026-12-30-guide-grass`, not merged):** `spread` in `game.js` keeps labels from printing over each other: up, else to the side with a line to its own animal, else only the arrow. `node test/labels.mjs [w h]` checks it, also on an upright phone and from the drone.
+- **Field guide and hunt list (branch `ops/2026-12-30-guide-grass`, not merged):** `uNear` in `game.js` clears the grass between the camera and whatever is shown off (field guide, tag card, hunter, ranch animals), never in a hunt. An upright phone stands further back, so check that size too. Locked hunts share the class `lock` with the wardrobe grid, so `theme.css` gives them their own columns back. `node test/guide_look.mjs [w h]` measures both. `rules.mjs` needs map names (`rules.mjs texas bushveld`), without them most of it checks nothing.
 - **To do if this ships:** new App Store pictures (`storeshots`), because the look changed.
 
 ## The rename (built on branch `tinestead`, also on `ios-release` since 2026-12-24, both pushed, NOT merged into `main`)
@@ -69,6 +78,7 @@ Cut from `wilderness` after living maps. The player's brief asks for an App Stor
 - **App project:** `app/` (Capacitor 8.7.2, Xcode 26 or newer. Version 9 needs Xcode 27; its rotation helper in `AppDelegate.swift` is gone on purpose). Name, version, bundle ID (`io.github.ebkuniyuki.outdoors`, registered at Apple) and links are in `app/app.json` only. `.github/workflows/ios.yml` builds on a rented Mac at GitHub when `ios-release` is pushed.
 - **Names:** real gunmaker, carmaker and hunting group names are gone. Old ammunition carries over.
 - **Tests:** `safe saves|hunt|pace`, `apphost [w h]` (the app page with a stand-in phone), `packs [w h] [1|2|3|4|5]` (purchases with a stand-in App Store; 3 is the tokens, 4 and 6 the age group, 5 the Fall Camp pack), `touchsize` (every button on four screens), `storeshots <iphone|ipad> scene:try,… [small|try]` (store pictures; take several and pick by eye).
+- **Random buttons (branch `ops/2026-12-30-random-buttons`, 2026-12-30):** `monkey [first seed] [seeds] [steps] [w h]` presses random buttons, plays random hunts and restarts the game, and reports when a screen, a number or the career breaks. It found that the starter clothes did not open from My locker or an outfit, because `state` in `store.js` looked only in `ay` and starter clothes are only in `GARB`: always read `ay[k] || GARB[k]`. Take a fault it reports to a player's way of playing before fixing it.
 - **Run the regular tests on the app version too:** put `HG_PAGE=test/out/app.html` in front (after `node build.mjs apptest`). The app has files the website does not have, and on 2026-12-26 two names used twice (`ageOf`, `packGun`) turned out to have broken the ranch and the gear check in the app only, in builds 5 to 11. `test/names.mjs` now checks both versions at every build. `store buy`, `dev`, `app` and `shop` test website-only parts.
 - **`overlap [w h]`** measures whether the panels on screen run into each other, in every display layout.
 - **Mission bots:** `guide <mission> 1 1` (Africa), `wetbot <missions> [runs]` (wetlands, or `REG=texas` / `REG=colorado`), and `hardbot <missions> [runs]` for what `wetbot` cannot do: bows, the long shot, four kinds in one trip. `la_ducks` runs out of time for the bot about one time in four, in the live version too (16 of 22 in both). `de_album` is slow for it in both versions too (about one in five inside 15 minutes). On this branch every one of the 72 missions was finished at least once.
