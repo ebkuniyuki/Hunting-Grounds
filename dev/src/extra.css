@@ -210,5 +210,7 @@ ol.placs{list-style:none;margin:10px 0 14px;padding:0}ol.placs li{display:flex;j
 @media (pointer:coarse){.sw::before{content:"";position:absolute;inset:-7px -4px}.linkb{min-height:44px}input[type=range]{height:44px}}
 #ear .no{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-2px -10px -2px 0;font-style:normal;font-size:var(--t6);line-height:1;opacity:.8}
 .touch #toasts{width:min(380px,70vw)}.touch .toast{font-size:var(--t2);padding:6px 11px}
+/* On a phone held sideways the sound question sits where the action button is, and took its taps. The action comes first; the question waits. */
+@media (orientation:landscape){.touch #prompt:not([hidden])~#ear{display:none}}
 @media (max-width:760px) and (orientation:portrait){#ear{left:12px;bottom:calc(120px + var(--sb));translate:none;max-width:200px}}
 .newv.quiet .t{display:block;margin-bottom:6px}

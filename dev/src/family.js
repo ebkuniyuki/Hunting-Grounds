@@ -106,8 +106,8 @@ ${live ? `<div class="row wrap" style="margin-top:16px"><button class="btn sm" d
 // Animals with a name or a ribbon are worth recognizing when you meet them on the land
 {
   let up = u3.prototype.update; u3.prototype.update = function (dt) {
-    let r = up.call(this, dt), p = this.p, w = this.w; if (!this.land || this.game.scout || (p.mode !== `binos` && p.mode !== `aim`) || (this.ownT = (this.ownT || 0) - dt) > 0) return r; this.ownT = 0.6; let q = p.pos, fx = Math.sin(p.view.yaw), fz = Math.cos(p.view.yaw);
-    for (let a of w.animals) { if (!a.g.rid || a.dead || a.gone || this.ownMet?.has(a.g.rid)) continue; let dx = a.pos.x - q.x, dz = a.pos.z - q.z, d = Math.hypot(dx, dz); if (d > 260 || (dx * fx + dz * fz) / (d || 1) < 0.996) continue; let own = this.land.animals.find((b) => b.id === a.g.rid); if (!own || (!own.nm && !own.rb) || w.veg.sightBlock(q.x, p.eyeY, q.z, a.pos.x, a.pos.y + 1, a.pos.z) >= 1) continue; (this.ownMet ||= new Set()).add(a.g.rid); let won = (own.rb || []).filter((b) => b[0] === 1).length; this.hud.toast(`${aniName(own)}${won ? `, winner of ${won} blue ribbon${won > 1 ? `s` : ``}` : ``}.`, `sign`); break; } return r;
+    let r = up.call(this, dt), p = this.p, w = this.w; if (!this.myLand || this.game.scout || (p.mode !== `binos` && p.mode !== `aim`) || (this.ownT = (this.ownT || 0) - dt) > 0) return r; this.ownT = 0.6; let q = p.pos, fx = Math.sin(p.view.yaw), fz = Math.cos(p.view.yaw);
+    for (let a of w.animals) { if (!a.g.rid || a.dead || a.gone || this.ownMet?.has(a.g.rid)) continue; let dx = a.pos.x - q.x, dz = a.pos.z - q.z, d = Math.hypot(dx, dz); if (d > 260 || (dx * fx + dz * fz) / (d || 1) < 0.996) continue; let own = this.myLand.animals.find((b) => b.id === a.g.rid); if (!own || (!own.nm && !own.rb) || w.veg.sightBlock(q.x, p.eyeY, q.z, a.pos.x, a.pos.y + 1, a.pos.z) >= 1) continue; (this.ownMet ||= new Set()).add(a.g.rid); let won = (own.rb || []).filter((b) => b[0] === 1).length; this.hud.toast(`${aniName(own)}${won ? `, winner of ${won} blue ribbon${won > 1 ? `s` : ``}` : ``}.`, `sign`); break; } return r;
   };
 }
 // ----- Old and damaged saves -----

@@ -8,6 +8,15 @@
 - Checked: Wildlife Week can be finished in Photo Safari with no shot fired (`node test/wildweek.mjs`, Texas, savanna, Colorado).
 - Tests: `node build.mjs apptest && node test/growth.mjs`
 
+**Repairs also in it on the branch `claude/repair-update-1.0.2` (1 January 2027)**
+- **Fixed: shots on your own ranch did nothing** when they hit an animal or the ground. In 1.0.0 and 1.0.1 too.
+- **Fixed: Free hunt and Photo safari did nothing** after a visit to the ranch. In 1.0.0 and 1.0.1 too.
+- **Fixed: the six starter clothes did not open** from My locker or an outfit. In 1.0.0 and 1.0.1 too.
+- Fixed: "What was that?" covered the action button on a phone held sideways.
+- Fixed: "Sticks here" was offered too far away for a good picture on camera jobs.
+- The turkey hunt lends a box call. A hunt now says why a tag did not count.
+- Fixed: grass in front of animals in the field guide, prices out of line on the hunt list, animal labels printed over each other.
+
 ## App 1.0.1 (29 December 2026, built from the version on the App Store, not sent yet)
 All of it comes from the first player feedback.
 - **Fixed: the camera button on the binoculars fired the rifle.** It takes a photo now.
