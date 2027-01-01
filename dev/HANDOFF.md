@@ -10,6 +10,7 @@ App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 Dece
 | `ops/release-1.0.2` | On top of 1.0.1: Apple's rating card, `tinestead://wildlife` | Tests pass. Not played on a real phone |
 | `ops/mac-102`, `ops/mac-xcode27` | The same code, pushed only so that a Mac at GitHub builds it, with Xcode 26 and 27 | See the Actions page |
 | `ops/2026-12-29-far-ground` | Cut from `ios-release`: tiles of ground far away use fewer triangles (`coarse` and `groundStep` in `game.js`, `test/ground.mjs`) | Reviewed, tests pass on a computer. Not timed on a phone |
+| `ops/mac-testflight-8` (tag `testflight-8`) | 1.0.2 with Sporting Grounds and its repairs, the finished repairs, the save repair (`late-saves`) and the lighter far ground, copied over commit by commit | For the owner to try in TestFlight. Not for the App Store as it is: the Sporting Grounds purchase and the far ground wait for his word |
 | `ops/2026-12-31-102-repairs` | 1.0.2 with the finished repairs: Free hunt after the ranch, starter clothes, field guide grass, price lines, animal labels, and the test command. Copied over commit by commit | The version to look at before 1.0.2 is sent. Not played on a real phone |
 | `ops/graphics-draft` | `src/flesh.js`, a fused animal skin | A draft that never ran |
 | `ops/dad-fixes`, `ops/xcode27` | Older steps, contained in the ones above | Can go once 1.0.1 is out |

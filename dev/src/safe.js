@@ -38,7 +38,7 @@ SAFE.start = async function () {
   this.had = had; all || this.late(read, had, last);
 };
 // What a player can change by playing, buying, renaming or loading a code. What a pack from the App Store gives comes and goes by itself, so it does not count
-SAFE.sum = (q) => [q.name, q.xp, q.money, q.journal?.length || 0, q.stats?.hunts || 0, (q.owned || []).filter((k) => !(typeof PACKOF == `object` && PACKOF?.[k]) && !q.given?.includes(k)).length, q.owe ? 1 : 0].join(`|`);
+SAFE.sum = (q) => [q.name, q.xp, q.money, q.journal?.length || 0, q.stats?.hunts || 0, (q.owned || []).filter((k) => !(typeof PACKOF == `object` && PACKOF?.[k]) && !q.given?.includes(k)).length, q.owe ? 1 : 0, q.sport?.xp || 0, q.sport?.shots || 0, q.sport?.rounds || 0, Object.keys(q.sport?.tries || {}).length, Object.keys(q.sport?.taught || {}).length].join(`|`);
 SAFE.readAll = function () { return Promise.all([1, 2, 3].map((n) => this.store.read(n))); };
 // The second store did not answer in time, or not at all, so the game opened without it. Keep listening, and use it from the moment it answers.
 // It may hold a newer career than the one the session began with. That one is never written over before it has a safe place.
