@@ -42,6 +42,7 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "saved", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "rate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "link", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tester", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "age", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
@@ -212,6 +213,23 @@ final class GameHost: CAPInstancePlugin, CAPBridgedPlugin {
         Task { @MainActor in
             call.resolve(GameLinks.pick().map { ["to": $0] } ?? [:])
         }
+    }
+
+    /// Is this a test version? The game shows its test career only then (dev/src/tester.js).
+    @objc func tester(_ call: CAPPluginCall) {
+        Task { call.resolve(["on": await GameHost.testVersion()]) }
+    }
+
+    /// True in TestFlight, in a simulator and in Apple's review, false in an app from the App Store. No answer means false.
+    private static func testVersion() async -> Bool {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        if let receipt = Bundle.main.appStoreReceiptURL { return receipt.lastPathComponent == "sandboxReceipt" }
+        // Only without a receipt address, because this can show a sign-in
+        guard case .verified(let app)? = try? await AppTransaction.shared else { return false }
+        return app.environment == .sandbox
+        #endif
     }
 
     // MARK: - Purchases
