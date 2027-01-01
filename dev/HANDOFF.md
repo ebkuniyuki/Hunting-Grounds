@@ -23,6 +23,8 @@ App 1.0.0 (tag `testflight-5`, `a6807d2`) is live on the App Store since 28 Dece
 ## Repair update (branch `claude/repair-update-1.0.2`, 2027-01-01, NOT merged)
 Copied from `claude/project-thread-qmhe8s` without the Sporting Grounds files.
 - **Shots at home did nothing.** A visit to your own ranch kept the ranch in `hunt.land`, which hid the method `land` that handles a hit, so every bullet that met an animal or the ground threw an error. `homeshot` fails on `testflight-5` (1.0.0, live), `testflight-6` (1.0.1) and the live website, and passes here. The field is `hunt.myLand` now. Never give a field the name of a method.
+- **Guides stood forever at the last drop of blood** when the animal was still alive (`do_blood` in `safari.js`). Now `coldT` sends them after the animal after 12 seconds, and after two minutes they let it go.
+- **Checked on 2027-01-01:** `all.mjs full app`: 27 passed, 32 only ran, 3 failed (`messages`, `safe saves`, `safe hunt`) as file pages and passed over http. After the guide repair, `missions` finished every hunt. Not checked: a Mac build, a real phone.
 - **Tests:** `homeshot`, `turkey [runs]`, `missions [--jobs 2] [--only word]`, `playfield <1|2|3> <free|photo|ranch|all> [maps|all] [pics]`.
 
 ## Free hunt after the ranch (branch `ops/2026-12-31-free-hunt`, cut from `ios-release`, NOT merged)

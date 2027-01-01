@@ -14,6 +14,7 @@
 - **Fixed: the six starter clothes did not open** from My locker or an outfit. In 1.0.0 and 1.0.1 too.
 - Fixed: "What was that?" covered the action button on a phone held sideways.
 - Fixed: "Sticks here" was offered too far away for a good picture on camera jobs.
+- Fixed: a guide in Africa could stand still forever at the last drop of blood.
 - The turkey hunt lends a box call. A hunt now says why a tag did not count.
 - Fixed: grass in front of animals in the field guide, prices out of line on the hunt list, animal labels printed over each other.
 
