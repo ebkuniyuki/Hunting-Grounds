@@ -181,7 +181,7 @@ var SafariGuide = class {
     let p = this.p; if (p.ride || p.blind || p.aiming || p.stance === `sticks`) return null;
     if (this.step === `read` && this.track && gap(p.pos, this.track) < 5) return { text: `Read the tracks`, f: () => this.study() };
     if (this.step === `shoot` && this.open.visible && gap(p.pos, this.spot) < 3.4) return { text: this.photoJob(this.pick) ? `Rest on the sticks` : `Use the sticks`, f: () => this.take() };
-    let a = this.pick; if ([`stalk`, `set`, `shoot`].includes(this.step) && a && !isRun(a) && !this.open.visible && p.speed < 0.4 && gap(this.T.pos, p.pos) < 14 && this.seeT > 0.6 && gap(p.pos, a.pos) < Math.max(this.ring()[2] * 1.5, 90) && gap(p.pos, a.pos) * p4 > (this.goalFor(a)?.minDist || 0)) return { text: `Sticks here`, f: () => this.here() };
+    let a = this.pick; if ([`stalk`, `set`, `shoot`].includes(this.step) && a && !isRun(a) && !this.open.visible && p.speed < 0.4 && gap(this.T.pos, p.pos) < 14 && this.seeT > 0.6 && gap(p.pos, a.pos) < (this.photoJob(a) ? this.ring()[2] * 1.25 : Math.max(this.ring()[2] * 1.5, 90)) && gap(p.pos, a.pos) * p4 > (this.goalFor(a)?.minDist || 0)) return { text: `Sticks here`, f: () => this.here() };
     return null;
   }
   here() { let p = this.p.pos, a = this.pick; this.spot = { x: p.x, z: p.z, ax: a.pos.x, az: a.pos.z }; this.spot.yaw = angTo(p, a.pos); this.plant(p.x, p.z, this.spot.yaw); this.to(`shoot`); this.plant(p.x, p.z, this.spot.yaw); this.take(); }
