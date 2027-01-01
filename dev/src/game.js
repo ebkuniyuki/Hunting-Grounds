@@ -6762,13 +6762,16 @@ var s3 = 24 / 3600,
       let t = e.info || { dist: 0, zone: `body`, weapon: this.p.weaponId, unaware: !1, shots: 1 },
         n = h4(this.save, e.g, t, this.w.region.name);
       (ranchLose(this.save, e.g), this.haul.push(n.entry), (this.stat.money += n.money), (this.stat.xp += n.xp), (this.stat.rep += n.rep));
+      // A tag that meets the species but not the rule must say why it did not count
+      let miss = this.run.done || this.run.failed ? null : this.run.goals.find((g) => g.type === `harvest` && g.n < g.count && (!g.species || g.species === e.g.species) && ((g.unseen && !t.unaware) || (g.minDist && t.dist * p4 < g.minDist))),
+        why = miss && (miss.unseen ? `That one knew you were there, so it does not count.` : `${Math.round(t.dist * p4)} yards. This hunt needs ${miss.minDist}, so it does not count.`);
       let r = this.run.harvest(e.g, t);
       ((this.p.using = 1),
         this.game.persist(),
         this.w.audio?.ui(`good`),
         this.guide?.hide(),
         this.game.showHarvest(e, n, t, () => {
-          (r && this.run.done && this.complete(), this.game.levelUp(n.levels), this.guide?.tagged(e));
+          (r && this.run.done && this.complete(), this.game.levelUp(n.levels), this.guide?.tagged(e), why && this.hud.toast(why, `bad`));
         }));
     }
     complete() {
