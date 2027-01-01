@@ -59,6 +59,7 @@ Nobody has been able to test these yet.
 - [x] The texts, category and 20 screenshots are in the draft.
 - [ ] Replace the 20 screenshots with the ones taken on 26 December 2026 (`iphone-medium/` and `ipad/`), and the five purchase pictures if you like. The uploaded ones show the old look.
 - [ ] Replace the notes for the reviewer with the newer text in `APP_STORE_METADATA.md`.
+- [ ] If the build has the test career (`dev/src/tester.js`), add to those notes: "Settings > Test career, code ALLMAPS, opens every map for testing. It appears only in TestFlight and review, never in the App Store version."
 - [ ] Compare the screenshots with your phone. They were taken on a PC.
 - [x] On the version page: copyright and the contact details for the reviewer (saved 25 December 2026, taken from the owner's Apple account).
 - [ ] Choose the build that you tested. Add all seven purchases to this first version, because Apple reviews the first ones together with the app.

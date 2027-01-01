@@ -1,9 +1,9 @@
 // Top-level names declared more than once across the bundle, which would overwrite each other without a warning. node test/names.mjs
-// The app has two files of its own (host.js, packs.js) and leaves dev.js out, so it is checked as a second list, and so is anything it uses that only dev.js has.
+// The app has three files of its own (host.js, packs.js, tester.js) and leaves dev.js out, so it is checked as a second list, and so is anything it uses that only dev.js has.
 import { readFileSync } from 'node:fs';
 let web = [];
 for (const kind of ['website', 'app']) {
-const order = [...readFileSync('build.py', 'utf8').matchAll(/r\('(src\/[a-z_]+\.js)'\)/g)].map((m) => m[1]), list = [...new Set(['src/vendor.js', 'src/game.js', ...order])], files = kind === 'app' ? list.flatMap((f) => (f === 'src/dev.js' ? ['src/host.js', 'src/packs.js'] : [f])) : list, seen = {}; let bad = 0;
+const order = [...readFileSync('build.py', 'utf8').matchAll(/r\('(src\/[a-z_]+\.js)'\)/g)].map((m) => m[1]), list = [...new Set(['src/vendor.js', 'src/game.js', ...order])], files = kind === 'app' ? list.flatMap((f) => (f === 'src/dev.js' ? ['src/host.js', 'src/packs.js', 'src/tester.js'] : [f])) : list, seen = {}; let bad = 0;
 for (const f of files) {
   const t = readFileSync(f, 'utf8'), add = (n) => { (seen[n] ||= []).push(f); };
   // Walk the text once, skipping strings and comments, and read declarations at depth 0
