@@ -3,7 +3,7 @@
 //   node test/all.mjs [quick|game|packs|full] [app|web] [--jobs 2] [--only word]
 // quick: files and rules, a few minutes. game: quick and the main parts of the game. packs: the purchases, up to 9 minutes for each part. full: all of these.
 // Not in here: pictures to look at, speed, mission bots, the full polish check (node test/polish.mjs) and longer modes of some tests. See HANDOFF.md.
-// `safe`, `messages` and `monkey` restart the page, so they serve it over http by themselves: Chrome may forget what a page opened as a file has stored.
+// `safe`, `messages` and `monkey` restart the page, so they serve it over http by themselves: Chrome may forget what a page opened as a file has stored. `safe saves` can still fail on a very busy machine: run it alone before you call it a fault.
 // The app page is the default, because that is what players get. `facts` always reads the website version.
 // "passed": the test judges, ended in time by itself, and has no BAD, FAIL or BROKE line and no page error.
 // "ran": the test only prints values, and only a crash, a page error or a line named in the list can fail it (`facts` does not even see page errors). Read its log in test/out/all/.

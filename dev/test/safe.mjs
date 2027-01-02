@@ -18,7 +18,7 @@ if (part === 'saves') {
   await g.click('[data-do=safeok]'); ok('note goes away', !/is back/.test(await text()));
   await g.evaluate(() => { HG.save.money = 60002; }); await flush(); const tM = await until(async () => (await db(1))?.now === 60002); await g.evaluate(() => { HG.persist = () => {}; localStorage.clear(); }); await boot(); ok('missing career comes back', (await g.evaluate(() => HG.save.money)) === 60002, 'second copy after ' + tM + ' ms');
   // The browser refuses to write: the newer copy in the second store wins next time
-  await g.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/hg_save/.test(k)) throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; HG.save.money = 60003; }); await flush(); await settle();
+  await g.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/hg_save/.test(k)) throw new DOMException('full', 'QuotaExceededError'); return o.call(this, k, v); }; HG.save.money = 60003; }); await flush(); await until(async () => (await db(1))?.now === 60003);
   ok('first store kept the old value', JSON.parse(await g.evaluate(() => localStorage.hg_save_1)).money !== 60003); await boot(); ok('newest copy wins', (await g.evaluate(() => HG.save.money)) === 60003);
   // Earlier copies
   await g.evaluate(async () => { HG.r2.safe.shelf = {}; HG.save.money = 70000; HG.persist(); await HG.r2.safe.push(1); HG.ui.do_saves(); }); const tE = await until(async () => /Earlier copies/.test(await text())); ok('earlier copies listed', tE, tE + ' ms'); await shot(g, 'safe_older');
