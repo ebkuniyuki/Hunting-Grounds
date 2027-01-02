@@ -1,5 +1,6 @@
 // Messages on a phone, and the silent switch after a restart. HG_PAGE=test/out/app.html node test/messages.mjs [w h]
-import { start, report, errs, RICH, shot } from './lib.mjs';
+import { start, serve, report, errs, RICH, shot } from './lib.mjs';
+await serve();
 const [w = '390', h = '844'] = process.argv.slice(2), bad = [], ok = (n, v, x) => { v || bad.push(n); console.log(v ? 'ok  ' : 'BAD ', n, v ? '' : JSON.stringify(x)); };
 const { b, g } = await start({ w: +w, h: +h, touch: true, save: RICH({ region: 'texas' }) }), E = (f, a) => g.evaluate(f, a);
 await E(() => { HG.settings.killcam = false; HG.startHunt({ mission: 'free', weapon: 'bolt308', hour: 10, weather: 'clear' }); step(60, 0.05); HG.player.active = true;

@@ -1,11 +1,21 @@
 // Test harness for computers without Python. Uses the installed Chrome and steps the game by hand, so runs are quick and repeatable.
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 export const errs = [], OUT = process.env.HG_OUT || resolve('test/out');
 mkdirSync(OUT, { recursive: true });
 export const RICH = (o = {}) => ({ v: 1, name: 'Erik', money: 90000, xp: 30000, rep: 120, owned: ['lever3030', 'binos6', 'grunt', 'bolt308', 'range1'], weapon: 'bolt308', missions: { firstlight: { done: 2 } }, journal: [], landmarks: ['camp'], best: {}, stats: { hunts: 3 }, seenHelp: true, ...o });
+// For tests that restart the page: serve it over http. Chrome may forget everything a page opened as a file has stored when it restarts, also a page without any game in it.
+// Call it before start(). An address already in HG_PAGE stays as it is.
+export async function serve() {
+  if (/^https?:/.test(process.env.HG_PAGE || '')) return;
+  const file = resolve(process.env.HG_PAGE || '../index.html'), type = { html: 'text/html', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png' };
+  const web = createServer(async (q, r) => { try { const f = basename(new URL(q.url, 'http://x').pathname) || 'index.html', b = await readFile(resolve(dirname(file), f)); r.setHeader('content-type', type[f.split('.').pop()] || 'application/octet-stream'); r.end(b); } catch { r.statusCode = /favicon|manifest|png$/.test(q.url) ? 204 : 404; r.end(); } });
+  await new Promise((r) => web.listen(0, '127.0.0.1', r)); web.unref(); process.env.HG_PAGE = `http://127.0.0.1:${web.address().port}/${basename(file)}`;
+}
 export async function start({ w = 844, h = 390, save, touch = true, live = false } = {}) {
   const b = await chromium.launch({ ...(process.env.HG_EXE ? { executablePath: process.env.HG_EXE } : { channel: 'chrome' }), args: [...(process.env.HG_EXE ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []), '--use-gl=angle', '--ignore-gpu-blocklist'] });
   const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), g = await c.newPage();

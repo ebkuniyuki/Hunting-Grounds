@@ -1,6 +1,7 @@
 // Saves that survive: damaged, missing and unwritable careers, deleted ones, hunts cut short, earlier copies, renamed ammunition; and the phone's frame pacing.
 //   node test/safe.mjs saves|hunt|pace
-import { start, RICH, shot, report } from './lib.mjs';
+import { start, serve, RICH, shot, report } from './lib.mjs';
+await serve();
 const part = process.argv[2] || 'saves', bad = [], ok = (n, v, x = '') => { v || bad.push(n); console.log(v ? 'ok  ' : 'BAD ', n, x); };
 const { b, g } = await start({ w: 844, h: 390, save: RICH({ money: 54321, rounds: { '.308 Win|bond': 7, '.375 H&H Magnum|match': 3 }, stats: { hunts: 8 } }) });
 const boot = async () => { await g.reload(); await g.waitForFunction("window.HG&&HG.ui&&HG.ui.name==='menu'", null, { timeout: 60000 }); await g.waitForTimeout(300); await g.evaluate(() => { window.step = (n, dt = 0.05) => { const r = HG.renderer, o = r.render; r.render = () => {}; for (let i = 0; i < n; i++) HG.frame(dt); r.render = o; }; }); };
